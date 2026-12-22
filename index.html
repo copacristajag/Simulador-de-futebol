@@ -1,1253 +1,1146 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Football Sim 2027 — Simulador de Futebol Realista</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        pitch: {
-                            950: '#070b12',
-                            900: '#0c1320',
-                            850: '#111a2e',
-                            800: '#16223b',
-                            700: '#1f3052',
-                        }
-                    }
-                }
-            }
-        };
-    </script>
     <style>
-        body {
-            background-color: #070b12;
-            color: #e2e8f0;
-            font-family: 'Inter', sans-serif;
+        :root {
+            --bg-0: #060a12;
+            --bg-1: #0c1322;
+            --bg-2: #121c30;
+            --bg-3: #1a2844;
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #e6edf7;
+            --muted: #8fa1bf;
+            --emerald: #10b981;
+            --emerald-2: #34d399;
+            --cyan: #22d3ee;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --radius: 14px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            min-height: 100%;
+            background: radial-gradient(circle at top, #10243b 0%, var(--bg-0) 58%);
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+            line-height: 1.45;
             overflow-x: hidden;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0c1320; }
-        ::-webkit-scrollbar-thumb { background: #26395e; border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3b5998; }
-        .glass {
-            background: rgba(17, 26, 46, 0.82);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+        button, input, select { font-family: inherit; color: inherit; }
+        button { cursor: pointer; border: 0; background: transparent; }
+        .card {
+            background: rgba(14, 23, 41, 0.88);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         }
-        .nav-item.active {
-            background: linear-gradient(90deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.02) 100%);
-            border-left: 3px solid #10b981;
-            color: #34d399;
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 13px;
+            transition: transform .12s ease, filter .15s ease, background .15s ease;
         }
-        .table-row-hover:hover {
-            background: rgba(255, 255, 255, 0.04);
+        .btn:active { transform: scale(0.98); }
+        .btn:hover { filter: brightness(1.08); }
+        .btn-primary { background: var(--emerald); color: #04130d; }
+        .btn-cyan { background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.45); color: var(--cyan); }
+        .btn-amber { background: var(--amber); color: #191002; }
+        .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text); }
+        .btn-danger { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted);
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        .input {
+            width: 100%; padding: 9px 12px; border-radius: 10px;
+            background: var(--bg-0); border: 1px solid var(--border); color: var(--text); font-size: 13px;
         }
-        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        .input:focus { outline: none; border-color: var(--emerald); }
+        .grid { display: grid; gap: 14px; }
+        .g-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        .g-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        .g-4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+        .scroll-y { max-height: 430px; overflow-y: auto; padding-right: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px 7px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: left; }
+        th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .muted { color: var(--muted); }
+        .emerald { color: var(--emerald-2); }
+        .cyan { color: var(--cyan); }
+        .amber { color: var(--amber); }
+        .rose { color: var(--rose); }
+        .flex { display: flex; }
+        .wrap { flex-wrap: wrap; }
+        .between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .p-4 { padding: 16px; }
+        .p-5 { padding: 20px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mt-3 { margin-top: 12px; }
+
+        /* Layout */
+        .app-shell { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 248px; shrink: 0; background: var(--bg-1);
+            border-right: 1px solid var(--border); display: flex; flex-direction: column;
+        }
+        .nav-btn {
+            width: 100%; text-align: left; padding: 10px 16px; font-size: 13px; font-weight: 600;
+            color: var(--muted); display: flex; align-items: center; gap: 10px;
+            border-left: 3px solid transparent;
+        }
+        .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+        .nav-btn.active { color: var(--emerald-2); background: rgba(16,185,129,0.12); border-left-color: var(--emerald); }
+        .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .topbar {
+            position: sticky; top: 0; z-index: 20;
+            background: rgba(12,19,34,0.92); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border); padding: 10px 16px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .mobile-nav { display: none; overflow-x: auto; gap: 6px; padding: 8px 12px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
+        @media (max-width: 920px) {
+            .sidebar { display: none; }
+            .mobile-nav { display: flex; }
+        }
+
+        /* Toast & Modal & Error Banner */
+        #error-banner {
+            display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+            z-index: 200; background: #450a14; border: 1px solid var(--rose); color: #fecdd3;
+            padding: 10px 16px; border-radius: 12px; font-size: 13px; max-width: 92vw;
+        }
+        #toast-wrap {
+            position: fixed; right: 16px; bottom: 16px; z-index: 150;
+            display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+        }
+        .toast {
+            padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+            background: var(--bg-2); border: 1px solid var(--emerald); color: var(--text);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+        }
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; z-index: 140;
+            background: rgba(0,0,0,0.72); align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .zone-a-1 { border-left: 3px solid var(--emerald); }
+        .zone-a-2 { border-left: 3px solid var(--cyan); }
+        .zone-a-4 { border-left: 3px solid var(--rose); }
+        .zone-b-1 { border-left: 3px solid var(--emerald); }
+        .zone-b-2 { border-left: 3px solid var(--cyan); }
+        .zone-b-4 { border-left: 3px solid var(--rose); }
+        .zone-eu-1 { border-left: 3px solid var(--emerald); }
+        .zone-eu-2 { border-left: 3px solid var(--cyan); }
+        .pitch-box {
+            background: linear-gradient(180deg, rgba(16,185,129,0.14), rgba(12,19,34,0.92));
+            border: 1px solid rgba(52,211,153,0.35); border-radius: 14px; padding: 16px;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- Toast Notifications -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
-
-    <!-- Custom Confirm Modal -->
-    <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="glass rounded-2xl max-w-md w-full p-6 border border-white/10 shadow-2xl animate-fade-in">
-            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirmar ação</h3>
-            <p id="confirm-message" class="text-sm text-slate-300 mb-6"></p>
-            <div class="flex justify-end gap-3">
-                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancelar</button>
-                <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Confirmar</button>
+<body>
+    <div id="error-banner"></div>
+    <div id="toast-wrap"></div>
+    <div id="confirm-modal" class="modal-backdrop">
+        <div class="card p-5" style="max-width:420px;width:100%;">
+            <h3 id="modal-title" style="font-size:17px;font-weight:800;margin-bottom:8px;">Confirmar</h3>
+            <p id="modal-msg" class="muted" style="font-size:13px;margin-bottom:18px;"></p>
+            <div class="flex gap-2" style="justify-content:flex-end;">
+                <button id="modal-cancel" class="btn btn-ghost">Cancelar</button>
+                <button id="modal-ok" class="btn btn-danger">Confirmar</button>
             </div>
         </div>
     </div>
-
-    <!-- Root App -->
-    <div id="app" class="flex-1 flex flex-col min-h-screen"></div>
+    <div id="app"></div>
 
     <script>
     (function () {
         'use strict';
 
-        const STORAGE_KEY = 'football_sim_2027_careers_v2';
-        const CUSTOM_STR_KEY = 'football_sim_2027_custom_strengths_v2';
+        // Global error boundary (never silent white screen)
+        function showErr(msg) {
+            const b = document.getElementById('error-banner');
+            if (!b) return;
+            b.textContent = 'Erro: ' + msg;
+            b.style.display = 'block';
+        }
+        window.addEventListener('error', function (e) { showErr(e.message || 'Erro inesperado'); });
+        window.addEventListener('unhandledrejection', function (e) { showErr((e.reason && e.reason.message) || 'Falha assíncrona'); });
+
+        const STORAGE_CAREERS = 'fs2027_careers_v3';
+        const STORAGE_STR = 'fs2027_custom_str_v3';
 
         // ============================================================
-        // 1. REAL CLUBS DATABASE (EXACT 2027 BRAZIL + CONMEBOL + UCL)
+        // 1. REAL CLUBS DATABASE (EXACT 2027 BRAZIL + SOUTH AMERICA + UCL)
         // ============================================================
-        const BASE_CLUBS_DATA = [
-            // --- BRASIL: SÉRIE A (20) ---
-            { id:'br_cap', name:'Athletico-PR', short:'CAP', country:'Brasil', league:'br_a', str:78, c1:'#e30613', c2:'#111111' },
-            { id:'br_cam', name:'Atlético-MG', short:'CAM', country:'Brasil', league:'br_a', str:82, c1:'#111111', c2:'#ffffff' },
-            { id:'br_bah', name:'Bahia', short:'BAH', country:'Brasil', league:'br_a', str:79, c1:'#0057b8', c2:'#e30613' },
-            { id:'br_cor', name:'Corinthians', short:'COR', country:'Brasil', league:'br_a', str:80, c1:'#111111', c2:'#ffffff' },
-            { id:'br_ctb', name:'Coritiba', short:'CFC', country:'Brasil', league:'br_a', str:73, c1:'#006437', c2:'#ffffff' },
-            { id:'br_cru', name:'Cruzeiro', short:'CRU', country:'Brasil', league:'br_a', str:81, c1:'#003a9b', c2:'#ffffff' },
-            { id:'br_fla', name:'Flamengo', short:'FLA', country:'Brasil', league:'br_a', str:86, c1:'#c8102e', c2:'#111111' },
-            { id:'br_flu', name:'Fluminense', short:'FLU', country:'Brasil', league:'br_a', str:79, c1:'#7a1b34', c2:'#006437' },
-            { id:'br_for', name:'Fortaleza', short:'FOR', country:'Brasil', league:'br_a', str:79, c1:'#0033a0', c2:'#e30613' },
-            { id:'br_gre', name:'Grêmio', short:'GRE', country:'Brasil', league:'br_a', str:79, c1:'#0d80bf', c2:'#111111' },
-            { id:'br_juv', name:'Juventude', short:'JUV', country:'Brasil', league:'br_a', str:72, c1:'#007a33', c2:'#ffffff' },
-            { id:'br_mir', name:'Mirassol', short:'MIR', country:'Brasil', league:'br_a', str:72, c1:'#facc15', c2:'#166534' },
-            { id:'br_nov', name:'Novorizontino', short:'NOV', country:'Brasil', league:'br_a', str:72, c1:'#facc15', c2:'#111111' },
-            { id:'br_pal', name:'Palmeiras', short:'PAL', country:'Brasil', league:'br_a', str:86, c1:'#006437', c2:'#ffffff' },
-            { id:'br_rbb', name:'Red Bull Bragantino', short:'RBB', country:'Brasil', league:'br_a', str:77, c1:'#cc0033', c2:'#ffffff' },
-            { id:'br_san', name:'Santos', short:'SAN', country:'Brasil', league:'br_a', str:78, c1:'#111111', c2:'#ffffff' },
-            { id:'br_sao', name:'São Paulo', short:'SAO', country:'Brasil', league:'br_a', str:81, c1:'#cc0000', c2:'#111111' },
-            { id:'br_vas', name:'Vasco da Gama', short:'VAS', country:'Brasil', league:'br_a', str:77, c1:'#111111', c2:'#ffffff' },
-            { id:'br_vil', name:'Vila Nova', short:'VIL', country:'Brasil', league:'br_a', str:71, c1:'#e30613', c2:'#ffffff' },
-            { id:'br_vit', name:'Vitória', short:'VIT', country:'Brasil', league:'br_a', str:74, c1:'#e30613', c2:'#111111' },
-
-            // --- BRASIL: SÉRIE B (20) ---
-            { id:'br_ath', name:'Athletic', short:'ATH', country:'Brasil', league:'br_b', str:64, c1:'#111111', c2:'#ffffff' },
-            { id:'br_atl', name:'Atlético-GO', short:'ACG', country:'Brasil', league:'br_b', str:70, c1:'#e30613', c2:'#111111' },
-            { id:'br_bot', name:'Botafogo', short:'BOT', country:'Brasil', league:'br_b', str:76, c1:'#111111', c2:'#ffffff' },
-            { id:'br_botsp', name:'Botafogo-SP', short:'BSP', country:'Brasil', league:'br_b', str:64, c1:'#e30613', c2:'#111111' },
-            { id:'br_cea', name:'Ceará', short:'CEA', country:'Brasil', league:'br_b', str:72, c1:'#111111', c2:'#ffffff' },
-            { id:'br_cha', name:'Chapecoense', short:'CHA', country:'Brasil', league:'br_b', str:66, c1:'#007a33', c2:'#ffffff' },
-            { id:'br_crb', name:'CRB', short:'CRB', country:'Brasil', league:'br_b', str:66, c1:'#e30613', c2:'#ffffff' },
-            { id:'br_cri', name:'Criciúma', short:'CRI', country:'Brasil', league:'br_b', str:69, c1:'#facc15', c2:'#111111' },
-            { id:'br_cui', name:'Cuiabá', short:'CUI', country:'Brasil', league:'br_b', str:69, c1:'#006437', c2:'#facc15' },
-            { id:'br_fer', name:'Ferroviária', short:'AFE', country:'Brasil', league:'br_b', str:64, c1:'#6b1d2e', c2:'#ffffff' },
-            { id:'br_goi', name:'Goiás', short:'GOI', country:'Brasil', league:'br_b', str:69, c1:'#006437', c2:'#ffffff' },
-            { id:'br_inl', name:'Inter de Limeira', short:'INL', country:'Brasil', league:'br_b', str:63, c1:'#111111', c2:'#ffffff' },
-            { id:'br_int', name:'Internacional', short:'INT', country:'Brasil', league:'br_b', str:78, c1:'#e30613', c2:'#ffffff' },
-            { id:'br_mar', name:'Maringá', short:'MAR', country:'Brasil', league:'br_b', str:63, c1:'#006437', c2:'#111111' },
-            { id:'br_nau', name:'Náutico', short:'NAU', country:'Brasil', league:'br_b', str:64, c1:'#e30613', c2:'#ffffff' },
-            { id:'br_ope', name:'Operário-PR', short:'OPE', country:'Brasil', league:'br_b', str:65, c1:'#111111', c2:'#ffffff' },
-            { id:'br_rem', name:'Remo', short:'REM', country:'Brasil', league:'br_b', str:65, c1:'#002f6c', c2:'#ffffff' },
-            { id:'br_scr', name:'Santa Cruz', short:'STC', country:'Brasil', league:'br_b', str:64, c1:'#e30613', c2:'#111111' },
-            { id:'br_sao_b', name:'São Bernardo', short:'SBD', country:'Brasil', league:'br_b', str:64, c1:'#facc15', c2:'#111111' },
-            { id:'br_spt', name:'Sport', short:'SPT', country:'Brasil', league:'br_b', str:71, c1:'#e30613', c2:'#111111' },
-
-            // --- BRASIL: SÉRIE C (24 em 2027 -> 28 em 2028) ---
-            { id:'br_abc', name:'ABC', short:'ABC', country:'Brasil', league:'br_c', str:58, c1:'#111111', c2:'#ffffff' },
-            { id:'br_amz', name:'Amazonas', short:'AMZ', country:'Brasil', league:'br_c', str:60, c1:'#facc15', c2:'#111111' },
-            { id:'br_ame', name:'América-MG', short:'AMG', country:'Brasil', league:'br_c', str:64, c1:'#006437', c2:'#111111' },
-            { id:'br_ana', name:'Anápolis', short:'ANA', country:'Brasil', league:'br_c', str:56, c1:'#e30613', c2:'#0057b8' },
-            { id:'br_asa', name:'ASA', short:'ASA', country:'Brasil', league:'br_c', str:55, c1:'#111111', c2:'#ffffff' },
-            { id:'br_ava', name:'Avaí', short:'AVA', country:'Brasil', league:'br_c', str:62, c1:'#0057b8', c2:'#ffffff' },
-            { id:'br_bar', name:'Barra-SC', short:'BAR', country:'Brasil', league:'br_c', str:55, c1:'#0057b8', c2:'#ffffff' },
-            { id:'br_botpb', name:'Botafogo-PB', short:'BPB', country:'Brasil', league:'br_c', str:58, c1:'#111111', c2:'#ffffff' },
-            { id:'br_bru', name:'Brusque', short:'BRU', country:'Brasil', league:'br_c', str:59, c1:'#e30613', c2:'#facc15' },
-            { id:'br_cax', name:'Caxias', short:'CAX', country:'Brasil', league:'br_c', str:58, c1:'#6b1d2e', c2:'#0057b8' },
-            { id:'br_fig', name:'Figueirense', short:'FIG', country:'Brasil', league:'br_c', str:59, c1:'#111111', c2:'#ffffff' },
-            { id:'br_flo', name:'Floresta', short:'FLO', country:'Brasil', league:'br_c', str:56, c1:'#006437', c2:'#ffffff' },
-            { id:'br_gam', name:'Gama', short:'GAM', country:'Brasil', league:'br_c', str:55, c1:'#006437', c2:'#ffffff' },
-            { id:'br_gtb', name:'Goiatuba', short:'GTB', country:'Brasil', league:'br_c', str:54, c1:'#0057b8', c2:'#ffffff' },
-            { id:'br_gua', name:'Guarani', short:'GUA', country:'Brasil', league:'br_c', str:61, c1:'#006437', c2:'#ffffff' },
-            { id:'br_itu', name:'Ituano', short:'ITU', country:'Brasil', league:'br_c', str:59, c1:'#e30613', c2:'#111111' },
-            { id:'br_lon', name:'Londrina', short:'LEC', country:'Brasil', league:'br_c', str:60, c1:'#0099cc', c2:'#ffffff' },
-            { id:'br_mac', name:'Maranhão', short:'MAC', country:'Brasil', league:'br_c', str:55, c1:'#e30613', c2:'#0033a0' },
-            { id:'br_nam', name:'Nacional-AM', short:'NAM', country:'Brasil', league:'br_c', str:54, c1:'#0033a0', c2:'#ffffff' },
-            { id:'br_pay', name:'Paysandu', short:'PAY', country:'Brasil', league:'br_c', str:62, c1:'#0072ce', c2:'#ffffff' },
-            { id:'br_pon', name:'Ponte Preta', short:'PON', country:'Brasil', league:'br_c', str:61, c1:'#111111', c2:'#ffffff' },
-            { id:'br_ube', name:'Uberlândia', short:'UBE', country:'Brasil', league:'br_c', str:55, c1:'#006437', c2:'#ffffff' },
-            { id:'br_vol', name:'Volta Redonda', short:'VRE', country:'Brasil', league:'br_c', str:59, c1:'#facc15', c2:'#111111' },
-            { id:'br_ypi', name:'Ypiranga-RS', short:'YPI', country:'Brasil', league:'br_c', str:58, c1:'#facc15', c2:'#006437' },
-
-            // --- BRASIL: SÉRIE D (96 clubes reais) ---
-            ...[
-                'Águia de Marabá','Agro','Altos','América-RN','Anapolina','Aparecidense','Atlético Piauiense','Azuriz',
-                'Bangu','Baré','Bataguassu','Betim','Boavista','Brasil de Pelotas','Brasiliense','Camboriú',
-                'Cametá','Campinense','Capital-DF','Capivariano','Castanhal','Ceilândia','Cianorte','Confiança',
-                'CRAC','CSA','Decisão','Desportiva Aracaju','FC Cascavel','Ferroviário','Fluminense-PI','Foz do Iguaçu',
-                'GAS','Gazin Porto Velho','Gramadense','Guaporé','Guarany de Bagé','Horizonte','Humaitá','IAPE',
-                'Iguatu','Imperatriz','Itabaiana','Ivinhema','Jacuipense','Jataiense','Jequié','Joinville',
-                'Juazeirense','Luverdense','Madureira','Maguary','Manauara','Manaus','Maracanã','Marcílio Dias',
-                'Mixto','Moto Club','Murici','North','Nova Iguaçu','Novo Hamburgo','Operário-MS','Piauí',
-                'Porto Vitória','Portuguesa','Portuguesa-RJ','Potiguar de Mossoró','Pouso Alegre','Primavera','Retrô','Rio Branco-AC',
-                'Rio Branco VN','Rondoniense','Sampaio Corrêa','Santa Catarina','Santa Cruz-AC','Santos-AP','São José-AP','São José-RS',
-                'São José-SP','São Joseense','São Luiz','Sergipe','Serra Branca','Sobradinho','Sousa','Tocantinópolis',
-                'Tombense','Trem','Treze','Tuna Luso','União-TO','URT','Velo Clube','XV de Piracicaba'
-            ].map((name, idx) => ({
-                id: 'br_d_' + idx,
-                name,
-                short: name.replace(/[^A-Za-z]/g, '').substring(0, 3).toUpperCase() || 'CLB',
-                country: 'Brasil',
-                league: 'br_d',
-                str: 42 + (idx % 14),
-                c1: ['#0057b8','#e30613','#006437','#111111','#facc15','#6b1d2e','#0072ce','#1e293b'][idx % 8],
-                c2: ['#ffffff','#facc15','#111111','#e2e8f0'][idx % 4]
-            })),
-
-            // --- ARGENTINA ---
-            { id:'ar_riv', name:'River Plate', short:'RIV', country:'Argentina', league:'ar_a', str:84, c1:'#e30613', c2:'#ffffff' },
-            { id:'ar_boc', name:'Boca Juniors', short:'BOC', country:'Argentina', league:'ar_a', str:82, c1:'#0033a0', c2:'#facc15' },
-            { id:'ar_rac', name:'Racing Club', short:'RAC', country:'Argentina', league:'ar_a', str:81, c1:'#67b7dc', c2:'#ffffff' },
-            { id:'ar_ind', name:'Independiente', short:'IND', country:'Argentina', league:'ar_a', str:76, c1:'#e30613', c2:'#ffffff' },
-            { id:'ar_est', name:'Estudiantes', short:'EST', country:'Argentina', league:'ar_a', str:79, c1:'#e30613', c2:'#ffffff' },
-            { id:'ar_vel', name:'Vélez Sarsfield', short:'VEL', country:'Argentina', league:'ar_a', str:78, c1:'#003a9b', c2:'#ffffff' },
-            { id:'ar_tal', name:'Talleres', short:'TAL', country:'Argentina', league:'ar_a', str:78, c1:'#002f6c', c2:'#ffffff' },
-            { id:'ar_slo', name:'San Lorenzo', short:'SLO', country:'Argentina', league:'ar_a', str:75, c1:'#002f6c', c2:'#e30613' },
-            { id:'ar_lan', name:'Lanús', short:'LAN', country:'Argentina', league:'ar_a', str:75, c1:'#6b1d2e', c2:'#ffffff' },
-            { id:'ar_hur', name:'Huracán', short:'HUR', country:'Argentina', league:'ar_a', str:74, c1:'#e30613', c2:'#ffffff' },
-
-            // --- URUGUAI ---
-            { id:'uy_pen', name:'Peñarol', short:'PEN', country:'Uruguai', league:'uy_a', str:78, c1:'#facc15', c2:'#111111' },
-            { id:'uy_nac', name:'Nacional-URU', short:'NAC', country:'Uruguai', league:'uy_a', str:77, c1:'#0033a0', c2:'#e30613' },
-            { id:'uy_liv', name:'Liverpool-URU', short:'LIV', country:'Uruguai', league:'uy_a', str:70, c1:'#0033a0', c2:'#111111' },
-            { id:'uy_def', name:'Defensor Sporting', short:'DEF', country:'Uruguai', league:'uy_a', str:69, c1:'#6d28d9', c2:'#ffffff' },
-            { id:'uy_dan', name:'Danubio', short:'DAN', country:'Uruguai', league:'uy_a', str:68, c1:'#111111', c2:'#ffffff' },
-            { id:'uy_bos', name:'Boston River', short:'BOR', country:'Uruguai', league:'uy_a', str:67, c1:'#e30613', c2:'#006437' },
-
-            // --- COLÔMBIA ---
-            { id:'co_atn', name:'Atlético Nacional', short:'ATN', country:'Colômbia', league:'co_a', str:76, c1:'#006437', c2:'#ffffff' },
-            { id:'co_mil', name:'Millonarios', short:'MIL', country:'Colômbia', league:'co_a', str:75, c1:'#0033a0', c2:'#ffffff' },
-            { id:'co_jun', name:'Junior Barranquilla', short:'JUN', country:'Colômbia', league:'co_a', str:74, c1:'#e30613', c2:'#0033a0' },
-            { id:'co_ame', name:'América de Cali', short:'AMC', country:'Colômbia', league:'co_a', str:74, c1:'#e30613', c2:'#ffffff' },
-            { id:'co_ind', name:'Independiente Medellín', short:'DIM', country:'Colômbia', league:'co_a', str:73, c1:'#e30613', c2:'#0033a0' },
-            { id:'co_san', name:'Independiente Santa Fe', short:'SFE', country:'Colômbia', league:'co_a', str:72, c1:'#e30613', c2:'#ffffff' },
-
-            // --- EQUADOR ---
-            { id:'ec_ldu', name:'LDU Quito', short:'LDU', country:'Equador', league:'ec_a', str:78, c1:'#ffffff', c2:'#002f6c' },
-            { id:'ec_idv', name:'Independiente del Valle', short:'IDV', country:'Equador', league:'ec_a', str:79, c1:'#1e3a8a', c2:'#ec4899' },
-            { id:'ec_bar', name:'Barcelona-EQU', short:'BSC', country:'Equador', league:'ec_a', str:75, c1:'#facc15', c2:'#111111' },
-            { id:'ec_eme', name:'Emelec', short:'EME', country:'Equador', league:'ec_a', str:72, c1:'#0057b8', c2:'#ffffff' },
-            { id:'ec_auc', name:'Aucas', short:'AUC', country:'Equador', league:'ec_a', str:70, c1:'#facc15', c2:'#e30613' },
-            { id:'ec_uni', name:'Universidad Católica-EQU', short:'UCQ', country:'Equador', league:'ec_a', str:71, c1:'#0072ce', c2:'#ffffff' },
-
-            // --- CHILE ---
-            { id:'cl_col', name:'Colo-Colo', short:'COL', country:'Chile', league:'cl_a', str:76, c1:'#111111', c2:'#ffffff' },
-            { id:'cl_uch', name:'Universidad de Chile', short:'UCH', country:'Chile', league:'cl_a', str:75, c1:'#0033a0', c2:'#e30613' },
-            { id:'cl_uca', name:'Universidad Católica', short:'UCA', country:'Chile', league:'cl_a', str:73, c1:'#0057b8', c2:'#ffffff' },
-            { id:'cl_pal', name:'Palestino', short:'PLS', country:'Chile', league:'cl_a', str:70, c1:'#006437', c2:'#e30613' },
-            { id:'cl_huach', name:'Huachipato', short:'HUA', country:'Chile', league:'cl_a', str:69, c1:'#0033a0', c2:'#111111' },
-            { id:'cl_eve', name:'Everton-CHI', short:'EVE', country:'Chile', league:'cl_a', str:67, c1:'#002f6c', c2:'#facc15' },
-
-            // --- PARAGUAI ---
-            { id:'py_oli', name:'Olimpia', short:'OLI', country:'Paraguai', league:'py_a', str:75, c1:'#111111', c2:'#ffffff' },
-            { id:'py_cer', name:'Cerro Porteño', short:'CER', country:'Paraguai', league:'py_a', str:74, c1:'#e30613', c2:'#0033a0' },
-            { id:'py_lib', name:'Libertad', short:'LIB', country:'Paraguai', league:'py_a', str:75, c1:'#111111', c2:'#ffffff' },
-            { id:'py_gua', name:'Guaraní-PAR', short:'GUP', country:'Paraguai', league:'py_a', str:70, c1:'#facc15', c2:'#111111' },
-            { id:'py_nac', name:'Nacional-PAR', short:'NAP', country:'Paraguai', league:'py_a', str:68, c1:'#e30613', c2:'#0033a0' },
-            { id:'py_spo', name:'Sportivo Luqueño', short:'SPL', country:'Paraguai', league:'py_a', str:66, c1:'#0033a0', c2:'#facc15' },
-
-            // --- PERU ---
-            { id:'pe_uni', name:'Universitario', short:'UNI', country:'Peru', league:'pe_a', str:72, c1:'#f5f0dc', c2:'#6b1d2e' },
-            { id:'pe_ali', name:'Alianza Lima', short:'ALI', country:'Peru', league:'pe_a', str:71, c1:'#002f6c', c2:'#ffffff' },
-            { id:'pe_cri', name:'Sporting Cristal', short:'SCR', country:'Peru', league:'pe_a', str:71, c1:'#00a3e0', c2:'#ffffff' },
-            { id:'pe_mel', name:'Melgar', short:'MEL', country:'Peru', league:'pe_a', str:69, c1:'#e30613', c2:'#111111' },
-            { id:'pe_cus', name:'Cusco FC', short:'CUS', country:'Peru', league:'pe_a', str:66, c1:'#facc15', c2:'#111111' },
-            { id:'pe_cie', name:'Cienciano', short:'CIE', country:'Peru', league:'pe_a', str:66, c1:'#e30613', c2:'#ffffff' },
-
-            // --- VENEZUELA ---
-            { id:'ve_tac', name:'Deportivo Táchira', short:'TAC', country:'Venezuela', league:'ve_a', str:68, c1:'#facc15', c2:'#111111' },
-            { id:'ve_car', name:'Caracas FC', short:'CFC', country:'Venezuela', league:'ve_a', str:67, c1:'#e30613', c2:'#111111' },
-            { id:'ve_met', name:'Metropolitanos', short:'MET', country:'Venezuela', league:'ve_a', str:65, c1:'#6d28d9', c2:'#ffffff' },
-            { id:'ve_cb', name:'Carabobo', short:'CRB', country:'Venezuela', league:'ve_a', str:65, c1:'#6b1d2e', c2:'#ffffff' },
-            { id:'ve_zam', name:'Zamora FC', short:'ZAM', country:'Venezuela', league:'ve_a', str:63, c1:'#111111', c2:'#ffffff' },
-            { id:'ve_mon', name:'Monagas', short:'MON', country:'Venezuela', league:'ve_a', str:63, c1:'#0033a0', c2:'#e30613' },
-
-            // --- EUROPA: UEFA CHAMPIONS LEAGUE (36 clubes) ---
-            ...[
-                {name:'Real Madrid', s:'RMA', str:95, c1:'#ffffff', c2:'#facc15'},
-                {name:'Manchester City', s:'MCI', str:94, c1:'#6cabdd', c2:'#1c2c5b'},
-                {name:'Bayern de Munique', s:'BAY', str:92, c1:'#dc052d', c2:'#ffffff'},
-                {name:'Barcelona', s:'BAR', str:92, c1:'#004d98', c2:'#a50044'},
-                {name:'Liverpool', s:'LIV', str:91, c1:'#c8102e', c2:'#ffffff'},
-                {name:'Arsenal', s:'ARS', str:90, c1:'#ef0107', c2:'#ffffff'},
-                {name:'Paris Saint-Germain', s:'PSG', str:90, c1:'#004170', c2:'#da291c'},
-                {name:'Inter de Milão', s:'INT', str:89, c1:'#010e80', c2:'#111111'},
-                {name:'Bayer Leverkusen', s:'B04', str:88, c1:'#e32221', c2:'#111111'},
-                {name:'Atlético de Madrid', s:'ATM', str:87, c1:'#cb3524', c2:'#0033a0'},
-                {name:'Borussia Dortmund', s:'BVB', str:86, c1:'#fde100', c2:'#111111'},
-                {name:'Juventus', s:'JUV', str:85, c1:'#111111', c2:'#ffffff'},
-                {name:'Milan', s:'ACM', str:84, c1:'#fb090b', c2:'#111111'},
-                {name:'Chelsea', s:'CHE', str:86, c1:'#034694', c2:'#ffffff'},
-                {name:'Napoli', s:'NAP', str:85, c1:'#0095d9', c2:'#ffffff'},
-                {name:'Benfica', s:'SLB', str:83, c1:'#e83030', c2:'#ffffff'},
-                {name:'Sporting CP', s:'SCP', str:83, c1:'#008057', c2:'#ffffff'},
-                {name:'Porto', s:'FCP', str:82, c1:'#0033a0', c2:'#ffffff'},
-                {name:'Aston Villa', s:'AVL', str:83, c1:'#670e36', c2:'#95bfe5'},
-                {name:'Atalanta', s:'ATA', str:84, c1:'#1e71b8', c2:'#111111'},
-                {name:'RB Leipzig', s:'RBL', str:83, c1:'#dd0741', c2:'#ffffff'},
-                {name:'PSV Eindhoven', s:'PSV', str:81, c1:'#ed1c24', c2:'#ffffff'},
-                {name:'Feyenoord', s:'FEY', str:79, c1:'#ee1c25', c2:'#ffffff'},
-                {name:'Ajax', s:'AJA', str:80, c1:'#d2122e', c2:'#ffffff'},
-                {name:'Monaco', s:'MON', str:80, c1:'#e41b17', c2:'#ffffff'},
-                {name:'Lille', s:'LIL', str:79, c1:'#e01e13', c2:'#002f6c'},
-                {name:'Club Brugge', s:'CLU', str:78, c1:'#0057b8', c2:'#111111'},
-                {name:'Celtic', s:'CEL', str:77, c1:'#018749', c2:'#ffffff'},
-                {name:'Shakhtar Donetsk', s:'SHK', str:76, c1:'#f97316', c2:'#111111'},
-                {name:'RB Salzburg', s:'SAL', str:76, c1:'#cc0033', c2:'#ffffff'},
-                {name:'Girona', s:'GIR', str:78, c1:'#cc0033', c2:'#ffffff'},
-                {name:'Stuttgart', s:'VFB', str:80, c1:'#e32219', c2:'#ffffff'},
-                {name:'Bologna', s:'BOL', str:77, c1:'#1a2f48', c2:'#a21c26'},
-                {name:'Dinamo Zagreb', s:'DZG', str:74, c1:'#0057b8', c2:'#ffffff'},
-                {name:'Estrela Vermelha', s:'CZV', str:74, c1:'#e30613', c2:'#ffffff'},
-                {name:'Young Boys', s:'YBO', str:73, c1:'#facc15', c2:'#111111'}
-            ].map((c, i) => ({
-                id: 'eu_' + i,
-                name: c.name,
-                short: c.s,
-                country: 'Europa',
-                league: 'eu_cl',
-                str: c.str,
-                c1: c.c1,
-                c2: c.c2
-            }))
+        const SERIE_D_NAMES = [
+            'Águia de Marabá','Agro','Altos','América-RN','Anapolina','Aparecidense','Atlético Piauiense','Azuriz',
+            'Bangu','Baré','Bataguassu','Betim','Boavista','Brasil de Pelotas','Brasiliense','Camboriú',
+            'Cametá','Campinense','Capital-DF','Capivariano','Castanhal','Ceilândia','Cianorte','Confiança',
+            'CRAC','CSA','Decisão','Desportiva Aracaju','FC Cascavel','Ferroviário','Fluminense-PI','Foz do Iguaçu',
+            'GAS','Gazin Porto Velho','Gramadense','Guaporé','Guarany de Bagé','Horizonte','Humaitá','IAPE',
+            'Iguatu','Imperatriz','Itabaiana','Ivinhema','Jacuipense','Jataiense','Jequié','Joinville',
+            'Juazeirense','Luverdense','Madureira','Maguary','Manauara','Manaus','Maracanã','Marcílio Dias',
+            'Mixto','Moto Club','Murici','North','Nova Iguaçu','Novo Hamburgo','Operário-MS','Piauí',
+            'Porto Vitória','Portuguesa','Portuguesa-RJ','Potiguar de Mossoró','Pouso Alegre','Primavera','Retrô','Rio Branco-AC',
+            'Rio Branco VN','Rondoniense','Sampaio Corrêa','Santa Catarina','Santa Cruz-AC','Santos-AP','São José-AP','São José-RS',
+            'São José-SP','São Joseense','São Luiz','Sergipe','Serra Branca','Sobradinho','Sousa','Tocantinópolis',
+            'Tombense','Trem','Treze','Tuna Luso','União-TO','URT','Velo Clube','XV de Piracicaba'
         ];
 
+        const UCL_NAMES = [
+            ['Real Madrid','RMA',95,'#ffffff','#f59e0b'],['Manchester City','MCI',94,'#60a5fa','#1e3a8a'],
+            ['Bayern de Munique','BAY',92,'#dc2626','#ffffff'],['Barcelona','BAR',92,'#1d4ed8','#9f1239'],
+            ['Liverpool','LIV',91,'#b91c1c','#ffffff'],['Arsenal','ARS',90,'#ef4444','#ffffff'],
+            ['Paris Saint-Germain','PSG',90,'#1e40af','#dc2626'],['Inter de Milão','INT',89,'#1d4ed8','#0f172a'],
+            ['Bayer Leverkusen','B04',88,'#dc2626','#111827'],['Atlético de Madrid','ATM',87,'#b91c1c','#1e3a8a'],
+            ['Borussia Dortmund','BVB',86,'#eab308','#111827'],['Juventus','JUV',85,'#111827','#ffffff'],
+            ['Milan','ACM',84,'#ef4444','#111827'],['Chelsea','CHE',86,'#2563eb','#ffffff'],
+            ['Napoli','NAP',85,'#0284c7','#ffffff'],['Benfica','SLB',83,'#dc2626','#ffffff'],
+            ['Sporting CP','SCP',83,'#15803d','#ffffff'],['Porto','FCP',82,'#1d4ed8','#ffffff'],
+            ['Aston Villa','AVL',83,'#6b21a8','#7dd3fc'],['Atalanta','ATA',84,'#1d4ed8','#111827'],
+            ['RB Leipzig','RBL',83,'#e11d48','#ffffff'],['PSV Eindhoven','PSV',81,'#dc2626','#ffffff'],
+            ['Feyenoord','FEY',79,'#ea580c','#ffffff'],['Ajax','AJA',80,'#dc2626','#ffffff'],
+            ['Monaco','MON',80,'#e11d48','#ffffff'],['Lille','LIL',79,'#dc2626','#1e3a8a'],
+            ['Club Brugge','CLU',78,'#2563eb','#111827'],['Celtic','CEL',77,'#16a34a','#ffffff'],
+            ['Shakhtar Donetsk','SHK',76,'#ea580c','#111827'],['RB Salzburg','SAL',76,'#dc2626','#ffffff'],
+            ['Girona','GIR',78,'#dc2626','#ffffff'],['Stuttgart','VFB',80,'#dc2626','#ffffff'],
+            ['Bologna','BOL',77,'#7f1d1d','#1e3a8a'],['Dinamo Zagreb','DZG',74,'#2563eb','#ffffff'],
+            ['Estrela Vermelha','CZV',74,'#dc2626','#ffffff'],['Young Boys','YBO',73,'#eab308','#111827']
+        ];
+
+        const BASE_CLUBS = [
+            // Série A (20)
+            ['br_cap','Athletico-PR','CAP','Brasil','br_a',78,'#b91c1c','#111827'],
+            ['br_cam','Atlético-MG','CAM','Brasil','br_a',82,'#111827','#ffffff'],
+            ['br_bah','Bahia','BAH','Brasil','br_a',79,'#1d4ed8','#dc2626'],
+            ['br_cor','Corinthians','COR','Brasil','br_a',80,'#111827','#ffffff'],
+            ['br_ctb','Coritiba','CFC','Brasil','br_a',73,'#15803d','#ffffff'],
+            ['br_cru','Cruzeiro','CRU','Brasil','br_a',81,'#1e40af','#ffffff'],
+            ['br_fla','Flamengo','FLA','Brasil','br_a',86,'#b91c1c','#111827'],
+            ['br_flu','Fluminense','FLU','Brasil','br_a',79,'#881337','#15803d'],
+            ['br_for','Fortaleza','FOR','Brasil','br_a',79,'#1d4ed8','#dc2626'],
+            ['br_gre','Grêmio','GRE','Brasil','br_a',79,'#0284c7','#111827'],
+            ['br_juv','Juventude','JUV','Brasil','br_a',72,'#15803d','#ffffff'],
+            ['br_mir','Mirassol','MIR','Brasil','br_a',72,'#eab308','#15803d'],
+            ['br_nov','Novorizontino','NOV','Brasil','br_a',72,'#eab308','#111827'],
+            ['br_pal','Palmeiras','PAL','Brasil','br_a',86,'#15803d','#ffffff'],
+            ['br_rbb','Red Bull Bragantino','RBB','Brasil','br_a',77,'#be123c','#ffffff'],
+            ['br_san','Santos','SAN','Brasil','br_a',78,'#111827','#ffffff'],
+            ['br_sao','São Paulo','SAO','Brasil','br_a',81,'#dc2626','#111827'],
+            ['br_vas','Vasco da Gama','VAS','Brasil','br_a',77,'#111827','#ffffff'],
+            ['br_vil','Vila Nova','VIL','Brasil','br_a',71,'#dc2626','#ffffff'],
+            ['br_vit','Vitória','VIT','Brasil','br_a',74,'#dc2626','#111827'],
+            // Série B (20)
+            ['br_ath','Athletic','ATH','Brasil','br_b',64,'#111827','#ffffff'],
+            ['br_atl','Atlético-GO','ACG','Brasil','br_b',70,'#dc2626','#111827'],
+            ['br_bot','Botafogo','BOT','Brasil','br_b',76,'#111827','#ffffff'],
+            ['br_botsp','Botafogo-SP','BSP','Brasil','br_b',64,'#dc2626','#111827'],
+            ['br_cea','Ceará','CEA','Brasil','br_b',72,'#111827','#ffffff'],
+            ['br_cha','Chapecoense','CHA','Brasil','br_b',66,'#15803d','#ffffff'],
+            ['br_crb','CRB','CRB','Brasil','br_b',66,'#dc2626','#ffffff'],
+            ['br_cri','Criciúma','CRI','Brasil','br_b',69,'#eab308','#111827'],
+            ['br_cui','Cuiabá','CUI','Brasil','br_b',69,'#15803d','#eab308'],
+            ['br_fer','Ferroviária','AFE','Brasil','br_b',64,'#881337','#ffffff'],
+            ['br_goi','Goiás','GOI','Brasil','br_b',69,'#15803d','#ffffff'],
+            ['br_inl','Inter de Limeira','INL','Brasil','br_b',63,'#111827','#ffffff'],
+            ['br_int','Internacional','INT','Brasil','br_b',78,'#dc2626','#ffffff'],
+            ['br_mar','Maringá','MAR','Brasil','br_b',63,'#15803d','#111827'],
+            ['br_nau','Náutico','NAU','Brasil','br_b',64,'#dc2626','#ffffff'],
+            ['br_ope','Operário-PR','OPE','Brasil','br_b',65,'#111827','#ffffff'],
+            ['br_rem','Remo','REM','Brasil','br_b',65,'#1e3a8a','#ffffff'],
+            ['br_scr','Santa Cruz','STC','Brasil','br_b',64,'#dc2626','#ffffff'],
+            ['br_sao_b','São Bernardo','SBD','Brasil','br_b',64,'#eab308','#111827'],
+            ['br_spt','Sport','SPT','Brasil','br_b',71,'#dc2626','#ffffff'],
+            // Série C (24)
+            ['br_abc','ABC','ABC','Brasil','br_c',58,'#111827','#ffffff'],
+            ['br_amz','Amazonas','AMZ','Brasil','br_c',60,'#eab308','#111827'],
+            ['br_ame','América-MG','AMG','Brasil','br_c',64,'#15803d','#111827'],
+            ['br_ana','Anápolis','ANA','Brasil','br_c',56,'#dc2626','#1d4ed8'],
+            ['br_asa','ASA','ASA','Brasil','br_c',55,'#111827','#ffffff'],
+            ['br_ava','Avaí','AVA','Brasil','br_c',62,'#1d4ed8','#ffffff'],
+            ['br_bar','Barra-SC','BAR','Brasil','br_c',55,'#1d4ed8','#ffffff'],
+            ['br_botpb','Botafogo-PB','BPB','Brasil','br_c',58,'#111827','#ffffff'],
+            ['br_bru','Brusque','BRU','Brasil','br_c',59,'#dc2626','#eab308'],
+            ['br_cax','Caxias','CAX','Brasil','br_c',58,'#881337','#1d4ed8'],
+            ['br_fig','Figueirense','FIG','Brasil','br_c',59,'#111827','#ffffff'],
+            ['br_flo','Floresta','FLO','Brasil','br_c',56,'#15803d','#ffffff'],
+            ['br_gam','Gama','GAM','Brasil','br_c',55,'#15803d','#ffffff'],
+            ['br_gtb','Goiatuba','GTB','Brasil','br_c',54,'#1d4ed8','#ffffff'],
+            ['br_gua','Guarani','GUA','Brasil','br_c',61,'#15803d','#ffffff'],
+            ['br_itu','Ituano','ITU','Brasil','br_c',59,'#dc2626','#111827'],
+            ['br_lon','Londrina','LEC','Brasil','br_c',60,'#0284c7','#ffffff'],
+            ['br_mac','Maranhão','MAC','Brasil','br_c',55,'#dc2626','#1e3a8a'],
+            ['br_nam','Nacional-AM','NAM','Brasil','br_c',54,'#1e3a8a','#ffffff'],
+            ['br_pay','Paysandu','PAY','Brasil','br_c',62,'#0369a1','#ffffff'],
+            ['br_pon','Ponte Preta','PON','Brasil','br_c',61,'#111827','#ffffff'],
+            ['br_ube','Uberlândia','UBE','Brasil','br_c',55,'#15803d','#ffffff'],
+            ['br_vol','Volta Redonda','VRE','Brasil','br_c',59,'#eab308','#111827'],
+            ['br_ypi','Ypiranga-RS','YPI','Brasil','br_c',58,'#eab308','#15803d'],
+            // Série D (96)
+            ...SERIE_D_NAMES.map((name, i) => [
+                'br_d_' + i, name, (name.replace(/[^A-Za-z]/g,'').slice(0,3) || 'CLB').toUpperCase(),
+                'Brasil', 'br_d', 43 + (i % 13),
+                ['#1d4ed8','#dc2626','#15803d','#111827','#eab308','#881337','#0284c7','#334155'][i % 8],
+                ['#ffffff','#eab308','#111827','#e2e8f0'][i % 4]
+            ]),
+            // Argentina & South America
+            ['ar_riv','River Plate','RIV','Argentina','ar_a',84,'#dc2626','#ffffff'],
+            ['ar_boc','Boca Juniors','BOC','Argentina','ar_a',82,'#1e40af','#eab308'],
+            ['ar_rac','Racing Club','RAC','Argentina','ar_a',81,'#38bdf8','#ffffff'],
+            ['ar_ind','Independiente','IND','Argentina','ar_a',76,'#dc2626','#ffffff'],
+            ['ar_est','Estudiantes','EST','Argentina','ar_a',79,'#dc2626','#ffffff'],
+            ['ar_vel','Vélez Sarsfield','VEL','Argentina','ar_a',78,'#1e40af','#ffffff'],
+            ['uy_pen','Peñarol','PEN','Uruguai','uy_a',78,'#eab308','#111827'],
+            ['uy_nac','Nacional-URU','NAC','Uruguai','uy_a',77,'#1e40af','#dc2626'],
+            ['uy_liv','Liverpool-URU','LIV','Uruguai','uy_a',70,'#1e3a8a','#111827'],
+            ['uy_def','Defensor Sporting','DEF','Uruguai','uy_a',69,'#7c3aed','#ffffff'],
+            ['co_atn','Atlético Nacional','ATN','Colômbia','co_a',76,'#15803d','#ffffff'],
+            ['co_mil','Millonarios','MIL','Colômbia','co_a',75,'#1e40af','#ffffff'],
+            ['co_jun','Junior Barranquilla','JUN','Colômbia','co_a',74,'#dc2626','#1e40af'],
+            ['co_ame','América de Cali','AMC','Colômbia','co_a',74,'#dc2626','#ffffff'],
+            ['ec_ldu','LDU Quito','LDU','Equador','ec_a',78,'#ffffff','#1e3a8a'],
+            ['ec_idv','Independiente del Valle','IDV','Equador','ec_a',79,'#1e3a8a','#ec4899'],
+            ['ec_bar','Barcelona-EQU','BSC','Equador','ec_a',75,'#eab308','#111827'],
+            ['ec_eme','Emelec','EME','Equador','ec_a',72,'#1d4ed8','#ffffff'],
+            ['cl_col','Colo-Colo','COL','Chile','cl_a',76,'#111827','#ffffff'],
+            ['cl_uch','Universidad de Chile','UCH','Chile','cl_a',75,'#1e40af','#dc2626'],
+            ['cl_uca','Universidad Católica','UCA','Chile','cl_a',73,'#1d4ed8','#ffffff'],
+            ['cl_pal','Palestino','PLS','Chile','cl_a',70,'#15803d','#dc2626'],
+            ['py_oli','Olimpia','OLI','Paraguai','py_a',75,'#111827','#ffffff'],
+            ['py_cer','Cerro Porteño','CER','Paraguai','py_a',74,'#dc2626','#1e40af'],
+            ['py_lib','Libertad','LIB','Paraguai','py_a',75,'#111827','#ffffff'],
+            ['py_gua','Guaraní-PAR','GUP','Paraguai','py_a',70,'#eab308','#111827'],
+            ['pe_uni','Universitario','UNI','Peru','pe_a',72,'#fef3c7','#881337'],
+            ['pe_ali','Alianza Lima','ALI','Peru','pe_a',71,'#1e3a8a','#ffffff'],
+            ['pe_cri','Sporting Cristal','SCR','Peru','pe_a',71,'#0ea5e9','#ffffff'],
+            ['pe_mel','Melgar','MEL','Peru','pe_a',69,'#dc2626','#111827'],
+            ['ve_tac','Deportivo Táchira','TAC','Venezuela','ve_a',68,'#eab308','#111827'],
+            ['ve_car','Caracas FC','CFC','Venezuela','ve_a',67,'#dc2626','#111827'],
+            ['ve_met','Metropolitanos','MET','Venezuela','ve_a',65,'#7c3aed','#ffffff'],
+            ['ve_cb','Carabobo','CRB','Venezuela','ve_a',65,'#881337','#ffffff'],
+            // UCL (36)
+            ...UCL_NAMES.map((u, i) => ['eu_' + i, u[0], u[1], 'Europa', 'eu_cl', u[2], u[3], u[4]])
+        ].map(row => ({
+            id: row[0], name: row[1], short: row[2], country: row[3],
+            league: row[4], str: row[5], c1: row[6], c2: row[7]
+        }));
+
         const LEAGUE_META = {
-            br_a: { name: 'Brasileirão Série A', country: 'Brasil', short: 'Série A' },
-            br_b: { name: 'Brasileirão Série B', country: 'Brasil', short: 'Série B' },
-            br_c: { name: 'Brasileirão Série C', country: 'Brasil', short: 'Série C' },
-            br_d: { name: 'Brasileirão Série D', country: 'Brasil', short: 'Série D' },
-            br_cdb: { name: 'Copa do Brasil', country: 'Brasil', short: 'Copa BR' },
-            br_sc: { name: 'Supercopa do Brasil', country: 'Brasil', short: 'Supercopa' },
-            ar_a: { name: 'Liga Profesional (Argentina)', country: 'Argentina', short: 'ARG' },
-            uy_a: { name: 'Campeonato Uruguayo', country: 'Uruguai', short: 'URU' },
-            co_a: { name: 'Categoría Primera A (Colômbia)', country: 'Colômbia', short: 'COL' },
-            ec_a: { name: 'LigaPro (Equador)', country: 'Equador', short: 'EQU' },
-            cl_a: { name: 'Primera División (Chile)', country: 'Chile', short: 'CHI' },
-            py_a: { name: 'Primera División (Paraguai)', country: 'Paraguai', short: 'PAR' },
-            pe_a: { name: 'Liga 1 (Peru)', country: 'Peru', short: 'PER' },
-            ve_a: { name: 'Liga FUTVE (Venezuela)', country: 'Venezuela', short: 'VEN' },
-            eu_cl: { name: 'UEFA Champions League', country: 'Europa', short: 'UCL' },
-            conmebol_lib: { name: 'Copa Libertadores da América', country: 'América do Sul', short: 'Libertadores' },
-            conmebol_sula: { name: 'Copa Sul-Americana', country: 'América do Sul', short: 'Sul-Americana' },
-            conmebol_rec: { name: 'Recopa Sul-Americana', country: 'América do Sul', short: 'Recopa' },
-            fifa_int: { name: 'Copa Intercontinental FIFA', country: 'Mundo', short: 'Intercontinental' },
-            fifa_cwc: { name: 'Copa do Mundo de Clubes FIFA', country: 'Mundo', short: 'Super Mundial' }
+            br_a: { name: 'Brasileirão Série A', short: 'Série A', country: 'Brasil', targetStr: 80 },
+            br_b: { name: 'Brasileirão Série B', short: 'Série B', country: 'Brasil', targetStr: 69 },
+            br_c: { name: 'Brasileirão Série C', short: 'Série C', country: 'Brasil', targetStr: 60 },
+            br_d: { name: 'Brasileirão Série D', short: 'Série D', country: 'Brasil', targetStr: 50 },
+            br_cdb: { name: 'Copa do Brasil', short: 'Copa BR', country: 'Brasil', targetStr: 78 },
+            br_sc: { name: 'Supercopa do Brasil', short: 'Supercopa', country: 'Brasil', targetStr: 84 },
+            ar_a: { name: 'Liga Profesional', short: 'ARG', country: 'Argentina', targetStr: 79 },
+            uy_a: { name: 'Campeonato Uruguayo', short: 'URU', country: 'Uruguai', targetStr: 73 },
+            co_a: { name: 'Primera A', short: 'COL', country: 'Colômbia', targetStr: 74 },
+            ec_a: { name: 'LigaPro', short: 'EQU', country: 'Equador', targetStr: 75 },
+            cl_a: { name: 'Primera División', short: 'CHI', country: 'Chile', targetStr: 73 },
+            py_a: { name: 'Primera División', short: 'PAR', country: 'Paraguai', targetStr: 73 },
+            pe_a: { name: 'Liga 1', short: 'PER', country: 'Peru', targetStr: 70 },
+            ve_a: { name: 'Liga FUTVE', short: 'VEN', country: 'Venezuela', targetStr: 66 },
+            eu_cl: { name: 'UEFA Champions League', short: 'UCL', country: 'Europa', targetStr: 85 },
+            conmebol_lib: { name: 'Libertadores', short: 'Libertadores', country: 'CONMEBOL', targetStr: 82 },
+            conmebol_sula: { name: 'Sul-Americana', short: 'Sul-Americana', country: 'CONMEBOL', targetStr: 74 },
+            conmebol_rec: { name: 'Recopa', short: 'Recopa', country: 'CONMEBOL', targetStr: 84 },
+            fifa_int: { name: 'Intercontinental FIFA', short: 'Intercontinental', country: 'FIFA', targetStr: 90 },
+            fifa_cwc: { name: 'Super Mundial FIFA', short: 'Super Mundial', country: 'FIFA', targetStr: 90 }
         };
 
-        // ============================================================
-        // 2. HELPERS
-        // ============================================================
-        function getStrengthInfo(str) {
-            if (str >= 90) return { label: 'Elite Mundial', color: 'text-emerald-400', bg: 'bg-emerald-500/15 border-emerald-500/30' };
-            if (str >= 80) return { label: 'Muito Forte', color: 'text-cyan-400', bg: 'bg-cyan-500/15 border-cyan-500/30' };
-            if (str >= 70) return { label: 'Forte', color: 'text-blue-400', bg: 'bg-blue-500/15 border-blue-500/30' };
-            if (str >= 60) return { label: 'Competitivo', color: 'text-indigo-400', bg: 'bg-indigo-500/15 border-indigo-500/30' };
-            if (str >= 50) return { label: 'Intermediário', color: 'text-amber-400', bg: 'bg-amber-500/15 border-amber-500/30' };
-            if (str >= 40) return { label: 'Modesto', color: 'text-orange-400', bg: 'bg-orange-500/15 border-orange-500/30' };
-            return { label: 'Muito Fraco', color: 'text-rose-400', bg: 'bg-rose-500/15 border-rose-500/30' };
-        }
+        const BR_DIV_ORDER = ['br_a', 'br_b', 'br_c', 'br_d'];
 
-        function escapeAttr(str) {
-            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        // ============================================================
+        // 2. HELPERS, STORAGE & SQUAD
+        // ============================================================
+        function esc(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         }
-
-        function renderBadge(club, size) {
+        function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+        function toast(msg) {
+            const w = document.getElementById('toast-wrap');
+            if (!w) return;
+            const d = document.createElement('div');
+            d.className = 'toast';
+            d.textContent = msg;
+            w.appendChild(d);
+            setTimeout(() => d.remove(), 3000);
+        }
+        function askConfirm(title, msg, cb) {
+            const m = document.getElementById('confirm-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-msg').textContent = msg;
+            m.classList.add('open');
+            const ok = document.getElementById('modal-ok');
+            const cancel = document.getElementById('modal-cancel');
+            const close = () => { m.classList.remove('open'); ok.onclick = null; cancel.onclick = null; };
+            ok.onclick = () => { close(); if (cb) cb(); };
+            cancel.onclick = close;
+        }
+        function badgeSvg(club, size) {
             if (!club) return '';
-            const s = size || 32;
-            const c1 = club.c1 || '#1e293b';
-            const c2 = club.c2 || '#ffffff';
-            const txt = (club.short || 'CLB').substring(0, 3);
-            const low = c1.toLowerCase();
-            const textColor = (low === '#ffffff' || low === '#facc15' || low === '#f5f0dc' || low === '#fde100') ? '#0f172a' : '#ffffff';
-            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 44" class="shrink-0 drop-shadow-md">' +
-                '<path d="M20 2 L37 8 L35 27 C34 35 20 42 20 42 C20 42 6 35 5 27 L3 8 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="2.5"/>' +
-                '<text x="20" y="25" font-family="Inter, sans-serif" font-weight="900" font-size="10.5" fill="' + textColor + '" text-anchor="middle">' + escapeAttr(txt) + '</text>' +
-                '</svg>';
+            const s = size || 30;
+            const c1 = club.c1 || '#1e293b', c2 = club.c2 || '#ffffff';
+            const darkBg = ['#ffffff','#eab308','#fef3c7','#7dd3fc'].includes(c1.toLowerCase());
+            return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 44" style="flex:0 0 auto;">' +
+                '<path d="M20 2 L37 8 L35 27 C34 35 20 42 20 42 C20 42 6 35 5 27 L3 8 Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="2.5"/>' +
+                '<text x="20" y="25" font-weight="900" font-size="10" fill="'+(darkBg?'#0f172a':'#ffffff')+'" text-anchor="middle">'+esc((club.short||'CLB').slice(0,3))+'</text></svg>';
         }
-
-        function toast(msg, type) {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const colors = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                info: 'bg-blue-950/95 border-blue-500/50 text-blue-200',
-                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
-            };
-            const el = document.createElement('div');
-            el.className = 'pointer-events-auto border rounded-xl px-4 py-3 text-sm font-medium shadow-xl backdrop-blur-md transition-all duration-300 ' + (colors[type] || colors.info);
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
-        }
-
-        function showConfirm(title, message, onOk) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            const okBtn = document.getElementById('confirm-ok');
-            const cancelBtn = document.getElementById('confirm-cancel');
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                okBtn.onclick = null;
-                cancelBtn.onclick = null;
-            };
-            okBtn.onclick = () => { cleanup(); if (onOk) onOk(); };
-            cancelBtn.onclick = cleanup;
-        }
-
-        function generateSquad(clubStr) {
-            const positions = [
-                'GOL','GOL',
-                'DEF','DEF','DEF','DEF','DEF','DEF',
-                'MEI','MEI','MEI','MEI','MEI','MEI','MEI',
-                'ATA','ATA','ATA','ATA','ATA','ATA','ATA'
-            ];
-            return positions.map((pos, i) => {
-                const v = () => Math.max(25, Math.min(99, Math.round(clubStr + (Math.random() * 14 - 7))));
-                const clamp = (n) => Math.max(20, Math.min(99, n));
+        function genSquad(str) {
+            const posList = ['GOL','GOL','DEF','DEF','DEF','DEF','DEF','DEF','MEI','MEI','MEI','MEI','MEI','MEI','MEI','ATA','ATA','ATA','ATA','ATA','ATA','ATA'];
+            return posList.map((pos, i) => {
+                const base = clamp(Math.round(str + (Math.random() * 12 - 6)), 30, 99);
                 return {
-                    num: i + 1,
-                    label: 'Atleta ' + (i + 1),
-                    pos,
-                    ataque: clamp(pos === 'ATA' ? v() + 4 : pos === 'MEI' ? v() : v() - 12),
-                    defesa: clamp(pos === 'DEF' || pos === 'GOL' ? v() + 4 : pos === 'MEI' ? v() - 4 : v() - 15),
-                    velocidade: v(),
-                    tecnica: v(),
-                    resistencia: v(),
-                    finalizacao: clamp(pos === 'ATA' ? v() + 5 : v() - 8),
-                    gols: 0,
-                    jogos: 0
+                    num: i + 1, label: 'Atleta ' + (i + 1), pos,
+                    ataque: clamp(pos === 'ATA' ? base + 4 : base - 8, 25, 99),
+                    defesa: clamp((pos === 'DEF' || pos === 'GOL') ? base + 4 : base - 10, 25, 99),
+                    velocidade: base, tecnica: base, resistencia: base,
+                    finalizacao: clamp(pos === 'ATA' ? base + 5 : base - 6, 25, 99),
+                    gols: 0, jogos: 0, fadiga: 0
                 };
             });
         }
-
-        // ============================================================
-        // 3. PERSISTENCE (LOCALSTORAGE)
-        // ============================================================
-        function loadCustomStrengths() {
-            try {
-                const raw = localStorage.getItem(CUSTOM_STR_KEY);
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                return {};
-            }
+        function loadCustomStr() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_STR) || '{}'); } catch (e) { return {}; }
         }
-
-        function saveCustomStrengths(map) {
-            try {
-                localStorage.setItem(CUSTOM_STR_KEY, JSON.stringify(map || {}));
-                return true;
-            } catch (e) {
-                toast('Erro ao salvar forças no navegador.', 'error');
-                return false;
-            }
+        function saveCustomStr(map) {
+            try { localStorage.setItem(STORAGE_STR, JSON.stringify(map || {})); return true; } catch (e) { return false; }
         }
-
-        function loadAllCareers() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
+        function loadCareers() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_CAREERS) || '[]'); } catch (e) { return []; }
         }
-
         function saveCareer(career) {
             if (!career) return false;
-            const list = loadAllCareers();
-            const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            career.lastSaved = nowStr;
-            const idx = list.findIndex(c => c.id === career.id);
-            if (idx >= 0) list[idx] = career;
-            else list.push(career);
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-                state.lastSavedTime = nowStr;
-                return true;
-            } catch (e) {
-                toast('Limite de armazenamento do navegador atingido.', 'warning');
-                return false;
-            }
-        }
-
-        function deleteCareer(id) {
-            const list = loadAllCareers().filter(c => c.id !== id);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+            const all = loadCareers();
+            const ts = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+            career.lastSaved = ts;
+            const i = all.findIndex(c => c.id === career.id);
+            if (i >= 0) all[i] = career; else all.push(career);
+            try { localStorage.setItem(STORAGE_CAREERS, JSON.stringify(all)); state.lastSaved = ts; return true; }
+            catch (e) { toast('Falha ao salvar no localStorage.'); return false; }
         }
 
         // ============================================================
-        // 4. SIMULATION & COMPETITION ENGINE
+        // 3. MATCH ENGINE (PLAY-BY-PLAY + STATS)
         // ============================================================
-        function generateRoundRobin(teamIds, doubleRound) {
-            const teams = teamIds.slice();
-            if (teams.length < 2) return [];
-            if (teams.length % 2 !== 0) teams.push('BYE');
-            const n = teams.length;
-            const rounds = [];
+        function rrSchedule(ids, doubleRound) {
+            const arr = ids.slice();
+            if (arr.length < 2) return [];
+            if (arr.length % 2 !== 0) arr.push('BYE');
+            const n = arr.length, rounds = [];
             for (let r = 0; r < n - 1; r++) {
-                const matches = [];
+                const ms = [];
                 for (let i = 0; i < n / 2; i++) {
-                    const h = teams[i];
-                    const a = teams[n - 1 - i];
-                    if (h !== 'BYE' && a !== 'BYE') {
-                        matches.push({ h, a, gh: null, ga: null, played: false, round: r + 1 });
-                    }
+                    const h = arr[i], a = arr[n - 1 - i];
+                    if (h !== 'BYE' && a !== 'BYE') ms.push({ h, a, gh: null, ga: null, played: false, round: r + 1, events: [], stats: null });
                 }
-                rounds.push(matches);
-                teams.splice(1, 0, teams.pop());
+                rounds.push(ms);
+                arr.splice(1, 0, arr.pop());
             }
             if (doubleRound) {
-                const secondHalf = rounds.map((r, idx) =>
-                    r.map(m => ({ h: m.a, a: m.h, gh: null, ga: null, played: false, round: idx + 1 + (n - 1) }))
-                );
-                return rounds.concat(secondHalf);
+                const back = rounds.map((ms, idx) => ms.map(m => ({ h: m.a, a: m.h, gh: null, ga: null, played: false, round: idx + n, events: [], stats: null })));
+                return rounds.concat(back);
             }
             return rounds;
         }
 
-        function simulateScore(homeClub, awayClub, upsetLevel, neutral) {
-            const strH = ((homeClub && homeClub.str) || 65) + (neutral ? 0 : 4.2);
-            const strA = (awayClub && awayClub.str) || 65;
-            const noiseMap = { baixa: 0.45, realista: 1.0, alta: 1.85 };
-            const noise = noiseMap[upsetLevel] || 1.0;
-            const diff = (strH - strA) / 14;
-            const expH = Math.max(0.25, 1.45 + diff * (1.25 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.7 * noise);
-            const expA = Math.max(0.20, 1.15 - diff * (1.15 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.7 * noise);
-            const sampleGoals = (lambda) => {
-                const L = Math.exp(-lambda);
-                let k = 0, p = 1;
-                do { k++; p *= Math.random(); } while (p > L && k < 8);
-                return k - 1;
-            };
-            return { gh: sampleGoals(expH), ga: sampleGoals(expA) };
+        function poisson(lambda) {
+            const L = Math.exp(-lambda);
+            let k = 0, p = 1;
+            do { k++; p *= Math.random(); } while (p > L && k < 8);
+            return k - 1;
         }
 
-        function computeStandings(teamIds, matches) {
-            const table = {};
-            teamIds.forEach(id => {
-                table[id] = { id, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0, pts: 0 };
-            });
+        function pickScorer(club) {
+            if (!club || !club.squad || !club.squad.length) return 'Atleta 9';
+            const r = Math.random();
+            const pool = r < 0.62 ? club.squad.filter(p => p.pos === 'ATA') : r < 0.9 ? club.squad.filter(p => p.pos === 'MEI') : club.squad.filter(p => p.pos === 'DEF');
+            const chosen = (pool.length ? pool : club.squad)[Math.floor(Math.random() * (pool.length ? pool.length : club.squad.length))];
+            chosen.gols = (chosen.gols || 0) + 1;
+            return chosen.label;
+        }
+
+        function simulateMatchObject(career, m, neutral) {
+            const hClub = career.clubs[m.h], aClub = career.clubs[m.a];
+            const noiseMap = { baixa: 0.48, realista: 1.0, alta: 1.8 };
+            const noise = noiseMap[career.upsetLevel] || 1.0;
+            const fatH = (hClub.fatigue || 0) * 0.25;
+            const fatA = (aClub.fatigue || 0) * 0.25;
+            const effH = (hClub.str || 65) + (neutral ? 0 : 4.2) - fatH;
+            const effA = (aClub.str || 65) - fatA;
+            const diff = (effH - effA) / 14;
+            const lamH = clamp(1.42 + diff * (1.2 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.6 * noise, 0.25, 3.8);
+            const lamA = clamp(1.12 - diff * (1.1 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.6 * noise, 0.2, 3.4);
+            const gh = poisson(lamH), ga = poisson(lamA);
+
+            const events = [];
+            for (let i = 0; i < gh; i++) events.push({ min: Math.floor(Math.random() * 90) + 1, side: 'h', type: 'GOL', player: pickScorer(hClub), club: hClub.short });
+            for (let i = 0; i < ga; i++) events.push({ min: Math.floor(Math.random() * 90) + 1, side: 'a', type: 'GOL', player: pickScorer(aClub), club: aClub.short });
+            const cards = Math.floor(Math.random() * 4) + 1;
+            for (let i = 0; i < cards; i++) {
+                const side = Math.random() < 0.5 ? 'h' : 'a';
+                const cl = side === 'h' ? hClub : aClub;
+                const p = cl.squad[Math.floor(Math.random() * cl.squad.length)];
+                events.push({ min: Math.floor(Math.random() * 90) + 1, side, type: Math.random() < 0.08 ? 'VERMELHO' : 'AMARELO', player: p ? p.label : 'Atleta 5', club: cl.short });
+            }
+            events.sort((x, y) => x.min - y.min);
+
+            const possH = clamp(Math.round(50 + (effH - effA) * 0.65 + (Math.random() * 8 - 4)), 32, 68);
+            m.gh = gh; m.ga = ga; m.played = true; m.events = events;
+            m.stats = {
+                possH, possA: 100 - possH,
+                shotsH: gh + 4 + Math.floor(Math.random() * 8),
+                shotsA: ga + 3 + Math.floor(Math.random() * 8),
+                xgH: Number((lamH * 0.92).toFixed(2)),
+                xgA: Number((lamA * 0.92).toFixed(2))
+            };
+            hClub.fatigue = clamp((hClub.fatigue || 0) + 6, 0, 35);
+            aClub.fatigue = clamp((aClub.fatigue || 0) + 6, 0, 35);
+        }
+
+        function computeTable(teamIds, matches) {
+            const map = {};
+            teamIds.forEach(id => { map[id] = { id, j:0, v:0, e:0, d:0, gp:0, gc:0, sg:0, pts:0 }; });
             matches.forEach(m => {
                 if (!m.played) return;
-                const h = table[m.h];
-                const a = table[m.a];
+                const h = map[m.h], a = map[m.a];
                 if (!h || !a) return;
-                h.j++; a.j++;
-                h.gp += m.gh; h.gc += m.ga;
-                a.gp += m.ga; a.gc += m.gh;
+                h.j++; a.j++; h.gp += m.gh; h.gc += m.ga; a.gp += m.ga; a.gc += m.gh;
                 if (m.gh > m.ga) { h.v++; h.pts += 3; a.d++; }
                 else if (m.gh < m.ga) { a.v++; a.pts += 3; h.d++; }
                 else { h.e++; a.e++; h.pts++; a.pts++; }
             });
-            return Object.values(table)
-                .map(t => ({ ...t, sg: t.gp - t.gc }))
+            return Object.values(map)
+                .map(r => ({ ...r, sg: r.gp - r.gc }))
                 .sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp);
         }
 
-        function attributeGoalsToSquad(career, clubId, goals) {
-            const club = career.clubs[clubId];
-            if (!club || !club.squad || !goals) return;
-            for (let g = 0; g < goals; g++) {
-                const roll = Math.random();
-                let pool = roll < 0.62 ? club.squad.filter(p => p.pos === 'ATA')
-                    : roll < 0.90 ? club.squad.filter(p => p.pos === 'MEI')
-                    : club.squad.filter(p => p.pos === 'DEF');
-                if (!pool.length) pool = club.squad;
-                const scorer = pool[Math.floor(Math.random() * pool.length)];
-                scorer.gols = (scorer.gols || 0) + 1;
-            }
-        }
-
-        function createSeasonData(career, year) {
-            const getLeagueIds = (lg) => Object.values(career.clubs).filter(c => c.league === lg).map(c => c.id);
-            const season = { year, leagues: {}, cups: {}, champions: {}, finished: false };
+        function createSeason(career, year) {
+            const byLg = (lg) => Object.values(career.clubs).filter(c => c.league === lg).map(c => c.id);
+            const season = { year, leagues: {}, cups: {}, champions: {}, evoLog: [], finished: false };
 
             ['br_a','br_b','ar_a','uy_a','co_a','ec_a','cl_a','py_a','pe_a','ve_a'].forEach(lg => {
-                const teams = getLeagueIds(lg);
-                const rounds = generateRoundRobin(teams, true);
+                const teams = byLg(lg);
+                const rounds = rrSchedule(teams, true);
                 season.leagues[lg] = { id: lg, teams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
             });
 
-            season.cups['br_b_playoffs'] = { name: 'Playoffs Série B (Acesso)', ties: [], winners: [], done: false };
-
-            const brCTeams = getLeagueIds('br_c');
-            if (year === 2027 && brCTeams.length <= 24) {
-                const rounds = generateRoundRobin(brCTeams, false);
-                season.leagues['br_c'] = { id: 'br_c', format: '2027_single', teams: brCTeams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
+            // Série C: 2027 (24 single RR) -> 2028+ (28 in 2 groups of 14 double RR)
+            const cTeams = byLg('br_c');
+            if (year === 2027 && cTeams.length <= 24) {
+                const rounds = rrSchedule(cTeams, false);
+                season.leagues.br_c = { id: 'br_c', format: '2027_single', teams: cTeams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
             } else {
-                const half = Math.ceil(brCTeams.length / 2);
-                const gA = brCTeams.slice(0, half);
-                const gB = brCTeams.slice(half);
-                const rA = generateRoundRobin(gA, true);
-                const rB = generateRoundRobin(gB, true);
+                const half = Math.ceil(cTeams.length / 2);
+                const gA = cTeams.slice(0, half), gB = cTeams.slice(half);
+                const rA = rrSchedule(gA, true), rB = rrSchedule(gB, true);
                 const merged = [];
-                for (let i = 0; i < Math.max(rA.length, rB.length); i++) {
-                    merged.push([...(rA[i] || []), ...(rB[i] || [])]);
-                }
-                season.leagues['br_c'] = { id: 'br_c', format: '2028_groups', teams: brCTeams, groupA: gA, groupB: gB, rounds: merged, matches: merged.flat(), currentRound: 1, totalRounds: merged.length };
+                for (let i = 0; i < Math.max(rA.length, rB.length); i++) merged.push([...(rA[i] || []), ...(rB[i] || [])]);
+                season.leagues.br_c = { id: 'br_c', format: '2028_groups', teams: cTeams, groupA: gA, groupB: gB, rounds: merged, matches: merged.flat(), currentRound: 1, totalRounds: merged.length };
             }
 
-            const brDTeams = getLeagueIds('br_d');
+            // Série D: 96 clubs in 16 regionalized groups of 6
+            const dTeams = byLg('br_d');
             const groupsD = [];
             for (let g = 0; g < 16; g++) {
-                const gTeams = brDTeams.slice(g * 6, (g + 1) * 6);
-                if (gTeams.length >= 2) groupsD.push({ name: 'Grupo A' + (g + 1), teams: gTeams, rounds: generateRoundRobin(gTeams, true) });
+                const gt = dTeams.slice(g * 6, (g + 1) * 6);
+                if (gt.length >= 2) groupsD.push({ name: 'Grupo A' + (g + 1), teams: gt, rounds: rrSchedule(gt, true) });
             }
-            const mergedDRounds = [];
+            const dRounds = [];
             for (let r = 0; r < 10; r++) {
                 const rm = [];
                 groupsD.forEach(gr => { if (gr.rounds[r]) rm.push(...gr.rounds[r]); });
-                mergedDRounds.push(rm);
+                dRounds.push(rm);
             }
-            season.leagues['br_d'] = { id: 'br_d', teams: brDTeams, groups: groupsD, rounds: mergedDRounds, matches: mergedDRounds.flat(), currentRound: 1, totalRounds: mergedDRounds.length, promoted: [] };
+            season.leagues.br_d = { id: 'br_d', teams: dTeams, groups: groupsD, rounds: dRounds, matches: dRounds.flat(), currentRound: 1, totalRounds: dRounds.length, promoted: [] };
 
-            const euTeams = getLeagueIds('eu_cl');
-            const uclMatches = [];
+            // UCL 36-club League Phase (8 rounds)
+            const euTeams = byLg('eu_cl');
+            const uclRounds = [];
             for (let r = 1; r <= 8; r++) {
                 const pool = euTeams.slice().sort(() => Math.random() - 0.5);
-                for (let i = 0; i < pool.length; i += 2) {
-                    if (pool[i + 1]) uclMatches.push({ h: pool[i], a: pool[i + 1], gh: null, ga: null, played: false, round: r });
-                }
+                const ms = [];
+                for (let i = 0; i < pool.length; i += 2) if (pool[i + 1]) ms.push({ h: pool[i], a: pool[i + 1], gh: null, ga: null, played: false, round: r, events: [], stats: null });
+                uclRounds.push(ms);
             }
-            const uclRounds = [];
-            for (let r = 1; r <= 8; r++) uclRounds.push(uclMatches.filter(m => m.round === r));
-            season.leagues['eu_cl'] = { id: 'eu_cl', teams: euTeams, rounds: uclRounds, matches: uclMatches, currentRound: 1, totalRounds: 8 };
+            season.leagues.eu_cl = { id: 'eu_cl', teams: euTeams, rounds: uclRounds, matches: uclRounds.flat(), currentRound: 1, totalRounds: 8 };
 
+            season.cups.br_b_playoffs = { name: 'Playoffs Série B', ties: [], winners: [], done: false };
             return season;
         }
 
-        function simTie(career, idA, idB, twoLeg) {
-            const cA = career.clubs[idA];
-            const cB = career.clubs[idB];
-            const s1 = simulateScore(cA, cB, career.upsetLevel, !twoLeg);
-            let gh = s1.gh, ga = s1.ga;
+        function simTie(career, a, b, twoLeg) {
+            const m1 = { h: a, a: b, gh: null, ga: null, played: false, events: [], stats: null };
+            simulateMatchObject(career, m1, !twoLeg);
+            let gh = m1.gh, ga = m1.ga;
             if (twoLeg) {
-                const s2 = simulateScore(cB, cA, career.upsetLevel, false);
-                gh += s2.ga; ga += s2.gh;
+                const m2 = { h: b, a: a, gh: null, ga: null, played: false, events: [], stats: null };
+                simulateMatchObject(career, m2, false);
+                gh += m2.ga; ga += m2.gh;
             }
-            const winner = gh > ga ? idA : ga > gh ? idB : (Math.random() < 0.5 ? idA : idB);
-            return { h: idA, a: idB, gh, ga, winner, loser: winner === idA ? idB : idA, played: true };
+            const winner = gh > ga ? a : ga > gh ? b : (Math.random() < 0.5 ? a : b);
+            return { h: a, a: b, gh, ga, winner, loser: winner === a ? b : a };
         }
 
-        function simMiniKnockout(career, teamIds, twoLeg) {
-            let current = teamIds.filter(Boolean).sort(() => Math.random() - 0.5);
+        function simKO(career, ids, twoLeg) {
+            let cur = ids.filter(Boolean).sort(() => Math.random() - 0.5);
             const rounds = [];
-            while (current.length >= 2) {
-                const next = [];
-                const ties = [];
-                for (let i = 0; i < current.length; i += 2) {
-                    if (!current[i + 1]) { next.push(current[i]); continue; }
-                    const tie = simTie(career, current[i], current[i + 1], twoLeg);
-                    ties.push(tie);
-                    next.push(tie.winner);
+            while (cur.length >= 2) {
+                const next = [], ties = [];
+                for (let i = 0; i < cur.length; i += 2) {
+                    if (!cur[i + 1]) { next.push(cur[i]); continue; }
+                    const t = simTie(career, cur[i], cur[i + 1], twoLeg);
+                    ties.push(t); next.push(t.winner);
                 }
-                rounds.push(ties);
-                current = next;
+                rounds.push(ties); cur = next;
             }
-            return { rounds, champion: current[0], runnerUp: rounds.length ? rounds[rounds.length - 1][0].loser : null };
+            return { rounds, champion: cur[0], runnerUp: rounds.length ? rounds[rounds.length - 1][0].loser : null };
         }
 
-        function finalizeSeasonCups(career) {
+        function finalizeCups(career) {
             const s = career.season;
-            const topOf = (lg, n) => computeStandings(s.leagues[lg].teams, s.leagues[lg].matches).slice(0, n).map(t => t.id);
+            const top = (lg, n) => computeTable(s.leagues[lg].teams, s.leagues[lg].matches).slice(0, n).map(r => r.id);
 
-            const bStand = computeStandings(s.leagues['br_b'].teams, s.leagues['br_b'].matches);
-            const p1 = simTie(career, bStand[2].id, bStand[5].id, true);
-            const p2 = simTie(career, bStand[3].id, bStand[4].id, true);
-            s.cups['br_b_playoffs'] = { name: 'Playoffs Série B (Acesso)', ties: [p1, p2], winners: [p1.winner, p2.winner], done: true };
+            const bSt = computeTable(s.leagues.br_b.teams, s.leagues.br_b.matches);
+            const p1 = simTie(career, bSt[2].id, bSt[5].id, true);
+            const p2 = simTie(career, bSt[3].id, bSt[4].id, true);
+            s.cups.br_b_playoffs = { name: 'Playoffs Série B', ties: [p1, p2], winners: [p1.winner, p2.winner], done: true };
 
-            const cLg = s.leagues['br_c'];
-            let cTop8 = [], cRelegated = [];
+            const cLg = s.leagues.br_c;
+            let cTop8 = [], cDown = [];
             if (cLg.format === '2027_single') {
-                const cStand = computeStandings(cLg.teams, cLg.matches);
-                cTop8 = cStand.slice(0, 8).map(t => t.id);
-                cRelegated = cStand.slice(-2).map(t => t.id);
+                const st = computeTable(cLg.teams, cLg.matches);
+                cTop8 = st.slice(0, 8).map(r => r.id);
+                cDown = st.slice(-2).map(r => r.id);
             } else {
-                const stA = computeStandings(cLg.groupA, cLg.matches);
-                const stB = computeStandings(cLg.groupB, cLg.matches);
-                cTop8 = [...stA.slice(0, 4).map(t => t.id), ...stB.slice(0, 4).map(t => t.id)];
-                cRelegated = [...stA.slice(-3).map(t => t.id), ...stB.slice(-3).map(t => t.id)];
+                const stA = computeTable(cLg.groupA, cLg.matches), stB = computeTable(cLg.groupB, cLg.matches);
+                cTop8 = [...stA.slice(0,4).map(r=>r.id), ...stB.slice(0,4).map(r=>r.id)];
+                cDown = [...stA.slice(-3).map(r=>r.id), ...stB.slice(-3).map(r=>r.id)];
             }
             const simQuad = (teams) => {
-                const ms = generateRoundRobin(teams, true).flat().map(m => {
-                    const sc = simulateScore(career.clubs[m.h], career.clubs[m.a], career.upsetLevel, false);
-                    return { ...m, gh: sc.gh, ga: sc.ga, played: true };
-                });
-                return computeStandings(teams, ms);
+                const ms = rrSchedule(teams, true).flat().map(m => { simulateMatchObject(career, m, false); return m; });
+                return computeTable(teams, ms);
             };
-            const q1St = simQuad([cTop8[0], cTop8[3], cTop8[4], cTop8[7]]);
-            const q2St = simQuad([cTop8[1], cTop8[2], cTop8[5], cTop8[6]]);
-            const cFinal = simTie(career, q1St[0].id, q2St[0].id, true);
-            cLg.promoted = [q1St[0].id, q1St[1].id, q2St[0].id, q2St[1].id];
-            cLg.relegated = cRelegated;
-            cLg.champion = cFinal.winner;
+            const q1 = simQuad([cTop8[0],cTop8[3],cTop8[4],cTop8[7]]), q2 = simQuad([cTop8[1],cTop8[2],cTop8[5],cTop8[6]]);
+            const cFin = simTie(career, q1[0].id, q2[0].id, true);
+            cLg.promoted = [q1[0].id, q1[1].id, q2[0].id, q2[1].id];
+            cLg.relegated = cDown;
+            cLg.champion = cFin.winner;
 
-            const dLg = s.leagues['br_d'];
+            const dLg = s.leagues.br_d;
             const dQual = [];
             dLg.groups.forEach(gr => {
-                const gMatches = dLg.matches.filter(m => gr.teams.includes(m.h) && gr.teams.includes(m.a));
-                const st = computeStandings(gr.teams, gMatches);
-                dQual.push(...st.slice(0, 4).map(t => t.id));
+                const gms = dLg.matches.filter(m => gr.teams.includes(m.h) && gr.teams.includes(m.a));
+                dQual.push(...computeTable(gr.teams, gms).slice(0, 4).map(r => r.id));
             });
-            const r64 = simMiniKnockout(career, dQual.slice(0, 64), true);
-            const qfTies = r64.rounds[3] || [];
-            const qfLosers = qfTies.map(t => t.loser);
-            const extraProm = [];
+            const dKO = simKO(career, dQual.slice(0, 64), true);
+            const qfLosers = (dKO.rounds[3] || []).map(t => t.loser);
+            const extra = [];
             if (qfLosers.length >= 4) {
-                extraProm.push(simTie(career, qfLosers[0], qfLosers[1], true).winner);
-                extraProm.push(simTie(career, qfLosers[2], qfLosers[3], true).winner);
+                extra.push(simTie(career, qfLosers[0], qfLosers[1], true).winner);
+                extra.push(simTie(career, qfLosers[2], qfLosers[3], true).winner);
             }
-            dLg.promoted = [...qfTies.map(t => t.winner), ...extraProm].slice(0, 6);
-            dLg.champion = r64.champion;
+            dLg.promoted = [...(dKO.rounds[3] || []).map(t => t.winner), ...extra].slice(0, 6);
+            dLg.champion = dKO.champion;
 
-            const cdb = simMiniKnockout(career, [...topOf('br_a', 20), ...topOf('br_b', 12)], true);
-            s.cups['br_cdb'] = { name: 'Copa do Brasil', ...cdb, done: true };
+            const cdb = simKO(career, [...top('br_a', 20), ...top('br_b', 12)], true);
+            s.cups.br_cdb = { name: 'Copa do Brasil', ...cdb, done: true };
 
-            const brAChamp = topOf('br_a', 1)[0];
-            const superCup = simTie(career, brAChamp, cdb.champion === brAChamp ? cdb.runnerUp : cdb.champion, false);
-            s.cups['br_sc'] = { name: 'Supercopa do Brasil', champion: superCup.winner, runnerUp: superCup.loser, done: true };
+            const brAChamp = top('br_a', 1)[0];
+            const sc = simTie(career, brAChamp, cdb.champion === brAChamp ? cdb.runnerUp : cdb.champion, false);
+            s.cups.br_sc = { name: 'Supercopa do Brasil', champion: sc.winner, runnerUp: sc.loser, done: true };
 
-            const uclSt = computeStandings(s.leagues['eu_cl'].teams, s.leagues['eu_cl'].matches);
-            const direct8 = uclSt.slice(0, 8).map(t => t.id);
-            const play16 = uclSt.slice(8, 24).map(t => t.id);
-            const playWinners = [];
-            for (let i = 0; i < 8; i++) playWinners.push(simTie(career, play16[i], play16[15 - i], true).winner);
-            const uclKo = simMiniKnockout(career, [...direct8, ...playWinners], true);
-            s.leagues['eu_cl'].champion = uclKo.champion;
+            const uclSt = computeTable(s.leagues.eu_cl.teams, s.leagues.eu_cl.matches);
+            const dir8 = uclSt.slice(0, 8).map(r => r.id);
+            const p16 = uclSt.slice(8, 24).map(r => r.id);
+            const pWin = [];
+            for (let i = 0; i < 8; i++) pWin.push(simTie(career, p16[i], p16[15 - i], true).winner);
+            const uclKO = simKO(career, [...dir8, ...pWin], true);
+            s.leagues.eu_cl.champion = uclKO.champion;
 
-            const libTeams = [...topOf('br_a', 6), cdb.champion, ...topOf('ar_a', 3), ...topOf('uy_a', 1), ...topOf('co_a', 1), ...topOf('ec_a', 1), ...topOf('cl_a', 1), ...topOf('py_a', 1), ...topOf('pe_a', 1)]
-                .filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 16);
-            const lib = simMiniKnockout(career, libTeams, true);
-            s.cups['conmebol_lib'] = { name: 'Copa Libertadores', ...lib, done: true };
+            const libIds = [...top('br_a',6), cdb.champion, ...top('ar_a',3), ...top('uy_a',1), ...top('co_a',1), ...top('ec_a',1), ...top('cl_a',1), ...top('py_a',1), ...top('pe_a',1)]
+                .filter((v,i,a) => v && a.indexOf(v) === i).slice(0, 16);
+            const lib = simKO(career, libIds, true);
+            s.cups.conmebol_lib = { name: 'Libertadores', ...lib, done: true };
 
-            const sulaTeams = [
-                ...computeStandings(s.leagues['br_a'].teams, s.leagues['br_a'].matches).slice(6, 12).map(t => t.id),
-                ...computeStandings(s.leagues['ar_a'].teams, s.leagues['ar_a'].matches).slice(3, 6).map(t => t.id),
-                ...topOf('co_a', 2).slice(1), ...topOf('ec_a', 2).slice(1), ...topOf('cl_a', 2).slice(1),
-                ...topOf('py_a', 2).slice(1), ...topOf('pe_a', 2).slice(1), ...topOf('ve_a', 2), ...topOf('uy_a', 2).slice(1)
-            ].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 16);
-            const sula = simMiniKnockout(career, sulaTeams, true);
-            s.cups['conmebol_sula'] = { name: 'Copa Sul-Americana', ...sula, done: true };
+            const sulaIds = [...computeTable(s.leagues.br_a.teams, s.leagues.br_a.matches).slice(6,12).map(r=>r.id), ...top('ar_a',6).slice(3), ...top('co_a',2).slice(1), ...top('ec_a',2).slice(1), ...top('cl_a',2).slice(1), ...top('py_a',2).slice(1), ...top('pe_a',2).slice(1), ...top('ve_a',2)]
+                .filter((v,i,a) => v && a.indexOf(v) === i).slice(0, 16);
+            const sula = simKO(career, sulaIds, true);
+            s.cups.conmebol_sula = { name: 'Sul-Americana', ...sula, done: true };
 
             const rec = simTie(career, lib.champion, sula.champion, true);
-            s.cups['conmebol_rec'] = { name: 'Recopa Sul-Americana', champion: rec.winner, runnerUp: rec.loser, done: true };
+            s.cups.conmebol_rec = { name: 'Recopa Sul-Americana', champion: rec.winner, runnerUp: rec.loser, done: true };
 
-            const inter = simTie(career, uclKo.champion, lib.champion, false);
-            s.cups['fifa_int'] = { name: 'Copa Intercontinental FIFA', champion: inter.winner, runnerUp: inter.loser, done: true };
+            const inter = simTie(career, uclKO.champion, lib.champion, false);
+            s.cups.fifa_int = { name: 'Copa Intercontinental FIFA', champion: inter.winner, runnerUp: inter.loser, done: true };
 
             if ((s.year - 2025) % 4 === 0) {
-                const cwcTeams = [...uclSt.slice(0, 16).map(t => t.id), ...libTeams.slice(0, 10), ...sulaTeams.slice(0, 6)];
-                const cwc = simMiniKnockout(career, cwcTeams.slice(0, 32), false);
-                s.cups['fifa_cwc'] = { name: 'Copa do Mundo de Clubes FIFA (32)', ...cwc, done: true };
+                const cwc = simKO(career, [...uclSt.slice(0,16).map(r=>r.id), ...libIds.slice(0,10), ...sulaIds.slice(0,6)].slice(0, 32), false);
+                s.cups.fifa_cwc = { name: 'Super Mundial FIFA (32)', ...cwc, done: true };
             }
 
             s.champions = {
-                br_a: brAChamp,
-                br_b: bStand[0].id,
-                br_c: cLg.champion,
-                br_d: dLg.champion,
-                br_cdb: cdb.champion,
-                br_sc: superCup.winner,
-                eu_cl: uclKo.champion,
-                conmebol_lib: lib.champion,
-                conmebol_sula: sula.champion,
-                conmebol_rec: rec.winner,
-                fifa_int: inter.winner
+                br_a: brAChamp, br_b: bSt[0].id, br_c: cLg.champion, br_d: dLg.champion,
+                br_cdb: cdb.champion, br_sc: sc.winner, eu_cl: uclKO.champion,
+                conmebol_lib: lib.champion, conmebol_sula: sula.champion, conmebol_rec: rec.winner, fifa_int: inter.winner
             };
-            if (s.cups['fifa_cwc']) s.champions.fifa_cwc = s.cups['fifa_cwc'].champion;
+            if (s.cups.fifa_cwc) s.champions.fifa_cwc = s.cups.fifa_cwc.champion;
             s.finished = true;
+        }
+
+        // ============================================================
+        // 4. AUTOMATIC STRENGTH EVOLUTION (BRASIL + USER CUPS)
+        // ============================================================
+        function applyStrengthEvolution(career, newLeaguesMap) {
+            const cfg = career.autoEvo || { enabled: true, weight: 1.0 };
+            if (!cfg.enabled) return;
+            const w = clamp(Number(cfg.weight) || 1.0, 0.2, 2.0);
+            const s = career.season;
+            const logs = [];
+
+            // Compute median strength of each BR division
+            const medians = {};
+            BR_DIV_ORDER.forEach(div => {
+                const vals = Object.values(career.clubs).filter(c => c.league === div).map(c => c.str).sort((a,b) => a - b);
+                medians[div] = vals.length ? vals[Math.floor(vals.length / 2)] : LEAGUE_META[div].targetStr;
+            });
+
+            Object.values(career.clubs).forEach(club => {
+                const oldDiv = club.league;
+                const newDiv = newLeaguesMap[club.id] || oldDiv;
+                const isBR = BR_DIV_ORDER.includes(oldDiv) || BR_DIV_ORDER.includes(newDiv);
+                const isUser = club.id === career.userClubId;
+
+                if (!isBR && !isUser) return;
+
+                const oldStr = club.str;
+                let delta = 0;
+                let reason = '';
+
+                // 1) League performance delta (if in a league table)
+                const lgObj = s.leagues[oldDiv];
+                if (lgObj) {
+                    const st = computeTable(lgObj.teams, lgObj.matches);
+                    const idx = st.findIndex(r => r.id === club.id);
+                    if (idx >= 0) {
+                        const pct = idx / Math.max(1, st.length - 1); // 0 = 1st, 1 = last
+                        const perfDelta = (0.5 - pct) * 6.0; // top gets +3, bottom gets -3
+                        delta += perfDelta;
+                        if (idx === 0) delta += 2.0;
+                    }
+                }
+
+                // 2) Promotion / Relegation convergence (Brazilian divisions)
+                const oldIdx = BR_DIV_ORDER.indexOf(oldDiv);
+                const newIdx = BR_DIV_ORDER.indexOf(newDiv);
+                if (oldIdx >= 0 && newIdx >= 0 && oldIdx !== newIdx) {
+                    const target = medians[newDiv] || LEAGUE_META[newDiv].targetStr;
+                    if (newIdx < oldIdx) {
+                        // Promoted (e.g., D->C, C->B, B->A): converge strongly toward new division level + promotion boost
+                        const conv = (target - (oldStr + delta)) * 0.65;
+                        delta += conv + 2.5;
+                        reason = 'Acesso (' + LEAGUE_META[oldDiv].short + ' → ' + LEAGUE_META[newDiv].short + ')';
+                    } else {
+                        // Relegated: converge toward lower division level + drop
+                        const conv = (target - (oldStr + delta)) * 0.55;
+                        delta += conv - 2.0;
+                        reason = 'Rebaixamento (' + LEAGUE_META[oldDiv].short + ' → ' + LEAGUE_META[newDiv].short + ')';
+                    }
+                } else if (BR_DIV_ORDER.includes(oldDiv)) {
+                    // Stayed in division: subtle convergence toward division median if far + performance
+                    const med = medians[oldDiv];
+                    delta += (med - oldStr) * 0.14;
+                    reason = 'Campanha na ' + LEAGUE_META[oldDiv].short;
+                }
+
+                // 3) Cup / Continental / World bonuses (BR clubs always for Copa do Brasil/Supercopa; user club for all tournaments)
+                const checkCup = (cupKey, champBonus, runnerBonus, label) => {
+                    const cup = s.cups[cupKey];
+                    if (!cup || !cup.done) return;
+                    if (cup.champion === club.id) { delta += champBonus; reason += (reason ? ' + ' : '') + label + ' (Campeão)'; }
+                    else if (cup.runnerUp === club.id) { delta += runnerBonus; reason += (reason ? ' + ' : '') + label + ' (Vice)'; }
+                };
+                if (isBR || isUser) {
+                    checkCup('br_cdb', 4.0, 2.0, 'Copa BR');
+                    checkCup('br_sc', 1.5, 0.5, 'Supercopa');
+                }
+                if (isUser) {
+                    checkCup('conmebol_lib', 5.0, 2.5, 'Libertadores');
+                    checkCup('conmebol_sula', 3.0, 1.5, 'Sul-Americana');
+                    checkCup('conmebol_rec', 1.5, 0.5, 'Recopa');
+                    checkCup('fifa_int', 3.5, 1.5, 'Intercontinental');
+                    checkCup('fifa_cwc', 5.5, 2.5, 'Super Mundial');
+                    if (s.champions.eu_cl === club.id) { delta += 5.0; reason += (reason ? ' + ' : '') + 'UCL (Campeão)'; }
+                }
+
+                const finalDelta = Math.round(delta * w);
+                const nextStr = clamp(oldStr + finalDelta, 1, 100);
+                club.str = nextStr;
+
+                if (nextStr !== oldStr && (isUser || oldIdx !== newIdx || Math.abs(nextStr - oldStr) >= 2)) {
+                    logs.push({
+                        clubId: club.id, clubName: club.name, short: club.short,
+                        oldStr, newStr, diff: nextStr - oldStr,
+                        reason: reason || 'Evolução de temporada', isUser
+                    });
+                }
+            });
+
+            logs.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || Math.abs(b.diff) - Math.abs(a.diff));
+            career.evoHistory.unshift({ year: s.year, entries: logs.slice(0, 40) });
         }
 
         function simulateOneRound(career) {
             const s = career.season;
             Object.values(s.leagues).forEach(lg => {
                 if (lg.currentRound <= lg.totalRounds) {
-                    const roundMatches = lg.rounds[lg.currentRound - 1] || [];
-                    roundMatches.forEach(m => {
-                        if (!m.played) {
-                            const sc = simulateScore(career.clubs[m.h], career.clubs[m.a], career.upsetLevel, false);
-                            m.gh = sc.gh; m.ga = sc.ga; m.played = true;
-                            attributeGoalsToSquad(career, m.h, m.gh);
-                            attributeGoalsToSquad(career, m.a, m.ga);
-                        }
+                    (lg.rounds[lg.currentRound - 1] || []).forEach(m => {
+                        if (!m.played) simulateMatchObject(career, m, false);
                     });
                     lg.currentRound++;
                 }
             });
-            const allDone = Object.values(s.leagues).every(lg => lg.currentRound > lg.totalRounds);
-            if (allDone && !s.finished) {
-                finalizeSeasonCups(career);
-                toast('Temporada ' + s.year + ' concluída! Copas, Continentais e Mundiais definidos.', 'info');
+            // Recover minor fatigue between rounds
+            Object.values(career.clubs).forEach(cl => { cl.fatigue = clamp((cl.fatigue || 0) - 2, 0, 35); });
+            if (Object.values(s.leagues).every(lg => lg.currentRound > lg.totalRounds) && !s.finished) {
+                finalizeCups(career);
+                toast('Temporada ' + s.year + ' encerrada! Avance para aplicar acessos e evolução.');
             }
             saveCareer(career);
         }
 
-        function advanceToNextSeason(career) {
+        function nextSeason(career) {
             const s = career.season;
-            if (!s.finished) finalizeSeasonCups(career);
+            if (!s.finished) finalizeCups(career);
 
-            const champSummary = {};
-            Object.entries(s.champions).forEach(([k, v]) => {
-                champSummary[k] = career.clubs[v] ? career.clubs[v].name : v;
-                if (career.clubs[v]) career.clubs[v].titles = (career.clubs[v].titles || 0) + 1;
+            const champNames = {};
+            Object.entries(s.champions).forEach(([k, id]) => {
+                champNames[k] = career.clubs[id] ? career.clubs[id].name : id;
+                if (career.clubs[id]) career.clubs[id].titles = (career.clubs[id].titles || 0) + 1;
             });
-            career.history.push({ year: s.year, champions: champSummary });
+            career.history.push({ year: s.year, champions: champNames });
 
-            const aSt = computeStandings(s.leagues['br_a'].teams, s.leagues['br_a'].matches);
-            const bSt = computeStandings(s.leagues['br_b'].teams, s.leagues['br_b'].matches);
-            const aDown = aSt.slice(-4).map(t => t.id);
-            const bUp = [bSt[0].id, bSt[1].id, ...(s.cups['br_b_playoffs'].winners || [])];
-            const bDown = bSt.slice(-4).map(t => t.id);
-            aDown.forEach(id => { if (career.clubs[id]) career.clubs[id].league = 'br_b'; });
-            bUp.forEach(id => { if (career.clubs[id]) career.clubs[id].league = 'br_a'; });
+            // Compute BR promotions & relegations
+            const newLeagues = {};
+            Object.values(career.clubs).forEach(c => { newLeagues[c.id] = c.league; });
 
-            const cUp = s.leagues['br_c'].promoted || [];
-            const cDown = s.leagues['br_c'].relegated || [];
-            bDown.forEach(id => { if (career.clubs[id]) career.clubs[id].league = 'br_c'; });
-            cUp.forEach(id => { if (career.clubs[id]) career.clubs[id].league = 'br_b'; });
+            const aSt = computeTable(s.leagues.br_a.teams, s.leagues.br_a.matches);
+            const bSt = computeTable(s.leagues.br_b.teams, s.leagues.br_b.matches);
+            const aDown = aSt.slice(-4).map(r => r.id);
+            const bUp = [bSt[0].id, bSt[1].id, ...(s.cups.br_b_playoffs.winners || [])];
+            const bDown = bSt.slice(-4).map(r => r.id);
+            aDown.forEach(id => { newLeagues[id] = 'br_b'; });
+            bUp.forEach(id => { newLeagues[id] = 'br_a'; });
 
-            const dUp = s.leagues['br_d'].promoted || [];
-            cDown.forEach(id => { if (career.clubs[id]) career.clubs[id].league = 'br_d'; });
-            dUp.forEach(id => { if (career.clubs[id]) career.clubs[id].league = 'br_c'; });
+            const cUp = s.leagues.br_c.promoted || [];
+            const cDown = s.leagues.br_c.relegated || [];
+            bDown.forEach(id => { newLeagues[id] = 'br_c'; });
+            cUp.forEach(id => { newLeagues[id] = 'br_b'; });
 
-            Object.values(career.clubs).forEach(c => { if (c.squad) c.squad.forEach(p => { p.gols = 0; p.jogos = 0; }); });
+            const dUp = s.leagues.br_d.promoted || [];
+            cDown.forEach(id => { newLeagues[id] = 'br_d'; });
+            dUp.forEach(id => { newLeagues[id] = 'br_c'; });
 
-            const nextYear = s.year + 1;
-            career.year = nextYear;
-            career.season = createSeasonData(career, nextYear);
+            // Apply automatic strength evolution BEFORE reassigning leagues
+            applyStrengthEvolution(career, newLeagues);
+
+            Object.keys(newLeagues).forEach(id => { if (career.clubs[id]) career.clubs[id].league = newLeagues[id]; });
+            Object.values(career.clubs).forEach(c => {
+                c.fatigue = 0;
+                if (c.squad) c.squad.forEach(p => { p.gols = 0; p.jogos = 0; });
+            });
+
+            const nextY = s.year + 1;
+            career.year = nextY;
+            career.season = createSeason(career, nextY);
             saveCareer(career);
-            toast('Temporada ' + nextYear + ' iniciada! ' + (nextYear === 2028 ? 'Série C expandida para 28 clubes!' : 'Acessos e rebaixamentos aplicados.'), 'success');
+            toast('Temporada ' + nextY + ' iniciada! Forças e divisões atualizadas.');
         }
 
         // ============================================================
-        // 5. STATE & RENDER ENGINE
+        // 5. STATE & UI RENDERING
         // ============================================================
         const state = {
             screen: 'home', // home | editor | wizard | game
-            wizardStep: 1,
-            wizardData: {
-                name: 'Carreira 2027',
-                countryFilter: 'Brasil',
-                leagueFilter: 'br_a',
-                clubId: 'br_int',
-                upsetLevel: 'realista',
-                customStr: loadCustomStrengths()
-            },
-            editor: {
-                countryFilter: 'Brasil',
-                leagueFilter: 'br_a',
-                search: '',
-                draftStr: loadCustomStrengths()
-            },
+            wizStep: 1,
+            wiz: { name: 'Carreira 2027', country: 'Brasil', league: 'br_a', clubId: 'br_int', upset: 'realista', customStr: loadCustomStr() },
+            ed: { country: 'Brasil', league: 'br_a', search: '', draftStr: loadCustomStr() },
             career: null,
-            lastSavedTime: null,
+            lastSaved: null,
             tab: 'overview',
-            selectedLeague: 'br_a'
+            league: 'br_a',
+            matchdayMatch: null
         };
 
-        function render() {
-            const app = document.getElementById('app');
-            if (!app) return;
-            try {
-                if (state.screen === 'home') app.innerHTML = renderHomeScreen();
-                else if (state.screen === 'editor') app.innerHTML = renderStandaloneEditorScreen();
-                else if (state.screen === 'wizard') app.innerHTML = renderWizardScreen();
-                else if (state.screen === 'game') app.innerHTML = renderGameScreen();
-                bindEvents();
-            } catch (err) {
-                console.error(err);
-                app.innerHTML = '<div class="p-8 text-center text-rose-400">Erro ao renderizar: ' + escapeAttr(err.message) + '</div>';
-            }
+        function findNextUserMatch(career) {
+            const club = career.clubs[career.userClubId];
+            const lg = career.season.leagues[club.league];
+            if (!lg) return null;
+            const m = lg.matches.find(x => !x.played && (x.h === club.id || x.a === club.id));
+            return m ? { lgId: club.league, match: m } : null;
         }
 
-        function renderStrengthEditorPanel(isCareerMode) {
-            const countries = [...new Set(BASE_CLUBS_DATA.map(c => c.country))];
-            const ed = state.editor;
-            if (!countries.includes(ed.countryFilter)) ed.countryFilter = countries[0];
-            const leaguesForCountry = [...new Set(BASE_CLUBS_DATA.filter(c => c.country === ed.countryFilter).map(c => c.league))];
-            if (!leaguesForCountry.includes(ed.leagueFilter)) ed.leagueFilter = leaguesForCountry[0];
+        function renderStrengthEditor(isCareer) {
+            const ed = state.ed;
+            const countries = [...new Set(BASE_CLUBS.map(c => c.country))];
+            const leagues = [...new Set(BASE_CLUBS.filter(c => c.country === ed.country).map(c => c.league))];
+            if (!leagues.includes(ed.league)) ed.league = leagues[0];
+            const q = (ed.search || '').trim().toLowerCase();
+            const source = (isCareer && state.career) ? Object.values(state.career.clubs) : BASE_CLUBS;
+            const list = source.filter(c => q ? (c.name.toLowerCase().includes(q) || c.short.toLowerCase().includes(q)) : (c.country === ed.country && c.league === ed.league))
+                .sort((a,b) => a.name.localeCompare(b.name));
 
-            const sourceClubs = (isCareerMode && state.career) ? Object.values(state.career.clubs) : BASE_CLUBS_DATA;
-            const searchLow = (ed.search || '').trim().toLowerCase();
-            const filtered = sourceClubs.filter(c => {
-                if (searchLow) return c.name.toLowerCase().includes(searchLow) || (c.short || '').toLowerCase().includes(searchLow);
-                return c.country === ed.countryFilter && c.league === ed.leagueFilter;
-            }).sort((a, b) => a.name.localeCompare(b.name));
-
-            return '<div class="space-y-4">' +
-                '<div class="flex flex-wrap items-center justify-between gap-3">' +
-                    '<div>' +
-                        '<h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2"><span>🛠️</span> Editor de Forças (1–100)</h2>' +
-                        '<p class="text-xs text-slate-400">' + (isCareerMode ? 'Altere a força dos clubes na carreira ativa e clique em Salvar no Navegador.' : 'Edite a força padrão dos clubes. Salve no navegador para novas carreiras.') + '</p>' +
-                    '</div>' +
-                    '<div class="flex flex-wrap gap-2">' +
-                        '<button onclick="FS.bulkAdjust(' + isCareerMode + ', -5)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-rose-300 transition">-5 Liga</button>' +
-                        '<button onclick="FS.bulkAdjust(' + isCareerMode + ', 5)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-emerald-300 transition">+5 Liga</button>' +
-                        '<button onclick="FS.restoreFiltered(' + isCareerMode + ')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Restaurar Padrão</button>' +
-                        '<button onclick="FS.saveStrengths(' + isCareerMode + ')" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-pitch-950 font-black text-xs shadow-lg transition">💾 Salvar no Navegador</button>' +
+            return '<div class="grid gap-3">' +
+                '<div class="flex wrap between items-center gap-2">' +
+                    '<div><h2 style="font-size:20px;font-weight:900;">Editor de Forças (1–100)</h2><div class="muted" style="font-size:12px;">' + (isCareer ? 'Edite os clubes da carreira ativa.' : 'Edite o padrão para novas carreiras.') + '</div></div>' +
+                    '<div class="flex wrap gap-2">' +
+                        '<button class="btn btn-ghost" onclick="FS.bulkStr('+isCareer+',-5)">-5</button>' +
+                        '<button class="btn btn-ghost" onclick="FS.bulkStr('+isCareer+',5)">+5</button>' +
+                        '<button class="btn btn-ghost" onclick="FS.resetStr('+isCareer+')">Restaurar</button>' +
+                        '<button class="btn btn-primary" onclick="FS.saveStr('+isCareer+')">Salvar no Navegador</button>' +
                     '</div>' +
                 '</div>' +
-                '<div class="glass rounded-2xl p-4 border border-white/10 space-y-3">' +
-                    '<div class="flex flex-wrap items-center justify-between gap-3">' +
-                        '<div class="flex flex-wrap gap-1.5">' +
-                            countries.map(ct => '<button onclick="FS.setEditorCountry(\'' + ct + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ' + (ed.countryFilter === ct && !searchLow ? 'bg-emerald-500 text-pitch-950 border-emerald-400' : 'bg-pitch-900 text-slate-300 border-white/10 hover:border-white/25') + '">' + ct + '</button>').join('') +
-                        '</div>' +
-                        '<input id="editor-search-input" type="text" value="' + escapeAttr(ed.search || '') + '" placeholder="Buscar clube por nome..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-pitch-950 border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-500">' +
+                '<div class="card p-4 grid gap-2">' +
+                    '<div class="flex wrap between gap-2">' +
+                        '<div class="flex wrap gap-2">' + countries.map(ct => '<button class="btn '+(ed.country===ct&&!q?'btn-primary':'btn-ghost')+'" onclick="FS.setEdCountry(\''+ct+'\')">'+ct+'</button>').join('') + '</div>' +
+                        '<input id="ed-search" class="input" style="max-width:240px;" value="'+esc(ed.search)+'" placeholder="Buscar clube...">' +
                     '</div>' +
-                    (!searchLow ? '<div class="flex flex-wrap gap-1.5">' + leaguesForCountry.map(lg => '<button onclick="FS.setEditorLeague(\'' + lg + '\')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ' + (ed.leagueFilter === lg ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50' : 'bg-pitch-900 text-slate-400 border-white/10 hover:border-white/20') + '">' + (LEAGUE_META[lg] ? LEAGUE_META[lg].name : lg) + '</button>').join('') + '</div>' : '<div class="text-xs text-cyan-400">Mostrando ' + filtered.length + ' clube(s).</div>') +
+                    (!q ? '<div class="flex wrap gap-2">' + leagues.map(lg => '<button class="btn '+(ed.league===lg?'btn-cyan':'btn-ghost')+'" onclick="FS.setEdLeague(\''+lg+'\')">'+(LEAGUE_META[lg]?LEAGUE_META[lg].short:lg)+'</button>').join('') + '</div>' : '') +
                 '</div>' +
-                '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[52vh] overflow-y-auto pr-1">' +
-                    filtered.map(c => {
-                        const val = isCareerMode ? c.str : (ed.draftStr[c.id] !== undefined ? ed.draftStr[c.id] : c.str);
-                        const si = getStrengthInfo(val);
-                        return '<div class="p-3 rounded-xl bg-pitch-900/90 border border-white/5 space-y-2">' +
-                            '<div class="flex items-center justify-between gap-2">' +
-                                '<div class="flex items-center gap-2.5 min-w-0">' + renderBadge(c, 30) +
-                                    '<div class="min-w-0"><div class="text-xs font-bold text-white truncate">' + escapeAttr(c.name) + '</div><div class="text-[10px] ' + si.color + ' font-semibold" id="str-lbl-' + c.id + '">' + si.label + '</div></div>' +
-                                '</div>' +
-                                '<input type="number" min="1" max="100" value="' + val + '" id="str-num-' + c.id + '" oninput="FS.changeStr(\'' + c.id + '\', this.value, ' + isCareerMode + ', true)" class="w-14 px-2 py-1 rounded-lg bg-pitch-950 border border-white/15 text-xs font-black text-center text-white focus:outline-none focus:border-emerald-500">' +
+                '<div class="grid g-3 scroll-y">' +
+                    list.map(c => {
+                        const v = isCareer ? c.str : (ed.draftStr[c.id] !== undefined ? ed.draftStr[c.id] : c.str);
+                        return '<div class="card p-4" style="padding:12px;">' +
+                            '<div class="flex between items-center gap-2 mb-3">' +
+                                '<div class="flex items-center gap-2" style="min-width:0;">' + badgeSvg(c, 28) + '<span style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(c.name)+'</span></div>' +
+                                '<input type="number" min="1" max="100" value="'+v+'" class="input" style="width:64px;text-align:center;font-weight:800;" onchange="FS.setClubStr(\''+c.id+'\',this.value,'+isCareer+')">' +
                             '</div>' +
-                            '<input type="range" min="1" max="100" value="' + val + '" id="str-rng-' + c.id + '" oninput="FS.changeStr(\'' + c.id + '\', this.value, ' + isCareerMode + ', false)" class="w-full accent-emerald-500 cursor-pointer h-1.5 bg-pitch-950 rounded-lg">' +
+                            '<input type="range" min="1" max="100" value="'+v+'" style="width:100%;accent-color:#10b981;" oninput="FS.setClubStr(\''+c.id+'\',this.value,'+isCareer+')">' +
                         '</div>';
                     }).join('') +
                 '</div>' +
             '</div>';
         }
 
-        function renderStandaloneEditorScreen() {
-            return '<div class="min-h-screen flex flex-col bg-pitch-950 p-4 sm:p-6">' +
-                '<div class="max-w-7xl w-full mx-auto space-y-5 animate-fade-in">' +
-                    '<div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">' +
-                        '<button onclick="FS.goHome()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200 transition">← Voltar ao Menu</button>' +
-                        '<span class="text-xs text-slate-400">Persistência automática no <strong class="text-emerald-400">localStorage</strong></span>' +
-                    '</div>' +
-                    renderStrengthEditorPanel(false) +
-                '</div>' +
-            '</div>';
-        }
-
-        function renderHomeScreen() {
-            const careers = loadAllCareers();
-            return '<div class="min-h-screen flex flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/40 via-pitch-950 to-pitch-950">' +
-                '<header class="max-w-6xl w-full mx-auto px-6 py-6 flex items-center justify-between">' +
-                    '<div class="flex items-center gap-3">' +
-                        '<div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/30 font-black text-pitch-950 text-lg">FS</div>' +
-                        '<div><h1 class="font-black text-lg tracking-tight text-white">FOOTBALL SIM <span class="text-emerald-400">2027</span></h1><p class="text-[11px] text-slate-400 uppercase tracking-widest">Simulador Realista</p></div>' +
-                    '</div>' +
-                    '<span class="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">Temporada Inicial: 2027</span>' +
-                '</header>' +
-                '<main class="max-w-6xl w-full mx-auto px-6 py-10 flex-1 flex flex-col justify-center">' +
-                    '<div class="grid lg:grid-cols-12 gap-10 items-center">' +
-                        '<div class="lg:col-span-7 space-y-6 animate-fade-in">' +
-                            '<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Regulamentos Oficiais 2027 → 2028+</div>' +
-                            '<h2 class="text-4xl sm:text-5xl font-black text-white leading-tight tracking-tight">Comande a história do <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">futebol mundial</span>.</h2>' +
-                            '<p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">Brasil (Séries A, B com Playoffs, C com expansão automática para 28 clubes em 2028, D com 96 clubes reais, Copa do Brasil e Supercopa), 8 ligas sul-americanas, Libertadores, Sul-Americana, Champions League (36 clubes), Intercontinental e Super Mundial.</p>' +
-                            '<div class="flex flex-wrap gap-3 pt-2">' +
-                                '<button onclick="FS.startWizard()" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-pitch-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition">+ Nova Carreira</button>' +
-                                '<button onclick="FS.openEditor()" class="px-6 py-3.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold text-sm transition">🛠️ Editor de Forças</button>' +
-                                (careers.length > 0 ? '<button onclick="FS.loadCareer(\'' + careers[careers.length - 1].id + '\')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition">Continuar Carreira (' + careers[careers.length - 1].year + ')</button>' : '') +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="lg:col-span-5 animate-fade-in">' +
-                            '<div class="glass rounded-2xl p-6 border border-white/10 shadow-2xl">' +
-                                '<h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center justify-between"><span>Carreiras Salvas</span><span class="text-xs font-normal text-slate-400">' + careers.length + ' salva(s)</span></h3>' +
-                                (careers.length === 0 ? '<div class="text-center py-10 text-slate-400 text-sm">Nenhuma carreira salva ainda.<br>Clique em <strong class="text-emerald-400">Nova Carreira</strong> para começar.</div>' :
-                                '<div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">' + careers.map(c => {
-                                    const club = c.clubs && c.clubs[c.userClubId];
-                                    return '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-pitch-900/90 border border-white/5 hover:border-emerald-500/40 transition">' +
-                                        '<div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" onclick="FS.loadCareer(\'' + c.id + '\')">' +
-                                            renderBadge(club, 36) +
-                                            '<div class="min-w-0"><div class="font-bold text-sm text-white truncate">' + escapeAttr(c.name) + '</div><div class="text-xs text-slate-400 truncate">' + escapeAttr(club ? club.name : '') + ' • Temporada ' + c.year + '</div></div>' +
-                                        '</div>' +
-                                        '<button onclick="FS.confirmDelete(\'' + c.id + '\', \'' + escapeAttr(c.name) + '\')" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Excluir">✕</button>' +
-                                    '</div>';
-                                }).join('') + '</div>') +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
-                '</main>' +
-                '<footer class="max-w-6xl w-full mx-auto px-6 py-5 text-center text-xs text-slate-500 border-t border-white/5">Football Sim 2027 • Salvamento persistente no localStorage • Elencos por número de atleta</footer>' +
-            '</div>';
-        }
-
-        function renderWizardScreen() {
-            const w = state.wizardData;
-            const steps = ['Nome', 'Clube', 'Forças', 'Zebras', 'Iniciar'];
-            const countries = [...new Set(BASE_CLUBS_DATA.map(c => c.country))];
-            const selectedClub = BASE_CLUBS_DATA.find(c => c.id === w.clubId) || BASE_CLUBS_DATA[0];
-            let body = '';
-
-            if (state.wizardStep === 1) {
-                body = '<div class="max-w-lg mx-auto space-y-5 animate-fade-in">' +
-                    '<h2 class="text-2xl font-black text-white">1. Nome da Carreira</h2>' +
-                    '<p class="text-sm text-slate-400">Escolha um nome para identificar seu save.</p>' +
-                    '<input id="wiz-name" type="text" value="' + escapeAttr(w.name) + '" class="w-full px-4 py-3.5 rounded-xl bg-pitch-900 border border-white/15 text-white font-medium focus:outline-none focus:border-emerald-500" placeholder="Ex: Rumo ao Topo">' +
-                '</div>';
-            } else if (state.wizardStep === 2) {
-                const leagues = [...new Set(BASE_CLUBS_DATA.filter(c => c.country === w.countryFilter).map(c => c.league))];
-                if (!leagues.includes(w.leagueFilter)) w.leagueFilter = leagues[0];
-                const list = BASE_CLUBS_DATA.filter(c => c.country === w.countryFilter && c.league === w.leagueFilter);
-                body = '<div class="space-y-4 animate-fade-in">' +
-                    '<h2 class="text-2xl font-black text-white">2. Escolher País e Clube</h2>' +
-                    '<div class="flex flex-wrap gap-2">' + countries.map(ct => '<button onclick="FS.setWizCountry(\'' + ct + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ' + (w.countryFilter === ct ? 'bg-emerald-500 text-pitch-950 border-emerald-400' : 'bg-pitch-900 text-slate-300 border-white/10') + '">' + ct + '</button>').join('') + '</div>' +
-                    '<div class="flex flex-wrap gap-2">' + leagues.map(lg => '<button onclick="FS.setWizLeague(\'' + lg + '\')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ' + (w.leagueFilter === lg ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50' : 'bg-pitch-900 text-slate-400 border-white/10') + '">' + (LEAGUE_META[lg] ? LEAGUE_META[lg].name : lg) + '</button>').join('') + '</div>' +
-                    '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">' +
-                        list.map(c => {
-                            const str = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
-                            const si = getStrengthInfo(str);
-                            return '<button onclick="FS.setWizClub(\'' + c.id + '\')" class="flex items-center gap-3 p-3 rounded-xl border text-left transition ' + (w.clubId === c.id ? 'bg-emerald-500/15 border-emerald-500 shadow-lg' : 'bg-pitch-900/90 border-white/5 hover:border-white/20') + '">' +
-                                renderBadge(c, 34) +
-                                '<div class="min-w-0 flex-1"><div class="font-bold text-sm text-white truncate">' + escapeAttr(c.name) + '</div><div class="text-[11px] ' + si.color + '">Força ' + str + ' • ' + si.label + '</div></div>' +
-                            '</button>';
-                        }).join('') +
-                    '</div>' +
-                '</div>';
-            } else if (state.wizardStep === 3) {
-                body = '<div class="space-y-4 animate-fade-in">' +
-                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                        '<div><h2 class="text-2xl font-black text-white">3. Editor de Forças (1–100)</h2><p class="text-xs text-slate-400">Edite individualmente ou salve como padrão no navegador.</p></div>' +
-                        '<div class="flex gap-2">' +
-                            '<button onclick="FS.resetWizStr()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-white/10">Restaurar</button>' +
-                            '<button onclick="FS.saveWizStr()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-pitch-950">💾 Salvar no Navegador</button>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="flex flex-wrap gap-1.5">' + countries.map(ct => '<button onclick="FS.setWizCountry(\'' + ct + '\')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ' + (w.countryFilter === ct ? 'bg-emerald-500 text-pitch-950 border-emerald-400' : 'bg-pitch-900 text-slate-300 border-white/10') + '">' + ct + '</button>').join('') + '</div>' +
-                    '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-1">' +
-                        BASE_CLUBS_DATA.filter(c => c.country === w.countryFilter).map(c => {
-                            const val = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
-                            const si = getStrengthInfo(val);
-                            return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-pitch-900 border border-white/5">' +
-                                '<div class="flex items-center gap-2 min-w-0">' + renderBadge(c, 26) + '<span class="text-xs font-semibold text-white truncate">' + escapeAttr(c.name) + '</span></div>' +
-                                '<div class="flex items-center gap-2"><input type="number" min="1" max="100" value="' + val + '" onchange="FS.updateWizStr(\'' + c.id + '\', this.value)" class="w-14 px-2 py-1 rounded-lg bg-pitch-950 border border-white/15 text-xs font-bold text-center text-white"><span class="text-[10px] w-14 text-right ' + si.color + '">' + si.label.split(' ')[0] + '</span></div>' +
-                            '</div>';
-                        }).join('') +
-                    '</div>' +
-                '</div>';
-            } else if (state.wizardStep === 4) {
-                const opts = [
-                    { id:'baixa', title:'Zebras Baixas', desc:'Maior peso da força dos clubes. Favoritos vencem com mais frequência.' },
-                    { id:'realista', title:'Zebras Realistas', desc:'Equilíbrio fiel ao futebol real. Clubes modestos podem surpreender.' },
-                    { id:'alta', title:'Zebras Altas', desc:'Grande imprevisibilidade. Favoritos podem cair cedo.' }
-                ];
-                body = '<div class="max-w-2xl mx-auto space-y-5 animate-fade-in">' +
-                    '<h2 class="text-2xl font-black text-white">4. Nível de Zebras / Imprevisibilidade</h2>' +
-                    '<div class="grid sm:grid-cols-3 gap-3">' + opts.map(o => '<button onclick="FS.setWizUpset(\'' + o.id + '\')" class="p-4 rounded-2xl border text-left transition ' + (w.upsetLevel === o.id ? 'bg-emerald-500/15 border-emerald-500 shadow-lg' : 'bg-pitch-900 border-white/10 hover:border-white/25') + '"><div class="font-bold text-white mb-1">' + o.title + '</div><p class="text-xs text-slate-400">' + o.desc + '</p></button>').join('') + '</div>' +
-                '</div>';
-            } else {
-                body = '<div class="max-w-lg mx-auto text-center space-y-5 animate-fade-in py-4">' +
-                    '<div class="flex justify-center">' + renderBadge(selectedClub, 68) + '</div>' +
-                    '<h2 class="text-3xl font-black text-white">' + escapeAttr(selectedClub.name) + '</h2>' +
-                    '<div class="glass rounded-2xl p-4 text-sm space-y-2 border border-white/10">' +
-                        '<div class="flex justify-between"><span class="text-slate-400">Carreira:</span><strong class="text-white">' + escapeAttr(w.name) + '</strong></div>' +
-                        '<div class="flex justify-between"><span class="text-slate-400">Competição:</span><strong class="text-emerald-400">' + (LEAGUE_META[selectedClub.league] ? LEAGUE_META[selectedClub.league].name : '') + '</strong></div>' +
-                        '<div class="flex justify-between"><span class="text-slate-400">Temporada:</span><strong class="text-white">2027</strong></div>' +
-                        '<div class="flex justify-between"><span class="text-slate-400">Zebras:</span><strong class="text-cyan-400 capitalize">' + w.upsetLevel + '</strong></div>' +
-                    '</div>' +
-                '</div>';
-            }
-
-            return '<div class="min-h-screen flex flex-col justify-center bg-pitch-950 p-4 sm:p-8">' +
-                '<div class="max-w-4xl w-full mx-auto glass rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl space-y-6">' +
-                    '<div class="flex items-center justify-between border-b border-white/10 pb-4">' +
-                        '<button onclick="FS.goHome()" class="text-xs font-semibold text-slate-400 hover:text-white transition">← Voltar</button>' +
-                        '<div class="flex items-center gap-2">' + steps.map((s, i) => '<div class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center ' + (state.wizardStep === i + 1 ? 'bg-emerald-500 text-pitch-950' : state.wizardStep > i + 1 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/10 text-slate-500') + '">' + (i + 1) + '</span><span class="hidden sm:inline text-xs ' + (state.wizardStep === i + 1 ? 'text-white font-semibold' : 'text-slate-500') + '">' + s + '</span></div>').join('') + '</div>' +
-                    '</div>' +
-                    '<div class="min-h-[300px] flex flex-col justify-center">' + body + '</div>' +
-                    '<div class="flex justify-between pt-4 border-t border-white/10">' +
-                        '<button onclick="FS.wizPrev()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white transition ' + (state.wizardStep === 1 ? 'invisible' : '') + '">Anterior</button>' +
-                        (state.wizardStep < 5 ? '<button onclick="FS.wizNext()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-pitch-950 font-bold text-sm transition">Próximo →</button>' :
-                        '<button onclick="FS.launchCareer()" class="px-8 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-pitch-950 font-black text-sm shadow-lg transition">Iniciar Temporada 2027</button>') +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-        }
-
-        function renderStandingsTable(lgId, limit) {
+        function renderTable(lgId, limit) {
             const c = state.career;
             const lg = c.season.leagues[lgId];
-            if (!lg) return '<div class="text-sm text-slate-400 py-4">Liga não disponível.</div>';
-            const rows = computeStandings(lg.teams, lg.matches).slice(0, limit || 999);
-            return '<table class="w-full text-sm text-left">' +
-                '<thead class="text-[11px] uppercase text-slate-400 border-b border-white/10"><tr>' +
-                '<th class="py-2 px-2 w-8">#</th><th class="py-2 px-2">Clube</th><th class="py-2 px-1.5 text-center">J</th>' +
-                '<th class="py-2 px-1.5 text-center">V</th><th class="py-2 px-1.5 text-center">E</th><th class="py-2 px-1.5 text-center">D</th>' +
-                '<th class="py-2 px-1.5 text-center hidden sm:table-cell">GP</th><th class="py-2 px-1.5 text-center hidden sm:table-cell">GC</th>' +
-                '<th class="py-2 px-1.5 text-center">SG</th><th class="py-2 px-2 text-center">PTS</th></tr></thead>' +
-                '<tbody class="divide-y divide-white/5">' +
+            if (!lg) return '<div class="muted">Competição indisponível.</div>';
+            const rows = computeTable(lg.teams, lg.matches).slice(0, limit || 999);
+            return '<div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Clube</th><th class="center">J</th><th class="center">V</th><th class="center">E</th><th class="center">D</th><th class="center">SG</th><th class="center">PTS</th></tr></thead><tbody>' +
                 rows.map((r, i) => {
                     const cl = c.clubs[r.id];
-                    let zone = '';
-                    if (lgId === 'br_a') zone = i < 4 ? 'border-l-4 border-emerald-500' : i < 6 ? 'border-l-4 border-cyan-500' : i < 12 ? 'border-l-4 border-amber-500' : i >= 16 ? 'border-l-4 border-rose-500' : '';
-                    else if (lgId === 'br_b') zone = i < 2 ? 'border-l-4 border-emerald-500' : i < 6 ? 'border-l-4 border-cyan-500' : i >= 16 ? 'border-l-4 border-rose-500' : '';
-                    else if (lgId === 'eu_cl') zone = i < 8 ? 'border-l-4 border-emerald-500' : i < 24 ? 'border-l-4 border-cyan-500' : 'border-l-4 border-rose-500';
-                    return '<tr class="table-row-hover ' + zone + ' ' + (r.id === c.userClubId ? 'bg-emerald-500/10' : '') + '">' +
-                        '<td class="py-2 px-2 font-bold text-slate-400">' + (i + 1) + '</td>' +
-                        '<td class="py-2 px-2 flex items-center gap-2 font-semibold text-white">' + renderBadge(cl, 22) + '<span class="truncate max-w-[140px] sm:max-w-none">' + escapeAttr(cl ? cl.name : r.id) + '</span></td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-300">' + r.j + '</td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-300">' + r.v + '</td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-300">' + r.e + '</td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-300">' + r.d + '</td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-400 hidden sm:table-cell">' + r.gp + '</td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-400 hidden sm:table-cell">' + r.gc + '</td>' +
-                        '<td class="py-2 px-1.5 text-center text-slate-300">' + (r.sg > 0 ? '+' + r.sg : r.sg) + '</td>' +
-                        '<td class="py-2 px-2 text-center font-black text-emerald-400">' + r.pts + '</td>' +
-                    '</tr>';
-                }).join('') +
-                '</tbody></table>';
+                    let cls = '';
+                    if (lgId === 'br_a') cls = i < 4 ? 'zone-a-1' : i < 6 ? 'zone-a-2' : i >= 16 ? 'zone-a-4' : '';
+                    else if (lgId === 'br_b') cls = i < 2 ? 'zone-b-1' : i < 6 ? 'zone-b-2' : i >= 16 ? 'zone-b-4' : '';
+                    else if (lgId === 'eu_cl') cls = i < 8 ? 'zone-eu-1' : i < 24 ? 'zone-eu-2' : '';
+                    return '<tr class="'+cls+'" style="'+(r.id===c.userClubId?'background:rgba(16,185,129,0.12);':'')+'">' +
+                        '<td class="muted" style="font-weight:700;">'+(i+1)+'</td>' +
+                        '<td><div class="flex items-center gap-2">'+badgeSvg(cl,20)+'<span style="font-weight:700;">'+esc(cl?cl.name:r.id)+'</span></div></td>' +
+                        '<td class="center">'+r.j+'</td><td class="center">'+r.v+'</td><td class="center">'+r.e+'</td><td class="center">'+r.d+'</td>' +
+                        '<td class="center">'+(r.sg>0?'+'+r.sg:r.sg)+'</td>' +
+                        '<td class="center emerald" style="font-weight:900;">'+r.pts+'</td></tr>';
+                }).join('') + '</tbody></table></div>';
         }
 
-        function renderTabContent() {
+        function renderMatchdayTab() {
+            const c = state.career;
+            const next = findNextUserMatch(c);
+            const active = state.matchdayMatch || (next ? { ...next.match, lgId: next.lgId } : null);
+            if (!active) {
+                return '<div class="card p-5"><h2 style="font-size:18px;font-weight:900;">Simulação Jogo a Jogo</h2><p class="muted mt-3">Não há próximas partidas pendentes para o seu clube nesta temporada.</p></div>';
+            }
+            const h = c.clubs[active.h], a = c.clubs[active.a];
+            return '<div class="grid gap-3">' +
+                '<div class="pitch-box">' +
+                    '<div class="flex between items-center wrap gap-2 mb-3">' +
+                        '<span class="pill">'+(LEAGUE_META[active.lgId]?LEAGUE_META[active.lgId].name:'Liga')+' • Rodada '+active.round+'</span>' +
+                        '<div class="flex gap-2">' +
+                            (!active.played ? '<button class="btn btn-primary" onclick="FS.playSingleMatch(\''+active.lgId+'\','+active.round+',\''+active.h+'\',\''+active.a+'\')">▶ Simular Esta Partida</button>' : '<span class="pill emerald">Encerrada</span>') +
+                            '<button class="btn btn-ghost" onclick="FS.clearMatchday()">Próximo Jogo do Clube</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex between items-center wrap gap-3" style="padding:10px 0;">' +
+                        '<div class="flex items-center gap-3">'+badgeSvg(h,48)+'<div><div style="font-size:18px;font-weight:900;">'+esc(h.name)+'</div><div class="muted" style="font-size:12px;">Força '+h.str+' • Fadiga '+(h.fatigue||0)+'%</div></div></div>' +
+                        '<div style="font-size:34px;font-weight:900;letter-spacing:2px;" class="emerald">'+(active.played ? active.gh+' - '+active.ga : 'vs')+'</div>' +
+                        '<div class="flex items-center gap-3" style="text-align:right;"><div><div style="font-size:18px;font-weight:900;">'+esc(a.name)+'</div><div class="muted" style="font-size:12px;">Força '+a.str+' • Fadiga '+(a.fatigue||0)+'%</div></div>'+badgeSvg(a,48)+'</div>' +
+                    '</div>' +
+                    (active.stats ? '<div class="grid g-4 mt-3">' +
+                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">Posse de Bola</div><div style="font-weight:800;">'+active.stats.possH+'% - '+active.stats.possA+'%</div></div>' +
+                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">Finalizações</div><div style="font-weight:800;">'+active.stats.shotsH+' - '+active.stats.shotsA+'</div></div>' +
+                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">xG Estimado</div><div style="font-weight:800;">'+active.stats.xgH+' - '+active.stats.xgA+'</div></div>' +
+                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">Zebras</div><div style="font-weight:800;text-transform:capitalize;">'+c.upsetLevel+'</div></div>' +
+                    '</div>' : '') +
+                '</div>' +
+                '<div class="card p-4"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Eventos da Partida (Minuto a Minuto)</h3>' +
+                    (active.events && active.events.length ? active.events.map(ev =>
+                        '<div class="flex between items-center" style="padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">' +
+                            '<div><strong class="'+(ev.type==='GOL'?'emerald':ev.type==='VERMELHO'?'rose':'amber')+'">'+ev.min+'\' '+ev.type+'</strong> • '+esc(ev.player)+'</div>' +
+                            '<span class="pill">'+esc(ev.club)+'</span>' +
+                        '</div>'
+                    ).join('') : '<div class="muted" style="font-size:13px;">Clique em "Simular Esta Partida" para gerar os eventos.</div>') +
+                '</div>' +
+            '</div>';
+        }
+
+        function renderEvolutionTab() {
+            const c = state.career;
+            const latest = c.evoHistory[0];
+            return '<div class="grid gap-3">' +
+                '<div class="card p-4">' +
+                    '<h2 style="font-size:18px;font-weight:900;">Evolução Automática de Forças (Brasil + Torneios do Clube)</h2>' +
+                    '<p class="muted" style="font-size:12px;margin-top:4px;">Ao subir de divisão (D→C, C→B, B→A), o clube converge para a faixa da nova divisão. Permanecer melhora/piora pelo desempenho; cair reduz a força. Copas (Copa do Brasil, Libertadores, Sul-Americana, Recopa e Mundiais) também impactam.</p>' +
+                '</div>' +
+                (!latest || !latest.entries.length ? '<div class="card p-4 muted">Conclua uma temporada e avance para ver o relatório de evolução de forças.</div>' :
+                '<div class="card p-4"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Última Atualização — Temporada '+latest.year+'</h3>' +
+                    latest.entries.map(e =>
+                        '<div class="flex between items-center" style="padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">' +
+                            '<div><strong style="color:'+(e.isUser?'#34d399':'#e6edf7')+';">'+esc(e.clubName)+'</strong> <span class="muted" style="font-size:12px;">— '+esc(e.reason)+'</span></div>' +
+                            '<div style="font-weight:800;">'+e.oldStr+' → <span class="'+(e.diff>=0?'emerald':'rose')+'">'+e.newStr+' ('+(e.diff>=0?'+'+e.diff:e.diff)+')</span></div>' +
+                        '</div>'
+                    ).join('') +
+                '</div>') +
+            '</div>';
+        }
+
+        function renderGameTab() {
             const c = state.career;
             const club = c.clubs[c.userClubId];
             const s = c.season;
 
             if (state.tab === 'overview') {
                 const lg = s.leagues[club.league];
-                const st = lg ? computeStandings(lg.teams, lg.matches) : [];
-                const pos = st.findIndex(t => t.id === club.id) + 1;
-                const myRow = st.find(t => t.id === club.id) || { j:0, pts:0 };
-                const si = getStrengthInfo(club.str);
-                const nextMatch = lg ? lg.matches.find(m => !m.played && (m.h === club.id || m.a === club.id)) : null;
-
-                return '<div class="space-y-6">' +
-                    '<div class="grid md:grid-cols-4 gap-4">' +
-                        '<div class="glass rounded-2xl p-5 border border-white/5 flex items-center gap-4">' + renderBadge(club, 52) + '<div><div class="text-lg font-black text-white">' + escapeAttr(club.name) + '</div><span class="text-[11px] px-2 py-0.5 rounded-full border ' + si.bg + ' ' + si.color + ' font-semibold">Força ' + club.str + '</span></div></div>' +
-                        '<div class="glass rounded-2xl p-5 border border-white/5"><div class="text-xs text-slate-400 uppercase font-semibold">Posição na Liga</div><div class="text-3xl font-black text-emerald-400 mt-1">' + (pos > 0 ? pos + 'º' : '-') + '</div><div class="text-xs text-slate-400">' + myRow.pts + ' pts • ' + myRow.j + ' jogos</div></div>' +
-                        '<div class="glass rounded-2xl p-5 border border-white/5"><div class="text-xs text-slate-400 uppercase font-semibold">Próxima Partida</div>' + (nextMatch ? '<div class="text-sm font-bold text-white mt-2">' + c.clubs[nextMatch.h].short + ' x ' + c.clubs[nextMatch.a].short + '</div><div class="text-xs text-slate-400">Rodada ' + nextMatch.round + '</div>' : '<div class="text-sm font-bold text-amber-400 mt-2">Temporada concluída</div>') + '</div>' +
-                        '<div class="glass rounded-2xl p-5 border border-white/5"><div class="text-xs text-slate-400 uppercase font-semibold">Títulos na Carreira</div><div class="text-3xl font-black text-amber-400 mt-1">' + (club.titles || 0) + '</div><div class="text-xs text-slate-400">Zebras: <span class="capitalize text-slate-200">' + c.upsetLevel + '</span></div></div>' +
+                const st = lg ? computeTable(lg.teams, lg.matches) : [];
+                const pos = st.findIndex(r => r.id === club.id) + 1;
+                const my = st.find(r => r.id === club.id) || { pts: 0, j: 0 };
+                const next = findNextUserMatch(c);
+                return '<div class="grid gap-3">' +
+                    '<div class="grid g-4">' +
+                        '<div class="card p-4 flex items-center gap-3">'+badgeSvg(club,44)+'<div><div style="font-weight:900;">'+esc(club.name)+'</div><div class="emerald" style="font-size:12px;font-weight:700;">Força '+club.str+'</div></div></div>' +
+                        '<div class="card p-4"><div class="muted" style="font-size:11px;">Posição</div><div class="emerald" style="font-size:26px;font-weight:900;">'+(pos?pos+'º':'-')+'</div><div class="muted" style="font-size:12px;">'+my.pts+' pts • '+my.j+' J</div></div>' +
+                        '<div class="card p-4"><div class="muted" style="font-size:11px;">Próximo Jogo</div><div style="font-weight:800;margin-top:4px;">'+(next ? c.clubs[next.match.h].short+' x '+c.clubs[next.match.a].short+' (R'+next.match.round+')' : 'Fim de temporada')+'</div><button class="btn btn-cyan mt-3" onclick="FS.setTab(\'matchday\')">Jogo a Jogo →</button></div>' +
+                        '<div class="card p-4"><div class="muted" style="font-size:11px;">Títulos</div><div class="amber" style="font-size:26px;font-weight:900;">'+(club.titles||0)+'</div><div class="muted" style="font-size:12px;">Evolução: '+(c.autoEvo.enabled?'Ativa':'Pausada')+'</div></div>' +
                     '</div>' +
-                    (s.finished ? '<div class="glass rounded-2xl p-6 border border-emerald-500/30 bg-emerald-950/20"><h3 class="text-lg font-black text-emerald-400 mb-3">🏆 Campeões da Temporada ' + s.year + '</h3><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">' + Object.entries(s.champions).map(([k, cid]) => '<div class="p-3 rounded-xl bg-pitch-900/80 border border-white/5 flex items-center gap-2.5">' + renderBadge(c.clubs[cid], 28) + '<div class="min-w-0"><div class="text-[10px] text-slate-400 uppercase truncate">' + (LEAGUE_META[k] ? LEAGUE_META[k].short : k) + '</div><div class="text-xs font-bold text-white truncate">' + escapeAttr(c.clubs[cid] ? c.clubs[cid].name : cid) + '</div></div></div>').join('') + '</div></div>' : '') +
-                    '<div class="glass rounded-2xl p-5 border border-white/5 overflow-x-auto"><h3 class="font-bold text-white mb-3">Classificação — ' + (LEAGUE_META[club.league] ? LEAGUE_META[club.league].name : '') + '</h3>' + renderStandingsTable(club.league, 8) + '</div>' +
+                    '<div class="card p-4"><h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">Classificação — '+(LEAGUE_META[club.league]?LEAGUE_META[club.league].name:'')+'</h3>'+renderTable(club.league, 8)+'</div>' +
                 '</div>';
             }
-
+            if (state.tab === 'matchday') return renderMatchdayTab();
             if (state.tab === 'squad') {
-                return '<div class="glass rounded-2xl p-5 border border-white/5 overflow-x-auto">' +
-                    '<div class="flex items-center justify-between mb-4"><h2 class="text-lg font-black text-white">Elenco — ' + escapeAttr(club.name) + '</h2><span class="text-xs text-slate-400">22 Atletas numerados</span></div>' +
-                    '<table class="w-full text-sm text-left"><thead class="text-[11px] uppercase text-slate-400 border-b border-white/10"><tr><th class="py-2 px-3">Atleta</th><th class="py-2 px-2">Pos</th><th class="py-2 px-2 text-center">ATA</th><th class="py-2 px-2 text-center">DEF</th><th class="py-2 px-2 text-center">VEL</th><th class="py-2 px-2 text-center">TEC</th><th class="py-2 px-2 text-center">RES</th><th class="py-2 px-2 text-center">FIN</th><th class="py-2 px-2 text-center">Gols</th></tr></thead>' +
-                    '<tbody class="divide-y divide-white/5">' + club.squad.map(p => '<tr class="table-row-hover"><td class="py-2 px-3 font-bold text-white">' + p.label + '</td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white/10">' + p.pos + '</span></td><td class="py-2 px-2 text-center text-slate-300">' + p.ataque + '</td><td class="py-2 px-2 text-center text-slate-300">' + p.defesa + '</td><td class="py-2 px-2 text-center text-slate-300">' + p.velocidade + '</td><td class="py-2 px-2 text-center text-slate-300">' + p.tecnica + '</td><td class="py-2 px-2 text-center text-slate-300">' + p.resistencia + '</td><td class="py-2 px-2 text-center text-slate-300">' + p.finalizacao + '</td><td class="py-2 px-2 text-center font-bold text-emerald-400">' + (p.gols || 0) + '</td></tr>').join('') + '</tbody></table></div>';
+                return '<div class="card p-4" style="overflow-x:auto;"><h2 style="font-size:18px;font-weight:900;margin-bottom:10px;">Elenco Numerado — '+esc(club.name)+'</h2><table><thead><tr><th>Atleta</th><th>Pos</th><th class="center">ATA</th><th class="center">DEF</th><th class="center">VEL</th><th class="center">TEC</th><th class="center">RES</th><th class="center">FIN</th><th class="center">Gols</th></tr></thead><tbody>' +
+                    club.squad.map(p => '<tr><td style="font-weight:700;">'+p.label+'</td><td><span class="pill">'+p.pos+'</span></td><td class="center">'+p.ataque+'</td><td class="center">'+p.defesa+'</td><td class="center">'+p.velocidade+'</td><td class="center">'+p.tecnica+'</td><td class="center">'+p.resistencia+'</td><td class="center">'+p.finalizacao+'</td><td class="center emerald" style="font-weight:800;">'+(p.gols||0)+'</td></tr>').join('') +
+                    '</tbody></table></div>';
             }
-
             if (state.tab === 'standings') {
-                return '<div class="space-y-4">' +
-                    '<div class="flex flex-wrap gap-2">' + Object.keys(s.leagues).map(lg => '<button onclick="FS.setLeague(\'' + lg + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (state.selectedLeague === lg ? 'bg-emerald-500 text-pitch-950 border-emerald-400' : 'bg-pitch-900 text-slate-300 border-white/10') + '">' + (LEAGUE_META[lg] ? LEAGUE_META[lg].short : lg) + '</button>').join('') + '</div>' +
-                    '<div class="glass rounded-2xl p-5 border border-white/5 overflow-x-auto"><div class="flex justify-between items-center mb-4"><h2 class="text-lg font-black text-white">' + (LEAGUE_META[state.selectedLeague] ? LEAGUE_META[state.selectedLeague].name : '') + '</h2><span class="text-xs text-slate-400">Rodada ' + Math.min(s.leagues[state.selectedLeague].currentRound, s.leagues[state.selectedLeague].totalRounds) + ' / ' + s.leagues[state.selectedLeague].totalRounds + '</span></div>' + renderStandingsTable(state.selectedLeague) + '</div>' +
-                '</div>';
+                return '<div class="grid gap-3"><div class="flex wrap gap-2">' + Object.keys(s.leagues).map(l => '<button class="btn '+(state.league===l?'btn-primary':'btn-ghost')+'" onclick="FS.setLeague(\''+l+'\')">'+LEAGUE_META[l].short+'</button>').join('') + '</div><div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">'+LEAGUE_META[state.league].name+'</h2>'+renderTable(state.league)+'</div></div>';
             }
-
             if (state.tab === 'competitions') {
-                return '<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">' +
-                    Object.keys(s.leagues).map(lg => {
-                        const lObj = s.leagues[lg];
-                        return '<div class="glass rounded-2xl p-4 border border-white/5 space-y-2"><div class="flex justify-between"><div><div class="text-xs text-emerald-400 font-semibold">' + LEAGUE_META[lg].country + '</div><div class="font-bold text-white">' + LEAGUE_META[lg].name + '</div></div><span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">' + lObj.teams.length + ' clubes</span></div><div class="text-xs text-slate-400">Rodadas: ' + Math.min(lObj.currentRound - 1, lObj.totalRounds) + '/' + lObj.totalRounds + '</div><button onclick="FS.setLeague(\'' + lg + '\'); FS.setTab(\'standings\')" class="w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition">Ver Classificação</button></div>';
-                    }).join('') +
-                    Object.entries(s.cups).map(([k, cup]) => '<div class="glass rounded-2xl p-4 border border-amber-500/20 space-y-2"><div class="text-xs text-amber-400 font-semibold">Mata-Mata</div><div class="font-bold text-white">' + cup.name + '</div><div class="text-xs text-slate-300">' + (cup.done ? 'Campeão: <strong class="text-emerald-400">' + (c.clubs[cup.champion] ? c.clubs[cup.champion].name : (cup.winners ? cup.winners.map(id => c.clubs[id].short).join(', ') : '-')) + '</strong>' : 'Definida ao fim das ligas.') + '</div></div>').join('') +
+                return '<div class="grid g-3">' +
+                    Object.keys(s.leagues).map(l => '<div class="card p-4"><div class="cyan" style="font-size:11px;font-weight:700;">'+LEAGUE_META[l].country+'</div><div style="font-weight:800;">'+LEAGUE_META[l].name+'</div><div class="muted" style="font-size:12px;margin:6px 0;">'+s.leagues[l].teams.length+' clubes • Rodada '+Math.min(s.leagues[l].currentRound,s.leagues[l].totalRounds)+'/'+s.leagues[l].totalRounds+'</div><button class="btn btn-ghost" onclick="FS.setLeague(\''+l+'\');FS.setTab(\'standings\')">Ver Tabela</button></div>').join('') +
+                    Object.entries(s.cups).map(([k, cup]) => '<div class="card p-4"><div class="amber" style="font-size:11px;font-weight:700;">Copa / Mundial</div><div style="font-weight:800;">'+cup.name+'</div><div class="muted" style="font-size:12px;margin-top:6px;">'+(cup.done?'Campeão: <strong class="emerald">'+(c.clubs[cup.champion]?c.clubs[cup.champion].name:(cup.winners?cup.winners.map(id=>c.clubs[id].short).join(', '):'-'))+'</strong>':'Definida ao fim das ligas.')+'</div></div>').join('') +
                 '</div>';
             }
-
             if (state.tab === 'calendar' || state.tab === 'results') {
-                const lg = s.leagues[state.selectedLeague];
-                const isResults = state.tab === 'results';
-                const list = lg.matches.filter(m => isResults ? m.played : !m.played).slice(0, 40);
-                return '<div class="space-y-4">' +
-                    '<div class="flex flex-wrap gap-2">' + Object.keys(s.leagues).map(l => '<button onclick="FS.setLeague(\'' + l + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ' + (state.selectedLeague === l ? 'bg-emerald-500 text-pitch-950 border-emerald-400' : 'bg-pitch-900 text-slate-300 border-white/10') + '">' + LEAGUE_META[l].short + '</button>').join('') + '</div>' +
-                    '<div class="glass rounded-2xl p-5 border border-white/5"><h2 class="font-black text-white mb-4">' + (isResults ? 'Últimos Resultados' : 'Próximos Jogos') + ' — ' + LEAGUE_META[state.selectedLeague].name + '</h2><div class="grid sm:grid-cols-2 gap-2.5">' +
-                    (list.length ? list.map(m => '<div class="flex items-center justify-between p-3 rounded-xl bg-pitch-900/80 border border-white/5 text-xs"><span class="text-slate-500 w-10">R' + m.round + '</span><span class="font-bold text-white flex-1 text-right pr-2 truncate">' + c.clubs[m.h].name + '</span><span class="px-2.5 py-1 rounded bg-white/10 font-black text-emerald-400">' + (m.played ? m.gh + ' - ' + m.ga : 'x') + '</span><span class="font-bold text-white flex-1 pl-2 truncate">' + c.clubs[m.a].name + '</span></div>').join('') : '<div class="text-sm text-slate-400 col-span-2 py-6 text-center">Nenhuma partida nesta lista.</div>') +
-                    '</div></div></div>';
+                const isRes = state.tab === 'results';
+                const ms = s.leagues[state.league].matches.filter(m => isRes ? m.played : !m.played).slice(0, 40);
+                return '<div class="grid gap-3"><div class="flex wrap gap-2">' + Object.keys(s.leagues).map(l => '<button class="btn '+(state.league===l?'btn-primary':'btn-ghost')+'" onclick="FS.setLeague(\''+l+'\')">'+LEAGUE_META[l].short+'</button>').join('') + '</div><div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:10px;">'+(isRes?'Resultados':'Próximos Jogos')+' — '+LEAGUE_META[state.league].name+'</h2><div class="grid g-2">' +
+                    ms.map(m => '<div class="card p-4 flex between items-center" style="padding:10px;font-size:12px;cursor:pointer;" onclick="FS.openMatchday(\''+state.league+'\','+m.round+',\''+m.h+'\',\''+m.a+'\')"><span class="muted">R'+m.round+'</span><strong>'+c.clubs[m.h].short+'</strong><span class="pill emerald">'+(m.played?m.gh+' - '+m.ga:'vs')+'</span><strong>'+c.clubs[m.a].short+'</strong></div>').join('') +
+                '</div></div></div>';
             }
-
-            if (state.tab === 'stats') {
-                const scorers = [];
-                Object.values(c.clubs).forEach(cl => { cl.squad.forEach(p => { if (p.gols > 0) scorers.push({ club: cl, p }); }); });
-                scorers.sort((a, b) => b.p.gols - a.p.gols);
-                return '<div class="glass rounded-2xl p-5 border border-white/5"><h2 class="text-lg font-black text-white mb-4">Artilharia Geral (por número de atleta)</h2><div class="space-y-2 max-w-2xl">' +
-                    (scorers.length ? scorers.slice(0, 20).map((item, i) => '<div class="flex items-center justify-between p-3 rounded-xl bg-pitch-900/80 border border-white/5"><div class="flex items-center gap-3"><span class="w-6 text-center font-black text-slate-400">' + (i + 1) + 'º</span>' + renderBadge(item.club, 26) + '<div><div class="text-sm font-bold text-white">' + item.p.label + ' — ' + escapeAttr(item.club.name) + '</div><div class="text-[11px] text-slate-400">' + item.p.pos + ' • ' + LEAGUE_META[item.club.league].short + '</div></div></div><span class="text-lg font-black text-emerald-400">' + item.p.gols + '</span></div>').join('') : '<div class="text-sm text-slate-400 py-6">Simule algumas rodadas para ver a artilharia.</div>') +
-                '</div></div>';
-            }
-
-            if (state.tab === 'editor') {
-                return renderStrengthEditorPanel(true);
-            }
-
+            if (state.tab === 'evolution') return renderEvolutionTab();
+            if (state.tab === 'editor') return renderStrengthEditor(true);
             if (state.tab === 'history') {
-                return '<div class="space-y-4"><h2 class="text-xl font-black text-white">Histórico de Temporadas</h2>' +
-                    (c.history.length === 0 ? '<div class="glass rounded-2xl p-8 text-center text-slate-400 text-sm">Nenhuma temporada encerrada ainda.</div>' :
-                    c.history.map(h => '<div class="glass rounded-2xl p-5 border border-white/5"><h3 class="text-base font-black text-emerald-400 mb-3">Temporada ' + h.year + '</h3><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">' + Object.entries(h.champions).map(([k, v]) => '<div class="p-2.5 rounded-lg bg-pitch-900 border border-white/5"><span class="text-slate-400 block text-[10px]">' + (LEAGUE_META[k] ? LEAGUE_META[k].short : k) + '</span><strong class="text-white">' + escapeAttr(v) + '</strong></div>').join('') + '</div></div>').join('')) +
-                '</div>';
+                return '<div class="grid gap-3">' + (c.history.length ? c.history.map(h => '<div class="card p-4"><h3 class="emerald" style="font-weight:900;margin-bottom:8px;">Temporada '+h.year+'</h3><div class="grid g-4">'+Object.entries(h.champions).map(([k,v])=>'<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">'+(LEAGUE_META[k]?LEAGUE_META[k].short:k)+'</div><div style="font-weight:800;font-size:13px;">'+esc(v)+'</div></div>').join('')+'</div></div>').join('') : '<div class="card p-4 muted">Nenhuma temporada encerrada ainda.</div>') + '</div>';
             }
-
             if (state.tab === 'settings') {
-                return '<div class="space-y-6 max-w-4xl">' +
-                    '<div class="glass rounded-2xl p-5 border border-white/5 space-y-4">' +
-                        '<h2 class="text-lg font-black text-white">Salvar no Navegador & Backup JSON</h2>' +
-                        '<p class="text-xs text-slate-400">O jogo salva automaticamente após cada rodada e edição. Você também pode salvar manualmente ou exportar/importar seu backup.</p>' +
-                        '<div class="flex flex-wrap gap-2.5">' +
-                            '<button onclick="FS.manualSave()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-pitch-950 font-bold text-sm transition">💾 Salvar Agora no Navegador</button>' +
-                            '<button onclick="FS.exportJSON()" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-semibold text-sm transition">⬇️ Exportar Backup (.json)</button>' +
-                            '<label class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition cursor-pointer">⬆️ Importar Backup (.json)<input type="file" accept=".json" onchange="FS.importJSON(event)" class="hidden"></label>' +
-                        '</div>' +
-                        (state.lastSavedTime || c.lastSaved ? '<div class="text-xs text-emerald-400">Último salvamento: <strong>' + (state.lastSavedTime || c.lastSaved) + '</strong></div>' : '') +
-                    '</div>' +
-                    '<div class="glass rounded-2xl p-5 border border-white/5 space-y-3">' +
-                        '<h2 class="text-lg font-black text-white">Nível de Zebras</h2>' +
-                        '<div class="flex flex-wrap gap-2">' + ['baixa','realista','alta'].map(lv => '<button onclick="FS.setCareerUpset(\'' + lv + '\')" class="px-4 py-2 rounded-xl text-sm font-semibold border capitalize transition ' + (c.upsetLevel === lv ? 'bg-emerald-500 text-pitch-950 border-emerald-400' : 'bg-pitch-900 text-slate-300 border-white/10') + '">' + lv + '</button>').join('') + '</div>' +
-                    '</div>' +
-                    '<div class="glass rounded-2xl p-5 border border-white/5 flex items-center justify-between gap-4">' +
-                        '<div><h2 class="text-base font-black text-white">Editor Completo de Forças</h2><p class="text-xs text-slate-400">Edite qualquer clube com filtros e busca.</p></div>' +
-                        '<button onclick="FS.setTab(\'editor\')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-pitch-950 font-bold text-xs transition shrink-0">Abrir Editor →</button>' +
-                    '</div>' +
+                const wPct = Math.round((c.autoEvo.weight || 1) * 100);
+                return '<div class="grid gap-3" style="max-width:720px;">' +
+                    '<div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">Salvar no Navegador & Backup</h2><div class="flex wrap gap-2"><button class="btn btn-primary" onclick="FS.manualSave()">Salvar no Navegador</button><button class="btn btn-cyan" onclick="FS.exportJSON()">Exportar JSON</button><label class="btn btn-ghost" style="cursor:pointer;">Importar JSON<input type="file" accept=".json" style="display:none;" onchange="FS.importJSON(event)"></label></div>' + ((state.lastSaved||c.lastSaved)?'<div class="emerald mt-3" style="font-size:12px;">Último salvamento: '+(state.lastSaved||c.lastSaved)+'</div>':'') + '</div>' +
+                    '<div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">Evolução Automática de Forças</h2><label class="flex items-center gap-2 mb-3" style="font-size:13px;"><input type="checkbox" '+(c.autoEvo.enabled?'checked':'')+' onchange="FS.toggleEvo(this.checked)">Ativar atualização automática de força (Brasil + torneios do clube)</label><div class="muted" style="font-size:12px;">Peso da evolução: <strong class="emerald">'+wPct+'%</strong></div><input type="range" min="20" max="200" value="'+wPct+'" style="width:100%;accent-color:#10b981;" onchange="FS.setEvoWeight(this.value)"></div>' +
+                    '<div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">Zebras</h2><div class="flex wrap gap-2">'+['baixa','realista','alta'].map(lv=>'<button class="btn '+(c.upsetLevel===lv?'btn-primary':'btn-ghost')+'" style="text-transform:capitalize;" onclick="FS.setUpset(\''+lv+'\')">'+lv+'</button>').join('')+'</div></div>' +
                 '</div>';
             }
-
             return '';
         }
 
-        function renderGameScreen() {
-            const c = state.career;
-            const club = c.clubs[c.userClubId];
-            const navItems = [
-                { id:'overview', label:'Meu Clube', icon:'🏠' },
-                { id:'squad', label:'Elenco', icon:'👥' },
-                { id:'competitions', label:'Competições', icon:'🏆' },
-                { id:'standings', label:'Classificações', icon:'📊' },
-                { id:'calendar', label:'Calendário', icon:'📅' },
-                { id:'results', label:'Resultados', icon:'⚽' },
-                { id:'stats', label:'Estatísticas', icon:'📈' },
-                { id:'editor', label:'Editor de Forças', icon:'🛠️' },
-                { id:'history', label:'Histórico', icon:'📜' },
-                { id:'settings', label:'Configurações', icon:'⚙️' }
-            ];
-            const savedLabel = state.lastSavedTime || c.lastSaved;
+        function render() {
+            const app = document.getElementById('app');
+            if (!app) return;
 
-            return '<div class="min-h-screen flex bg-pitch-950">' +
-                '<aside class="hidden lg:flex flex-col w-64 bg-pitch-900 border-r border-white/5 shrink-0">' +
-                    '<div class="p-5 border-b border-white/5 flex items-center gap-3">' + renderBadge(club, 38) + '<div class="min-w-0"><div class="font-bold text-sm text-white truncate">' + escapeAttr(club.name) + '</div><div class="text-[11px] text-emerald-400 font-semibold">Temporada ' + c.year + '</div></div></div>' +
-                    '<nav class="flex-1 py-4 space-y-1">' + navItems.map(item => '<button onclick="FS.setTab(\'' + item.id + '\')" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-300 hover:text-white transition ' + (state.tab === item.id ? 'active' : '') + '"><span>' + item.icon + '</span><span>' + item.label + '</span></button>').join('') + '</nav>' +
-                    '<div class="p-4 border-t border-white/5"><button onclick="FS.goHome()" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 transition">Menu Principal</button></div>' +
-                '</aside>' +
-                '<div class="flex-1 flex flex-col min-w-0">' +
-                    '<header class="sticky top-0 z-30 glass border-b border-white/5 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">' +
-                        '<div class="flex items-center gap-3"><div class="lg:hidden">' + renderBadge(club, 30) + '</div><div><div class="text-sm font-bold text-white">' + escapeAttr(c.name) + ' <span class="text-slate-500 font-normal">• ' + c.year + '</span></div><div class="text-[11px] text-slate-400">' + (LEAGUE_META[club.league] ? LEAGUE_META[club.league].name : '') + '</div></div></div>' +
-                        '<div class="flex flex-wrap items-center gap-2">' +
-                            '<button onclick="FS.manualSave()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition flex items-center gap-1.5"><span>💾</span><span class="hidden sm:inline">Salvar no Navegador</span>' + (savedLabel ? '<span class="text-[10px] font-normal text-emerald-200/80 hidden md:inline">(' + savedLabel + ')</span>' : '') + '</button>' +
-                            (!c.season.finished ?
-                                '<button onclick="FS.simRound()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-pitch-950 font-bold text-xs transition">+1 Rodada</button>' +
-                                '<button onclick="FS.sim5Rounds()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition">+5 Rodadas</button>' +
-                                '<button onclick="FS.simSeason()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition">Simular Temporada</button>' :
-                                '<button onclick="FS.nextSeason()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-pitch-950 font-black text-xs shadow-lg animate-pulse transition">Avançar para ' + (c.year + 1) + ' →</button>') +
+            if (state.screen === 'home') {
+                const careers = loadCareers();
+                app.innerHTML = '<div style="max-width:1100px;margin:0 auto;padding:28px 20px;" class="grid gap-3">' +
+                    '<div class="flex between items-center wrap gap-2"><div class="flex items-center gap-3"><div style="width:42px;height:42px;border-radius:12px;background:var(--emerald);color:#04130d;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;">FS</div><div><h1 style="font-size:20px;font-weight:900;">FOOTBALL SIM <span class="emerald">2027</span></h1><div class="muted" style="font-size:12px;">Simulador Realista • Zero dependências externas</div></div></div><span class="pill">Temporada Inicial: 2027</span></div>' +
+                    '<div class="grid g-2 mt-3">' +
+                        '<div class="card p-5 grid gap-3"><span class="pill emerald" style="width:fit-content;">Brasil 2027 → 2028+ • Jogo a Jogo • Evolução Automática</span><h2 style="font-size:34px;font-weight:900;line-height:1.1;">Comande um clube e escreva a história.</h2><p class="muted">Inclui as 4 divisões reais do Brasil (Série C expandindo para 28 clubes em 2028 e Série D com 96 clubes), 8 ligas sul-americanas, Libertadores, Sul-Americana, Recopa, Champions League (36), Intercontinental e Super Mundial.</p><div class="flex wrap gap-2"><button class="btn btn-primary" onclick="FS.startWiz()">+ Nova Carreira</button><button class="btn btn-cyan" onclick="FS.openEditor()">Editor de Forças</button>'+(careers.length?'<button class="btn btn-ghost" onclick="FS.loadCareer(\''+careers[careers.length-1].id+'\')">Continuar ('+careers[careers.length-1].year+')</button>':'')+'</div></div>' +
+                        '<div class="card p-5"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Carreiras Salvas ('+careers.length+')</h3>' +
+                            (careers.length ? '<div class="scroll-y grid gap-2">' + careers.map(c => {
+                                const cl = c.clubs && c.clubs[c.userClubId];
+                                return '<div class="card p-4 flex between items-center" style="padding:10px;"><div class="flex items-center gap-3" style="cursor:pointer;flex:1;min-width:0;" onclick="FS.loadCareer(\''+c.id+'\')">'+badgeSvg(cl,34)+'<div style="min-width:0;"><div style="font-weight:800;font-size:13px;">'+esc(c.name)+'</div><div class="muted" style="font-size:11px;">'+esc(cl?cl.name:'')+' • '+c.year+'</div></div></div><button class="btn btn-danger" onclick="FS.delCareer(\''+c.id+'\')">✕</button></div>';
+                            }).join('') + '</div>' : '<div class="muted" style="font-size:13px;">Nenhuma carreira salva ainda.</div>') +
                         '</div>' +
-                    '</header>' +
-                    '<div class="lg:hidden flex overflow-x-auto gap-1.5 px-4 py-2 bg-pitch-900 border-b border-white/5">' + navItems.map(item => '<button onclick="FS.setTab(\'' + item.id + '\')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold ' + (state.tab === item.id ? 'bg-emerald-500 text-pitch-950' : 'bg-white/5 text-slate-300') + '">' + item.icon + ' ' + item.label + '</button>').join('') + '</div>' +
-                    '<main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto animate-fade-in">' + renderTabContent() + '</main>' +
-                '</div>' +
-            '</div>';
-        }
+                    '</div>' +
+                '</div>';
+            } else if (state.screen === 'editor') {
+                app.innerHTML = '<div style="max-width:1160px;margin:0 auto;padding:20px;" class="grid gap-3"><div class="flex between items-center"><button class="btn btn-ghost" onclick="FS.goHome()">← Voltar ao Menu</button><span class="pill">localStorage</span></div>'+renderStrengthEditor(false)+'</div>';
+            } else if (state.screen === 'wizard') {
+                const w = state.wiz;
+                const countries = [...new Set(BASE_CLUBS.map(c => c.country))];
+                const leagues = [...new Set(BASE_CLUBS.filter(c => c.country === w.country).map(c => c.league))];
+                if (!leagues.includes(w.league)) w.league = leagues[0];
+                let stepHtml = '';
+                if (state.wizStep === 1) stepHtml = '<div class="grid gap-2" style="max-width:460px;"><h2 style="font-size:22px;font-weight:900;">1. Nome da Carreira</h2><input id="wiz-name" class="input" value="'+esc(w.name)+'"></div>';
+                else if (state.wizStep === 2) {
+                    const clubs = BASE_CLUBS.filter(c => c.country === w.country && c.league === w.league);
+                    stepHtml = '<div class="grid gap-3"><h2 style="font-size:22px;font-weight:900;">2. País e Clube</h2><div class="flex wrap gap-2">'+countries.map(ct=>'<button class="btn '+(w.country===ct?'btn-primary':'btn-ghost')+'" onclick="FS.wizCountry(\''+ct+'\')">'+ct+'</button>').join('')+'</div><div class="flex wrap gap-2">'+leagues.map(lg=>'<button class="btn '+(w.league===lg?'btn-cyan':'btn-ghost')+'" onclick="FS.wizLeague(\''+lg+'\')">'+LEAGUE_META[lg].name+'</button>').join('')+'</div><div class="grid g-3 scroll-y">'+clubs.map(c=>{const s=w.customStr[c.id]!==undefined?w.customStr[c.id]:c.str;return '<button class="card p-4 flex items-center gap-2" style="padding:10px;text-align:left;'+(w.clubId===c.id?'border-color:#10b981;background:rgba(16,185,129,0.12);':'')+'" onclick="FS.wizClub(\''+c.id+'\')">'+badgeSvg(c,30)+'<div><div style="font-weight:700;font-size:13px;">'+esc(c.name)+'</div><div class="emerald" style="font-size:11px;">Força '+s+'</div></div></button>';}).join('')+'</div></div>';
+                } else if (state.wizStep === 3) {
+                    const clubs = BASE_CLUBS.filter(c => c.country === w.country);
+                    stepHtml = '<div class="grid gap-3"><div class="flex between wrap gap-2"><h2 style="font-size:22px;font-weight:900;">3. Forças (1–100)</h2><div class="flex gap-2"><button class="btn btn-ghost" onclick="FS.wizResetStr()">Restaurar</button><button class="btn btn-primary" onclick="FS.wizSaveStr()">Salvar no Navegador</button></div></div><div class="flex wrap gap-2">'+countries.map(ct=>'<button class="btn '+(w.country===ct?'btn-primary':'btn-ghost')+'" onclick="FS.wizCountry(\''+ct+'\')">'+ct+'</button>').join('')+'</div><div class="grid g-3 scroll-y">'+clubs.map(c=>{const s=w.customStr[c.id]!==undefined?w.customStr[c.id]:c.str;return '<div class="card p-4 flex between items-center" style="padding:9px;"><span style="font-size:12px;font-weight:700;">'+esc(c.name)+'</span><input type="number" min="1" max="100" class="input" style="width:66px;text-align:center;" value="'+s+'" onchange="FS.wizSetStr(\''+c.id+'\',this.value)"></div>';}).join('')+'</div></div>';
+                } else if (state.wizStep === 4) {
+                    stepHtml = '<div class="grid gap-3"><h2 style="font-size:22px;font-weight:900;">4. Nível de Zebras</h2><div class="grid g-3">'+[['baixa','Favoritos prevalecem'],['realista','Equilíbrio realista'],['alta','Alta imprevisibilidade']].map(o=>'<button class="card p-4" style="text-align:left;'+(w.upset===o[0]?'border-color:#10b981;background:rgba(16,185,129,0.12);':'')+'" onclick="FS.wizUpset(\''+o[0]+'\')"><div style="font-weight:800;text-transform:capitalize;">'+o[0]+'</div><div class="muted" style="font-size:12px;">'+o[1]+'</div></button>').join('')+'</div></div>';
+                } else {
+                    const cl = BASE_CLUBS.find(c => c.id === w.clubId) || BASE_CLUBS[0];
+                    stepHtml = '<div class="grid gap-3" style="max-width:480px;margin:0 auto;text-align:center;"><div style="margin:0 auto;">'+badgeSvg(cl,64)+'</div><h2 style="font-size:26px;font-weight:900;">'+esc(cl.name)+'</h2><div class="card p-4" style="font-size:13px;">Carreira: <strong>'+esc(w.name)+'</strong> • Início: <strong>2027</strong> • Zebras: <strong class="cyan">'+w.upset+'</strong></div></div>';
+                }
+                app.innerHTML = '<div style="max-width:960px;margin:0 auto;padding:24px 16px;"><div class="card p-5 grid gap-4"><div class="flex between items-center"><button class="btn btn-ghost" onclick="FS.goHome()">← Menu</button><div class="flex gap-2">'+[1,2,3,4,5].map(n=>'<span class="pill '+(state.wizStep===n?'emerald':'')+'">Etapa '+n+'</span>').join('')+'</div></div><div style="min-height:300px;">'+stepHtml+'</div><div class="flex between"><button class="btn btn-ghost" style="'+(state.wizStep===1?'visibility:hidden;':'')+'" onclick="FS.wizPrev()">Anterior</button>'+(state.wizStep<5?'<button class="btn btn-primary" onclick="FS.wizNext()">Próximo →</button>':'<button class="btn btn-primary" onclick="FS.launch()">Iniciar Temporada 2027</button>')+'</div></div></div>';
+            } else {
+                const c = state.career, club = c.clubs[c.userClubId];
+                const nav = [
+                    ['overview','Meu Clube'],['matchday','Jogo a Jogo'],['squad','Elenco'],['competitions','Competições'],
+                    ['standings','Classificações'],['calendar','Calendário'],['results','Resultados'],['evolution','Evolução Forças'],
+                    ['editor','Editor Forças'],['history','Histórico'],['settings','Configurações']
+                ];
+                const saved = state.lastSaved || c.lastSaved;
+                app.innerHTML = '<div class="app-shell">' +
+                    '<aside class="sidebar"><div class="p-4 flex items-center gap-3" style="border-bottom:1px solid var(--border);">'+badgeSvg(club,36)+'<div style="min-width:0;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(club.name)+'</div><div class="emerald" style="font-size:11px;font-weight:700;">Temporada '+c.year+'</div></div></div>' +
+                        '<div style="flex:1;padding:10px 0;">'+nav.map(n=>'<button class="nav-btn '+(state.tab===n[0]?'active':'')+'" onclick="FS.setTab(\''+n[0]+'\')">'+n[1]+'</button>').join('')+'</div>' +
+                        '<div class="p-4" style="border-top:1px solid var(--border);"><button class="btn btn-ghost" style="width:100%;" onclick="FS.goHome()">Menu Principal</button></div></aside>' +
+                    '<div class="main-col"><header class="topbar"><div><strong>'+esc(c.name)+'</strong> <span class="muted">• '+c.year+'</span></div><div class="flex wrap gap-2">' +
+                        '<button class="btn btn-cyan" onclick="FS.manualSave()">Salvar no Navegador'+(saved?' ('+saved+')':'')+'</button>' +
+                        (!c.season.finished ? '<button class="btn btn-primary" onclick="FS.simRound()">+1 Rodada</button><button class="btn btn-ghost" onclick="FS.sim5()">+5 Rodadas</button><button class="btn btn-ghost" onclick="FS.simAll()">Simular Tudo</button>' : '<button class="btn btn-amber" onclick="FS.nextSeason()">Avançar para '+(c.year+1)+' →</button>') +
+                    '</div></header>' +
+                    '<div class="mobile-nav">'+nav.map(n=>'<button class="btn '+(state.tab===n[0]?'btn-primary':'btn-ghost')+'" style="white-space:nowrap;padding:6px 10px;font-size:12px;" onclick="FS.setTab(\''+n[0]+'\')">'+n[1]+'</button>').join('')+'</div>' +
+                    '<main style="padding:18px;max-width:1200px;width:100%;margin:0 auto;">'+renderGameTab()+'</main></div></div>';
+            }
 
-        function bindEvents() {
-            const nameInput = document.getElementById('wiz-name');
-            if (nameInput) nameInput.oninput = (e) => { state.wizardData.name = e.target.value; };
-            const searchInput = document.getElementById('editor-search-input');
-            if (searchInput) {
-                searchInput.oninput = (e) => {
-                    const pos = e.target.selectionStart;
-                    state.editor.search = e.target.value;
+            const wn = document.getElementById('wiz-name');
+            if (wn) wn.oninput = (e) => { state.wiz.name = e.target.value; };
+            const esInput = document.getElementById('ed-search');
+            if (esInput) {
+                esInput.oninput = (e) => {
+                    const p = e.target.selectionStart;
+                    state.ed.search = e.target.value;
                     render();
-                    const ni = document.getElementById('editor-search-input');
-                    if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+                    const el = document.getElementById('ed-search');
+                    if (el) { el.focus(); el.setSelectionRange(p, p); }
                 };
             }
         }
@@ -1257,155 +1150,129 @@
         // ============================================================
         window.FS = {
             goHome() { state.screen = 'home'; render(); },
-            startWizard() { state.wizardData.customStr = loadCustomStrengths(); state.screen = 'wizard'; state.wizardStep = 1; render(); },
-            openEditor() { state.editor.draftStr = loadCustomStrengths(); state.editor.search = ''; state.screen = 'editor'; render(); },
-            wizNext() { if (state.wizardStep < 5) { state.wizardStep++; render(); } },
-            wizPrev() { if (state.wizardStep > 1) { state.wizardStep--; render(); } },
-            setWizCountry(ct) { state.wizardData.countryFilter = ct; state.wizardData.leagueFilter = null; render(); },
-            setWizLeague(lg) { state.wizardData.leagueFilter = lg; render(); },
-            setWizClub(id) { state.wizardData.clubId = id; render(); },
-            setWizUpset(lv) { state.wizardData.upsetLevel = lv; render(); },
-            updateWizStr(id, val) { state.wizardData.customStr[id] = Math.max(1, Math.min(100, parseInt(val, 10) || 50)); render(); },
-            resetWizStr() { state.wizardData.customStr = {}; toast('Forças restauradas para o padrão.', 'info'); render(); },
-            saveWizStr() { if (saveCustomStrengths(state.wizardData.customStr)) toast('Forças padrão salvas no navegador!', 'success'); },
-            launchCareer() {
-                const w = state.wizardData;
-                const clubsMap = {};
-                BASE_CLUBS_DATA.forEach(c => {
-                    const finalStr = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
-                    clubsMap[c.id] = { ...c, str: finalStr, titles: 0, squad: generateSquad(finalStr) };
+            openEditor() { state.ed.draftStr = loadCustomStr(); state.ed.search = ''; state.screen = 'editor'; render(); },
+            startWiz() { state.wiz.customStr = loadCustomStr(); state.screen = 'wizard'; state.wizStep = 1; render(); },
+            wizNext() { if (state.wizStep < 5) { state.wizStep++; render(); } },
+            wizPrev() { if (state.wizStep > 1) { state.wizStep--; render(); } },
+            wizCountry(ct) { state.wiz.country = ct; state.wiz.league = null; render(); },
+            wizLeague(lg) { state.wiz.league = lg; render(); },
+            wizClub(id) { state.wiz.clubId = id; render(); },
+            wizUpset(lv) { state.wiz.upset = lv; render(); },
+            wizSetStr(id, v) { state.wiz.customStr[id] = clamp(parseInt(v,10)||50, 1, 100); render(); },
+            wizResetStr() { state.wiz.customStr = {}; toast('Forças restauradas.'); render(); },
+            wizSaveStr() { if (saveCustomStr(state.wiz.customStr)) toast('Forças padrão salvas no navegador!'); },
+            launch() {
+                const w = state.wiz, clubs = {};
+                BASE_CLUBS.forEach(c => {
+                    const s = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
+                    clubs[c.id] = { ...c, str: s, titles: 0, fatigue: 0, squad: genSquad(s) };
                 });
                 const career = {
-                    id: 'car_' + Date.now(),
-                    name: (w.name || 'Carreira 2027').trim(),
-                    userClubId: w.clubId,
-                    year: 2027,
-                    upsetLevel: w.upsetLevel,
-                    clubs: clubsMap,
-                    history: [],
-                    season: null
+                    id: 'c_' + Date.now(), name: (w.name || 'Carreira 2027').trim(),
+                    userClubId: w.clubId, year: 2027, upsetLevel: w.upset,
+                    autoEvo: { enabled: true, weight: 1.0 },
+                    clubs, history: [], evoHistory: [], season: null
                 };
-                career.season = createSeasonData(career, 2027);
+                career.season = createSeason(career, 2027);
                 saveCareer(career);
-                state.career = career;
-                state.selectedLeague = clubsMap[w.clubId].league;
-                state.screen = 'game';
-                state.tab = 'overview';
-                toast('Carreira iniciada na temporada 2027!', 'success');
-                render();
+                state.career = career; state.league = clubs[w.clubId].league; state.matchdayMatch = null;
+                state.screen = 'game'; state.tab = 'overview';
+                toast('Carreira 2027 iniciada!'); render();
             },
             loadCareer(id) {
-                const found = loadAllCareers().find(c => c.id === id);
+                const found = loadCareers().find(c => c.id === id);
                 if (!found) return;
+                found.autoEvo = found.autoEvo || { enabled: true, weight: 1.0 };
+                found.evoHistory = found.evoHistory || [];
                 state.career = found;
-                state.selectedLeague = (found.clubs[found.userClubId] && found.clubs[found.userClubId].league) || 'br_a';
-                state.screen = 'game';
-                state.tab = 'overview';
+                state.league = (found.clubs[found.userClubId] && found.clubs[found.userClubId].league) || 'br_a';
+                state.matchdayMatch = null; state.screen = 'game'; state.tab = 'overview';
                 render();
             },
-            confirmDelete(id, name) {
-                showConfirm('Excluir carreira', 'Deseja realmente excluir "' + name + '"?', () => {
-                    deleteCareer(id);
-                    toast('Carreira excluída.', 'info');
-                    render();
+            delCareer(id) {
+                askConfirm('Excluir carreira', 'Remover esta carreira salva do navegador?', () => {
+                    const list = loadCareers().filter(c => c.id !== id);
+                    localStorage.setItem(STORAGE_CAREERS, JSON.stringify(list));
+                    toast('Carreira removida.'); render();
                 });
             },
             setTab(t) { state.tab = t; render(); },
-            setLeague(lg) { state.selectedLeague = lg; render(); },
-            simRound() { simulateOneRound(state.career); render(); },
-            sim5Rounds() { for (let i = 0; i < 5; i++) { if (state.career.season.finished) break; simulateOneRound(state.career); } render(); },
-            simSeason() { let g = 0; while (!state.career.season.finished && g < 60) { simulateOneRound(state.career); g++; } if (!state.career.season.finished) finalizeSeasonCups(state.career); saveCareer(state.career); toast('Temporada ' + state.career.year + ' simulada!', 'success'); render(); },
-            nextSeason() { advanceToNextSeason(state.career); render(); },
-            setCareerUpset(lv) { state.career.upsetLevel = lv; saveCareer(state.career); toast('Zebras: ' + lv, 'info'); render(); },
-            setEditorCountry(ct) { state.editor.countryFilter = ct; state.editor.search = ''; render(); },
-            setEditorLeague(lg) { state.editor.leagueFilter = lg; render(); },
-            changeStr(id, rawVal, isCareerMode, fromNumber) {
-                const val = Math.max(1, Math.min(100, parseInt(rawVal, 10) || 1));
-                if (isCareerMode && state.career && state.career.clubs[id]) state.career.clubs[id].str = val;
-                state.editor.draftStr[id] = val;
-                const numEl = document.getElementById('str-num-' + id);
-                const rngEl = document.getElementById('str-rng-' + id);
-                const lblEl = document.getElementById('str-lbl-' + id);
-                if (numEl && !fromNumber) numEl.value = val;
-                if (rngEl && fromNumber) rngEl.value = val;
-                if (lblEl) {
-                    const si = getStrengthInfo(val);
-                    lblEl.textContent = si.label;
-                    lblEl.className = 'text-[10px] ' + si.color + ' font-semibold';
-                }
+            setLeague(l) { state.league = l; render(); },
+            openMatchday(lgId, round, h, a) {
+                const m = state.career.season.leagues[lgId].matches.find(x => x.round === round && x.h === h && x.a === a);
+                if (m) { state.matchdayMatch = { ...m, lgId }; state.tab = 'matchday'; render(); }
             },
-            bulkAdjust(isCareerMode, delta) {
-                const ed = state.editor;
-                const searchLow = (ed.search || '').trim().toLowerCase();
-                const source = (isCareerMode && state.career) ? Object.values(state.career.clubs) : BASE_CLUBS_DATA;
-                source.filter(c => searchLow ? c.name.toLowerCase().includes(searchLow) : (c.country === ed.countryFilter && c.league === ed.leagueFilter))
-                    .forEach(c => {
-                        const cur = isCareerMode ? c.str : (ed.draftStr[c.id] !== undefined ? ed.draftStr[c.id] : c.str);
-                        const next = Math.max(1, Math.min(100, cur + delta));
-                        if (isCareerMode && state.career) state.career.clubs[c.id].str = next;
-                        ed.draftStr[c.id] = next;
-                    });
-                if (isCareerMode && state.career) saveCareer(state.career);
-                toast('Força ajustada em ' + (delta > 0 ? '+' : '') + delta + '.', 'info');
+            clearMatchday() { state.matchdayMatch = null; render(); },
+            playSingleMatch(lgId, round, h, a) {
+                const c = state.career;
+                const m = c.season.leagues[lgId].matches.find(x => x.round === round && x.h === h && x.a === a);
+                if (!m || m.played) return;
+                simulateMatchObject(c, m, false);
+                state.matchdayMatch = { ...m, lgId };
+                saveCareer(c);
+                toast(c.clubs[h].short + ' ' + m.gh + ' x ' + m.ga + ' ' + c.clubs[a].short);
                 render();
             },
-            restoreFiltered(isCareerMode) {
-                const ed = state.editor;
-                const searchLow = (ed.search || '').trim().toLowerCase();
-                BASE_CLUBS_DATA.filter(c => searchLow ? c.name.toLowerCase().includes(searchLow) : (c.country === ed.countryFilter && c.league === ed.leagueFilter))
-                    .forEach(c => {
-                        if (isCareerMode && state.career && state.career.clubs[c.id]) state.career.clubs[c.id].str = c.str;
-                        delete ed.draftStr[c.id];
-                    });
-                if (isCareerMode && state.career) saveCareer(state.career);
-                toast('Forças restauradas para o padrão.', 'info');
-                render();
+            simRound() { state.matchdayMatch = null; simulateOneRound(state.career); render(); },
+            sim5() { state.matchdayMatch = null; for (let i=0;i<5;i++){ if (state.career.season.finished) break; simulateOneRound(state.career); } render(); },
+            simAll() { state.matchdayMatch = null; let g=0; while(!state.career.season.finished && g<65){ simulateOneRound(state.career); g++; } if(!state.career.season.finished) finalizeCups(state.career); saveCareer(state.career); render(); },
+            nextSeason() { state.matchdayMatch = null; nextSeason(state.career); render(); },
+            setEdCountry(ct) { state.ed.country = ct; state.ed.search = ''; render(); },
+            setEdLeague(lg) { state.ed.league = lg; render(); },
+            setClubStr(id, v, isCareer) {
+                const n = clamp(parseInt(v,10)||1, 1, 100);
+                if (isCareer && state.career && state.career.clubs[id]) state.career.clubs[id].str = n;
+                state.ed.draftStr[id] = n;
             },
-            saveStrengths(isCareerMode) {
-                saveCustomStrengths(state.editor.draftStr);
-                if (isCareerMode && state.career) {
-                    saveCareer(state.career);
-                    toast('Carreira e forças salvas no navegador (' + state.lastSavedTime + ')!', 'success');
-                } else {
-                    toast('Forças personalizadas salvas no navegador!', 'success');
-                }
-                render();
+            bulkStr(isCareer, d) {
+                const ed = state.ed, q = (ed.search||'').trim().toLowerCase();
+                const src = (isCareer && state.career) ? Object.values(state.career.clubs) : BASE_CLUBS;
+                src.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country===ed.country && c.league===ed.league)).forEach(c => {
+                    const cur = isCareer ? c.str : (ed.draftStr[c.id]!==undefined?ed.draftStr[c.id]:c.str);
+                    const nxt = clamp(cur + d, 1, 100);
+                    if (isCareer && state.career) state.career.clubs[c.id].str = nxt;
+                    ed.draftStr[c.id] = nxt;
+                });
+                if (isCareer && state.career) saveCareer(state.career);
+                toast('Forças ajustadas em '+(d>0?'+'+d:d)+'.'); render();
             },
-            manualSave() {
-                if (state.career && saveCareer(state.career)) {
-                    toast('Salvo no navegador às ' + state.lastSavedTime + '!', 'success');
-                    render();
-                }
+            resetStr(isCareer) {
+                const ed = state.ed, q = (ed.search||'').trim().toLowerCase();
+                BASE_CLUBS.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country===ed.country && c.league===ed.league)).forEach(c => {
+                    if (isCareer && state.career && state.career.clubs[c.id]) state.career.clubs[c.id].str = c.str;
+                    delete ed.draftStr[c.id];
+                });
+                if (isCareer && state.career) saveCareer(state.career);
+                toast('Forças restauradas.'); render();
             },
+            saveStr(isCareer) {
+                saveCustomStr(state.ed.draftStr);
+                if (isCareer && state.career) saveCareer(state.career);
+                toast('Salvo no navegador!'); render();
+            },
+            manualSave() { if (state.career && saveCareer(state.career)) { toast('Salvo às '+state.lastSaved+'!'); render(); } },
+            toggleEvo(en) { state.career.autoEvo.enabled = !!en; saveCareer(state.career); toast('Evolução automática '+(en?'ativada':'pausada')+'.'); },
+            setEvoWeight(v) { state.career.autoEvo.weight = clamp((parseInt(v,10)||100)/100, 0.2, 2.0); saveCareer(state.career); render(); },
+            setUpset(lv) { state.career.upsetLevel = lv; saveCareer(state.career); toast('Zebras: '+lv); render(); },
             exportJSON() {
                 if (!state.career) return;
                 const blob = new Blob([JSON.stringify(state.career, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'football-sim-2027-' + state.career.year + '.json';
-                a.click();
-                URL.revokeObjectURL(url);
-                toast('Backup JSON exportado!', 'success');
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+                a.download = 'football-sim-2027-'+state.career.year+'.json'; a.click();
             },
             importJSON(e) {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = (ev) => {
                     try {
-                        const parsed = JSON.parse(ev.target.result);
-                        if (!parsed || !parsed.clubs || !parsed.season) throw new Error('inválido');
-                        saveCareer(parsed);
-                        state.career = parsed;
-                        state.selectedLeague = (parsed.clubs[parsed.userClubId] && parsed.clubs[parsed.userClubId].league) || 'br_a';
-                        toast('Backup importado e salvo!', 'success');
-                        render();
-                    } catch (err) {
-                        toast('Arquivo JSON inválido.', 'error');
-                    }
+                        const obj = JSON.parse(ev.target.result);
+                        if (!obj || !obj.clubs || !obj.season) throw new Error('inválido');
+                        saveCareer(obj); state.career = obj; state.screen = 'game'; state.tab = 'overview';
+                        toast('Backup importado!'); render();
+                    } catch (err) { showErr('Arquivo JSON inválido.'); }
                 };
-                reader.readAsText(file);
+                r.readAsText(f);
             }
         };
 
