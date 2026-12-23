@@ -1,842 +1,1099 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Football Sim 2027 — Simulador de Futebol Realista</title>
-    <style>
-        :root {
-            --bg-0: #060a12;
-            --bg-1: #0c1322;
-            --bg-2: #121c30;
-            --bg-3: #1a2844;
-            --border: rgba(255, 255, 255, 0.09);
-            --text: #e6edf7;
-            --muted: #8fa1bf;
-            --emerald: #10b981;
-            --emerald-2: #34d399;
-            --cyan: #22d3ee;
-            --amber: #f59e0b;
-            --rose: #f43f5e;
-            --radius: 14px;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            min-height: 100%;
-            background: radial-gradient(circle at top, #10243b 0%, var(--bg-0) 58%);
-            color: var(--text);
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
-            line-height: 1.45;
-            overflow-x: hidden;
-        }
-        button, input, select { font-family: inherit; color: inherit; }
-        button { cursor: pointer; border: 0; background: transparent; }
-        .card {
-            background: rgba(14, 23, 41, 0.88);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-        }
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 13px;
-            transition: transform .12s ease, filter .15s ease, background .15s ease;
-        }
-        .btn:active { transform: scale(0.98); }
-        .btn:hover { filter: brightness(1.08); }
-        .btn-primary { background: var(--emerald); color: #04130d; }
-        .btn-cyan { background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.45); color: var(--cyan); }
-        .btn-amber { background: var(--amber); color: #191002; }
-        .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text); }
-        .btn-danger { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
-        .pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-            background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted);
-        }
-        .input {
-            width: 100%; padding: 9px 12px; border-radius: 10px;
-            background: var(--bg-0); border: 1px solid var(--border); color: var(--text); font-size: 13px;
-        }
-        .input:focus { outline: none; border-color: var(--emerald); }
-        .grid { display: grid; gap: 14px; }
-        .g-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-        .g-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-        .g-4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-        .scroll-y { max-height: 430px; overflow-y: auto; padding-right: 4px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 8px 7px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: left; }
-        th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
-        .center { text-align: center; }
-        .right { text-align: right; }
-        .muted { color: var(--muted); }
-        .emerald { color: var(--emerald-2); }
-        .cyan { color: var(--cyan); }
-        .amber { color: var(--amber); }
-        .rose { color: var(--rose); }
-        .flex { display: flex; }
-        .wrap { flex-wrap: wrap; }
-        .between { justify-content: space-between; }
-        .items-center { align-items: center; }
-        .gap-2 { gap: 8px; }
-        .gap-3 { gap: 12px; }
-        .p-4 { padding: 16px; }
-        .p-5 { padding: 20px; }
-        .mb-3 { margin-bottom: 12px; }
-        .mb-4 { margin-bottom: 16px; }
-        .mt-3 { margin-top: 12px; }
-
-        /* Layout */
-        .app-shell { display: flex; min-height: 100vh; }
-        .sidebar {
-            width: 248px; shrink: 0; background: var(--bg-1);
-            border-right: 1px solid var(--border); display: flex; flex-direction: column;
-        }
-        .nav-btn {
-            width: 100%; text-align: left; padding: 10px 16px; font-size: 13px; font-weight: 600;
-            color: var(--muted); display: flex; align-items: center; gap: 10px;
-            border-left: 3px solid transparent;
-        }
-        .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
-        .nav-btn.active { color: var(--emerald-2); background: rgba(16,185,129,0.12); border-left-color: var(--emerald); }
-        .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .topbar {
-            position: sticky; top: 0; z-index: 20;
-            background: rgba(12,19,34,0.92); backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border); padding: 10px 16px;
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-        }
-        .mobile-nav { display: none; overflow-x: auto; gap: 6px; padding: 8px 12px; background: var(--bg-1); border-bottom: 1px solid var(--border); }
-        @media (max-width: 920px) {
-            .sidebar { display: none; }
-            .mobile-nav { display: flex; }
-        }
-
-        /* Toast & Modal & Error Banner */
-        #error-banner {
-            display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-            z-index: 200; background: #450a14; border: 1px solid var(--rose); color: #fecdd3;
-            padding: 10px 16px; border-radius: 12px; font-size: 13px; max-width: 92vw;
-        }
-        #toast-wrap {
-            position: fixed; right: 16px; bottom: 16px; z-index: 150;
-            display: flex; flex-direction: column; gap: 8px; max-width: 360px;
-        }
-        .toast {
-            padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
-            background: var(--bg-2); border: 1px solid var(--emerald); color: var(--text);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-        }
-        .modal-backdrop {
-            display: none; position: fixed; inset: 0; z-index: 140;
-            background: rgba(0,0,0,0.72); align-items: center; justify-content: center; padding: 16px;
-        }
-        .modal-backdrop.open { display: flex; }
-        .zone-a-1 { border-left: 3px solid var(--emerald); }
-        .zone-a-2 { border-left: 3px solid var(--cyan); }
-        .zone-a-4 { border-left: 3px solid var(--rose); }
-        .zone-b-1 { border-left: 3px solid var(--emerald); }
-        .zone-b-2 { border-left: 3px solid var(--cyan); }
-        .zone-b-4 { border-left: 3px solid var(--rose); }
-        .zone-eu-1 { border-left: 3px solid var(--emerald); }
-        .zone-eu-2 { border-left: 3px solid var(--cyan); }
-        .pitch-box {
-            background: linear-gradient(180deg, rgba(16,185,129,0.14), rgba(12,19,34,0.92));
-            border: 1px solid rgba(52,211,153,0.35); border-radius: 14px; padding: 16px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football Sim 2027 — Simulador de Futebol Realista</title>
+  <style>
+    :root {
+      --bg-0: #060a12;
+      --bg-1: #0c1322;
+      --bg-2: #121c30;
+      --bg-3: #1a2844;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #e6edf7;
+      --muted: #8fa1bf;
+      --emerald: #10b981;
+      --emerald-2: #34d399;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #10243b 0%, var(--bg-0) 58%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    .card {
+      background: rgba(14, 23, 41, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 13px;
+      transition: transform .1s ease, filter .15s ease;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--emerald); color: #04130d; }
+    .btn-cyan { background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.45); color: var(--cyan); }
+    .btn-amber { background: var(--amber); color: #191002; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--muted);
+    }
+    .input {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      background: var(--bg-0); border: 1px solid var(--border); color: var(--text); font-size: 13px;
+    }
+    .input:focus { outline: none; border-color: var(--emerald); }
+    .grid { display: grid; gap: 14px; }
+    .g-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .g-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .g-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .flex { display: flex; }
+    .wrap { flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .p-4 { padding: 16px; }
+    .p-5 { padding: 20px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .muted { color: var(--muted); }
+    .emerald { color: var(--emerald-2); }
+    .cyan { color: var(--cyan); }
+    .amber { color: var(--amber); }
+    .rose { color: var(--rose); }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .scroll-x { overflow-x: auto; }
+    .scroll-y { max-height: 440px; overflow-y: auto; padding-right: 4px; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 245px; flex-shrink: 0; background: var(--bg-1);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      color: var(--muted); display: flex; align-items: center; gap: 8px;
+      border-left: 3px solid transparent;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    .nav-btn.active { color: var(--emerald-2); background: rgba(16, 185, 129, 0.12); border-left-color: var(--emerald); }
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(12, 19, 34, 0.94); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .mobile-nav {
+      display: none; overflow-x: auto; gap: 6px; padding: 8px 12px;
+      background: var(--bg-1); border-bottom: 1px solid var(--border);
+    }
+    .mobile-nav .btn { white-space: nowrap; padding: 6px 10px; font-size: 12px; }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .mobile-nav { display: flex; }
+    }
+    .zone-up { border-left: 3px solid var(--emerald); }
+    .zone-playoff { border-left: 3px solid var(--cyan); }
+    .zone-down { border-left: 3px solid var(--rose); }
+    .pitch-box {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.15), rgba(12, 19, 34, 0.94));
+      border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 14px; padding: 16px;
+    }
+    #error-banner {
+      display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 250; background: #450a14; border: 1px solid var(--rose); color: #fecdd3;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; max-width: 92vw;
+    }
+    #toast-wrap {
+      position: fixed; right: 16px; bottom: 16px; z-index: 200;
+      display: flex; flex-direction: column; gap: 8px; max-width: 350px;
+    }
+    .toast {
+      padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      background: var(--bg-2); border: 1px solid var(--emerald); color: var(--text);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 220;
+      background: rgba(0, 0, 0, 0.72); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+  </style>
 </head>
 <body>
-    <div id="error-banner"></div>
-    <div id="toast-wrap"></div>
-    <div id="confirm-modal" class="modal-backdrop">
-        <div class="card p-5" style="max-width:420px;width:100%;">
-            <h3 id="modal-title" style="font-size:17px;font-weight:800;margin-bottom:8px;">Confirmar</h3>
-            <p id="modal-msg" class="muted" style="font-size:13px;margin-bottom:18px;"></p>
-            <div class="flex gap-2" style="justify-content:flex-end;">
-                <button id="modal-cancel" class="btn btn-ghost">Cancelar</button>
-                <button id="modal-ok" class="btn btn-danger">Confirmar</button>
-            </div>
-        </div>
+  <div id="error-banner"></div>
+  <div id="toast-wrap"></div>
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="card p-5" style="max-width:420px;width:100%;">
+      <h3 id="modal-title" style="font-size:17px;font-weight:800;margin-bottom:8px;">Confirmar</h3>
+      <p id="modal-msg" class="muted" style="font-size:13px;margin-bottom:18px;"></p>
+      <div class="flex gap-2" style="justify-content:flex-end;">
+        <button id="modal-cancel" class="btn btn-ghost">Cancelar</button>
+        <button id="modal-ok" class="btn btn-danger">Confirmar</button>
+      </div>
     </div>
-    <div id="app"></div>
+  </div>
+  <div id="app"></div>
 
-    <script>
+  <script>
     (function () {
-        'use strict';
+      'use strict';
 
-        // Global error boundary (never silent white screen)
-        function showErr(msg) {
-            const b = document.getElementById('error-banner');
-            if (!b) return;
-            b.textContent = 'Erro: ' + msg;
-            b.style.display = 'block';
-        }
-        window.addEventListener('error', function (e) { showErr(e.message || 'Erro inesperado'); });
-        window.addEventListener('unhandledrejection', function (e) { showErr((e.reason && e.reason.message) || 'Falha assíncrona'); });
+      function showErr(msg) {
+        const b = document.getElementById('error-banner');
+        if (!b) return;
+        b.textContent = 'Erro detectado: ' + msg;
+        b.style.display = 'block';
+      }
+      window.onerror = function (msg) {
+        showErr(msg || 'Erro inesperado');
+        return false;
+      };
+      window.onunhandledrejection = function (e) {
+        showErr((e && e.reason && e.reason.message) || 'Falha assíncrona');
+      };
 
-        const STORAGE_CAREERS = 'fs2027_careers_v3';
-        const STORAGE_STR = 'fs2027_custom_str_v3';
+      const SERIE_D_NAMES = [
+        'Águia de Marabá','Agro','Altos','América-RN','Anapolina','Aparecidense','Atlético Piauiense','Azuriz',
+        'Bangu','Baré','Bataguassu','Betim','Boavista','Brasil de Pelotas','Brasiliense','Camboriú',
+        'Cametá','Campinense','Capital-DF','Capivariano','Castanhal','Ceilândia','Cianorte','Confiança',
+        'CRAC','CSA','Decisão','Desportiva Aracaju','FC Cascavel','Ferroviário','Fluminense-PI','Foz do Iguaçu',
+        'GAS','Gazin Porto Velho','Gramadense','Guaporé','Guarany de Bagé','Horizonte','Humaitá','IAPE',
+        'Iguatu','Imperatriz','Itabaiana','Ivinhema','Jacuipense','Jataiense','Jequié','Joinville',
+        'Juazeirense','Luverdense','Madureira','Maguary','Manauara','Manaus','Maracanã','Marcílio Dias',
+        'Mixto','Moto Club','Murici','North','Nova Iguaçu','Novo Hamburgo','Operário-MS','Piauí',
+        'Porto Vitória','Portuguesa','Portuguesa-RJ','Potiguar de Mossoró','Pouso Alegre','Primavera','Retrô','Rio Branco-AC',
+        'Rio Branco VN','Rondoniense','Sampaio Corrêa','Santa Catarina','Santa Cruz-AC','Santos-AP','São José-AP','São José-RS',
+        'São José-SP','São Joseense','São Luiz','Sergipe','Serra Branca','Sobradinho','Sousa','Tocantinópolis',
+        'Tombense','Trem','Treze','Tuna Luso','União-TO','URT','Velo Clube','XV de Piracicaba'
+      ];
 
-        // ============================================================
-        // 1. REAL CLUBS DATABASE (EXACT 2027 BRAZIL + SOUTH AMERICA + UCL)
-        // ============================================================
-        const SERIE_D_NAMES = [
-            'Águia de Marabá','Agro','Altos','América-RN','Anapolina','Aparecidense','Atlético Piauiense','Azuriz',
-            'Bangu','Baré','Bataguassu','Betim','Boavista','Brasil de Pelotas','Brasiliense','Camboriú',
-            'Cametá','Campinense','Capital-DF','Capivariano','Castanhal','Ceilândia','Cianorte','Confiança',
-            'CRAC','CSA','Decisão','Desportiva Aracaju','FC Cascavel','Ferroviário','Fluminense-PI','Foz do Iguaçu',
-            'GAS','Gazin Porto Velho','Gramadense','Guaporé','Guarany de Bagé','Horizonte','Humaitá','IAPE',
-            'Iguatu','Imperatriz','Itabaiana','Ivinhema','Jacuipense','Jataiense','Jequié','Joinville',
-            'Juazeirense','Luverdense','Madureira','Maguary','Manauara','Manaus','Maracanã','Marcílio Dias',
-            'Mixto','Moto Club','Murici','North','Nova Iguaçu','Novo Hamburgo','Operário-MS','Piauí',
-            'Porto Vitória','Portuguesa','Portuguesa-RJ','Potiguar de Mossoró','Pouso Alegre','Primavera','Retrô','Rio Branco-AC',
-            'Rio Branco VN','Rondoniense','Sampaio Corrêa','Santa Catarina','Santa Cruz-AC','Santos-AP','São José-AP','São José-RS',
-            'São José-SP','São Joseense','São Luiz','Sergipe','Serra Branca','Sobradinho','Sousa','Tocantinópolis',
-            'Tombense','Trem','Treze','Tuna Luso','União-TO','URT','Velo Clube','XV de Piracicaba'
-        ];
+      const UCL_LIST = [
+        ['Real Madrid','RMA',95,'#ffffff','#f59e0b'],['Manchester City','MCI',94,'#60a5fa','#1e3a8a'],
+        ['Bayern de Munique','BAY',92,'#dc2626','#ffffff'],['Barcelona','BAR',92,'#1d4ed8','#9f1239'],
+        ['Liverpool','LIV',91,'#b91c1c','#ffffff'],['Arsenal','ARS',90,'#ef4444','#ffffff'],
+        ['Paris Saint-Germain','PSG',90,'#1e40af','#dc2626'],['Inter de Milão','INT',89,'#1d4ed8','#0f172a'],
+        ['Bayer Leverkusen','B04',88,'#dc2626','#111827'],['Atlético de Madrid','ATM',87,'#b91c1c','#1e3a8a'],
+        ['Borussia Dortmund','BVB',86,'#eab308','#111827'],['Juventus','JUV',85,'#111827','#ffffff'],
+        ['Milan','ACM',84,'#ef4444','#111827'],['Chelsea','CHE',86,'#2563eb','#ffffff'],
+        ['Napoli','NAP',85,'#0284c7','#ffffff'],['Benfica','SLB',83,'#dc2626','#ffffff'],
+        ['Sporting CP','SCP',83,'#15803d','#ffffff'],['Porto','FCP',82,'#1d4ed8','#ffffff'],
+        ['Aston Villa','AVL',83,'#6b21a8','#7dd3fc'],['Atalanta','ATA',84,'#1d4ed8','#111827'],
+        ['RB Leipzig','RBL',83,'#e11d48','#ffffff'],['PSV Eindhoven','PSV',81,'#dc2626','#ffffff'],
+        ['Feyenoord','FEY',79,'#ea580c','#ffffff'],['Ajax','AJA',80,'#dc2626','#ffffff'],
+        ['Monaco','MON',80,'#e11d48','#ffffff'],['Lille','LIL',79,'#dc2626','#1e3a8a'],
+        ['Club Brugge','CLU',78,'#2563eb','#111827'],['Celtic','CEL',77,'#16a34a','#ffffff'],
+        ['Shakhtar Donetsk','SHK',76,'#ea580c','#111827'],['RB Salzburg','SAL',76,'#dc2626','#ffffff'],
+        ['Girona','GIR',78,'#dc2626','#ffffff'],['Stuttgart','VFB',80,'#dc2626','#ffffff'],
+        ['Bologna','BOL',77,'#7f1d1d','#1e3a8a'],['Dinamo Zagreb','DZG',74,'#2563eb','#ffffff'],
+        ['Estrela Vermelha','CZV',74,'#dc2626','#ffffff'],['Young Boys','YBO',73,'#eab308','#111827']
+      ];
 
-        const UCL_NAMES = [
-            ['Real Madrid','RMA',95,'#ffffff','#f59e0b'],['Manchester City','MCI',94,'#60a5fa','#1e3a8a'],
-            ['Bayern de Munique','BAY',92,'#dc2626','#ffffff'],['Barcelona','BAR',92,'#1d4ed8','#9f1239'],
-            ['Liverpool','LIV',91,'#b91c1c','#ffffff'],['Arsenal','ARS',90,'#ef4444','#ffffff'],
-            ['Paris Saint-Germain','PSG',90,'#1e40af','#dc2626'],['Inter de Milão','INT',89,'#1d4ed8','#0f172a'],
-            ['Bayer Leverkusen','B04',88,'#dc2626','#111827'],['Atlético de Madrid','ATM',87,'#b91c1c','#1e3a8a'],
-            ['Borussia Dortmund','BVB',86,'#eab308','#111827'],['Juventus','JUV',85,'#111827','#ffffff'],
-            ['Milan','ACM',84,'#ef4444','#111827'],['Chelsea','CHE',86,'#2563eb','#ffffff'],
-            ['Napoli','NAP',85,'#0284c7','#ffffff'],['Benfica','SLB',83,'#dc2626','#ffffff'],
-            ['Sporting CP','SCP',83,'#15803d','#ffffff'],['Porto','FCP',82,'#1d4ed8','#ffffff'],
-            ['Aston Villa','AVL',83,'#6b21a8','#7dd3fc'],['Atalanta','ATA',84,'#1d4ed8','#111827'],
-            ['RB Leipzig','RBL',83,'#e11d48','#ffffff'],['PSV Eindhoven','PSV',81,'#dc2626','#ffffff'],
-            ['Feyenoord','FEY',79,'#ea580c','#ffffff'],['Ajax','AJA',80,'#dc2626','#ffffff'],
-            ['Monaco','MON',80,'#e11d48','#ffffff'],['Lille','LIL',79,'#dc2626','#1e3a8a'],
-            ['Club Brugge','CLU',78,'#2563eb','#111827'],['Celtic','CEL',77,'#16a34a','#ffffff'],
-            ['Shakhtar Donetsk','SHK',76,'#ea580c','#111827'],['RB Salzburg','SAL',76,'#dc2626','#ffffff'],
-            ['Girona','GIR',78,'#dc2626','#ffffff'],['Stuttgart','VFB',80,'#dc2626','#ffffff'],
-            ['Bologna','BOL',77,'#7f1d1d','#1e3a8a'],['Dinamo Zagreb','DZG',74,'#2563eb','#ffffff'],
-            ['Estrela Vermelha','CZV',74,'#dc2626','#ffffff'],['Young Boys','YBO',73,'#eab308','#111827']
-        ];
+      const BASE_CLUBS = [
+        // Série A (20)
+        ['br_cap','Athletico-PR','CAP','Brasil','br_a',78,'#b91c1c','#111827'],
+        ['br_cam','Atlético-MG','CAM','Brasil','br_a',82,'#111827','#ffffff'],
+        ['br_bah','Bahia','BAH','Brasil','br_a',79,'#1d4ed8','#dc2626'],
+        ['br_cor','Corinthians','COR','Brasil','br_a',80,'#111827','#ffffff'],
+        ['br_ctb','Coritiba','CFC','Brasil','br_a',73,'#15803d','#ffffff'],
+        ['br_cru','Cruzeiro','CRU','Brasil','br_a',81,'#1e40af','#ffffff'],
+        ['br_fla','Flamengo','FLA','Brasil','br_a',86,'#b91c1c','#111827'],
+        ['br_flu','Fluminense','FLU','Brasil','br_a',79,'#881337','#15803d'],
+        ['br_for','Fortaleza','FOR','Brasil','br_a',79,'#1d4ed8','#dc2626'],
+        ['br_gre','Grêmio','GRE','Brasil','br_a',79,'#0284c7','#111827'],
+        ['br_juv','Juventude','JUV','Brasil','br_a',72,'#15803d','#ffffff'],
+        ['br_mir','Mirassol','MIR','Brasil','br_a',72,'#eab308','#15803d'],
+        ['br_nov','Novorizontino','NOV','Brasil','br_a',72,'#eab308','#111827'],
+        ['br_pal','Palmeiras','PAL','Brasil','br_a',86,'#15803d','#ffffff'],
+        ['br_rbb','Red Bull Bragantino','RBB','Brasil','br_a',77,'#be123c','#ffffff'],
+        ['br_san','Santos','SAN','Brasil','br_a',78,'#111827','#ffffff'],
+        ['br_sao','São Paulo','SAO','Brasil','br_a',81,'#dc2626','#111827'],
+        ['br_vas','Vasco da Gama','VAS','Brasil','br_a',77,'#111827','#ffffff'],
+        ['br_vil','Vila Nova','VIL','Brasil','br_a',71,'#dc2626','#ffffff'],
+        ['br_vit','Vitória','VIT','Brasil','br_a',74,'#dc2626','#111827'],
+        // Série B (20)
+        ['br_ath','Athletic','ATH','Brasil','br_b',64,'#111827','#ffffff'],
+        ['br_atl','Atlético-GO','ACG','Brasil','br_b',70,'#dc2626','#111827'],
+        ['br_bot','Botafogo','BOT','Brasil','br_b',76,'#111827','#ffffff'],
+        ['br_botsp','Botafogo-SP','BSP','Brasil','br_b',64,'#dc2626','#111827'],
+        ['br_cea','Ceará','CEA','Brasil','br_b',72,'#111827','#ffffff'],
+        ['br_cha','Chapecoense','CHA','Brasil','br_b',66,'#15803d','#ffffff'],
+        ['br_crb','CRB','CRB','Brasil','br_b',66,'#dc2626','#ffffff'],
+        ['br_cri','Criciúma','CRI','Brasil','br_b',69,'#eab308','#111827'],
+        ['br_cui','Cuiabá','CUI','Brasil','br_b',69,'#15803d','#eab308'],
+        ['br_fer','Ferroviária','AFE','Brasil','br_b',64,'#881337','#ffffff'],
+        ['br_goi','Goiás','GOI','Brasil','br_b',69,'#15803d','#ffffff'],
+        ['br_inl','Inter de Limeira','INL','Brasil','br_b',63,'#111827','#ffffff'],
+        ['br_int','Internacional','INT','Brasil','br_b',78,'#dc2626','#ffffff'],
+        ['br_mar','Maringá','MAR','Brasil','br_b',63,'#15803d','#111827'],
+        ['br_nau','Náutico','NAU','Brasil','br_b',64,'#dc2626','#ffffff'],
+        ['br_ope','Operário-PR','OPE','Brasil','br_b',65,'#111827','#ffffff'],
+        ['br_rem','Remo','REM','Brasil','br_b',65,'#1e3a8a','#ffffff'],
+        ['br_scr','Santa Cruz','STC','Brasil','br_b',64,'#dc2626','#ffffff'],
+        ['br_sao_b','São Bernardo','SBD','Brasil','br_b',64,'#eab308','#111827'],
+        ['br_spt','Sport','SPT','Brasil','br_b',71,'#dc2626','#ffffff'],
+        // Série C (24)
+        ['br_abc','ABC','ABC','Brasil','br_c',58,'#111827','#ffffff'],
+        ['br_amz','Amazonas','AMZ','Brasil','br_c',60,'#eab308','#111827'],
+        ['br_ame','América-MG','AMG','Brasil','br_c',64,'#15803d','#111827'],
+        ['br_ana','Anápolis','ANA','Brasil','br_c',56,'#dc2626','#1d4ed8'],
+        ['br_asa','ASA','ASA','Brasil','br_c',55,'#111827','#ffffff'],
+        ['br_ava','Avaí','AVA','Brasil','br_c',62,'#1d4ed8','#ffffff'],
+        ['br_bar','Barra-SC','BAR','Brasil','br_c',55,'#1d4ed8','#ffffff'],
+        ['br_botpb','Botafogo-PB','BPB','Brasil','br_c',58,'#111827','#ffffff'],
+        ['br_bru','Brusque','BRU','Brasil','br_c',59,'#dc2626','#eab308'],
+        ['br_cax','Caxias','CAX','Brasil','br_c',58,'#881337','#1d4ed8'],
+        ['br_fig','Figueirense','FIG','Brasil','br_c',59,'#111827','#ffffff'],
+        ['br_flo','Floresta','FLO','Brasil','br_c',56,'#15803d','#ffffff'],
+        ['br_gam','Gama','GAM','Brasil','br_c',55,'#15803d','#ffffff'],
+        ['br_gtb','Goiatuba','GTB','Brasil','br_c',54,'#1d4ed8','#ffffff'],
+        ['br_gua','Guarani','GUA','Brasil','br_c',61,'#15803d','#ffffff'],
+        ['br_itu','Ituano','ITU','Brasil','br_c',59,'#dc2626','#111827'],
+        ['br_lon','Londrina','LEC','Brasil','br_c',60,'#0284c7','#ffffff'],
+        ['br_mac','Maranhão','MAC','Brasil','br_c',55,'#dc2626','#1e3a8a'],
+        ['br_nam','Nacional-AM','NAM','Brasil','br_c',54,'#1e3a8a','#ffffff'],
+        ['br_pay','Paysandu','PAY','Brasil','br_c',62,'#0369a1','#ffffff'],
+        ['br_pon','Ponte Preta','PON','Brasil','br_c',61,'#111827','#ffffff'],
+        ['br_ube','Uberlândia','UBE','Brasil','br_c',55,'#15803d','#ffffff'],
+        ['br_vol','Volta Redonda','VRE','Brasil','br_c',59,'#eab308','#111827'],
+        ['br_ypi','Ypiranga-RS','YPI','Brasil','br_c',58,'#eab308','#15803d'],
+        // Série D (96)
+        ...SERIE_D_NAMES.map((name, i) => [
+          'br_d_' + i, name, (name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'CLB').toUpperCase(),
+          'Brasil', 'br_d', 43 + (i % 13),
+          ['#1d4ed8','#dc2626','#15803d','#111827','#eab308','#881337','#0284c7','#334155'][i % 8],
+          ['#ffffff','#eab308','#111827','#e2e8f0'][i % 4]
+        ]),
+        // South America 1st divisions (no relegation)
+        ['ar_riv','River Plate','RIV','Argentina','ar_a',84,'#dc2626','#ffffff'],
+        ['ar_boc','Boca Juniors','BOC','Argentina','ar_a',82,'#1e40af','#eab308'],
+        ['ar_rac','Racing Club','RAC','Argentina','ar_a',81,'#38bdf8','#ffffff'],
+        ['ar_ind','Independiente','IND','Argentina','ar_a',76,'#dc2626','#ffffff'],
+        ['ar_est','Estudiantes','EST','Argentina','ar_a',79,'#dc2626','#ffffff'],
+        ['ar_vel','Vélez Sarsfield','VEL','Argentina','ar_a',78,'#1e40af','#ffffff'],
+        ['uy_pen','Peñarol','PEN','Uruguai','uy_a',78,'#eab308','#111827'],
+        ['uy_nac','Nacional-URU','NAC','Uruguai','uy_a',77,'#1e40af','#dc2626'],
+        ['uy_liv','Liverpool-URU','LIV','Uruguai','uy_a',70,'#1e3a8a','#111827'],
+        ['uy_def','Defensor Sporting','DEF','Uruguai','uy_a',69,'#7c3aed','#ffffff'],
+        ['co_atn','Atlético Nacional','ATN','Colômbia','co_a',76,'#15803d','#ffffff'],
+        ['co_mil','Millonarios','MIL','Colômbia','co_a',75,'#1e40af','#ffffff'],
+        ['co_jun','Junior Barranquilla','JUN','Colômbia','co_a',74,'#dc2626','#1e40af'],
+        ['co_ame','América de Cali','AMC','Colômbia','co_a',74,'#dc2626','#ffffff'],
+        ['ec_ldu','LDU Quito','LDU','Equador','ec_a',78,'#ffffff','#1e3a8a'],
+        ['ec_idv','Independiente del Valle','IDV','Equador','ec_a',79,'#1e3a8a','#ec4899'],
+        ['ec_bar','Barcelona-EQU','BSC','Equador','ec_a',75,'#eab308','#111827'],
+        ['ec_eme','Emelec','EME','Equador','ec_a',72,'#1d4ed8','#ffffff'],
+        ['cl_col','Colo-Colo','COL','Chile','cl_a',76,'#111827','#ffffff'],
+        ['cl_uch','Universidad de Chile','UCH','Chile','cl_a',75,'#1e40af','#dc2626'],
+        ['cl_uca','Universidad Católica','UCA','Chile','cl_a',73,'#1d4ed8','#ffffff'],
+        ['cl_pal','Palestino','PLS','Chile','cl_a',70,'#15803d','#dc2626'],
+        ['py_oli','Olimpia','OLI','Paraguai','py_a',75,'#111827','#ffffff'],
+        ['py_cer','Cerro Porteño','CER','Paraguai','py_a',74,'#dc2626','#1e40af'],
+        ['py_lib','Libertad','LIB','Paraguai','py_a',75,'#111827','#ffffff'],
+        ['py_gua','Guaraní-PAR','GUP','Paraguai','py_a',70,'#eab308','#111827'],
+        ['pe_uni','Universitario','UNI','Peru','pe_a',72,'#fef3c7','#881337'],
+        ['pe_ali','Alianza Lima','ALI','Peru','pe_a',71,'#1e3a8a','#ffffff'],
+        ['pe_cri','Sporting Cristal','SCR','Peru','pe_a',71,'#0ea5e9','#ffffff'],
+        ['pe_mel','Melgar','MEL','Peru','pe_a',69,'#dc2626','#111827'],
+        ['ve_tac','Deportivo Táchira','TAC','Venezuela','ve_a',68,'#eab308','#111827'],
+        ['ve_car','Caracas FC','CFC','Venezuela','ve_a',67,'#dc2626','#111827'],
+        ['ve_met','Metropolitanos','MET','Venezuela','ve_a',65,'#7c3aed','#ffffff'],
+        ['ve_cb','Carabobo','CRB','Venezuela','ve_a',65,'#881337','#ffffff'],
+        // UCL (36)
+        ...UCL_LIST.map((u, i) => ['eu_' + i, u[0], u[1], 'Europa', 'eu_cl', u[2], u[3], u[4]])
+      ].map(r => ({ id: r[0], name: r[1], short: r[2], country: r[3], league: r[4], str: r[5], c1: r[6], c2: r[7] }));
 
-        const BASE_CLUBS = [
-            // Série A (20)
-            ['br_cap','Athletico-PR','CAP','Brasil','br_a',78,'#b91c1c','#111827'],
-            ['br_cam','Atlético-MG','CAM','Brasil','br_a',82,'#111827','#ffffff'],
-            ['br_bah','Bahia','BAH','Brasil','br_a',79,'#1d4ed8','#dc2626'],
-            ['br_cor','Corinthians','COR','Brasil','br_a',80,'#111827','#ffffff'],
-            ['br_ctb','Coritiba','CFC','Brasil','br_a',73,'#15803d','#ffffff'],
-            ['br_cru','Cruzeiro','CRU','Brasil','br_a',81,'#1e40af','#ffffff'],
-            ['br_fla','Flamengo','FLA','Brasil','br_a',86,'#b91c1c','#111827'],
-            ['br_flu','Fluminense','FLU','Brasil','br_a',79,'#881337','#15803d'],
-            ['br_for','Fortaleza','FOR','Brasil','br_a',79,'#1d4ed8','#dc2626'],
-            ['br_gre','Grêmio','GRE','Brasil','br_a',79,'#0284c7','#111827'],
-            ['br_juv','Juventude','JUV','Brasil','br_a',72,'#15803d','#ffffff'],
-            ['br_mir','Mirassol','MIR','Brasil','br_a',72,'#eab308','#15803d'],
-            ['br_nov','Novorizontino','NOV','Brasil','br_a',72,'#eab308','#111827'],
-            ['br_pal','Palmeiras','PAL','Brasil','br_a',86,'#15803d','#ffffff'],
-            ['br_rbb','Red Bull Bragantino','RBB','Brasil','br_a',77,'#be123c','#ffffff'],
-            ['br_san','Santos','SAN','Brasil','br_a',78,'#111827','#ffffff'],
-            ['br_sao','São Paulo','SAO','Brasil','br_a',81,'#dc2626','#111827'],
-            ['br_vas','Vasco da Gama','VAS','Brasil','br_a',77,'#111827','#ffffff'],
-            ['br_vil','Vila Nova','VIL','Brasil','br_a',71,'#dc2626','#ffffff'],
-            ['br_vit','Vitória','VIT','Brasil','br_a',74,'#dc2626','#111827'],
-            // Série B (20)
-            ['br_ath','Athletic','ATH','Brasil','br_b',64,'#111827','#ffffff'],
-            ['br_atl','Atlético-GO','ACG','Brasil','br_b',70,'#dc2626','#111827'],
-            ['br_bot','Botafogo','BOT','Brasil','br_b',76,'#111827','#ffffff'],
-            ['br_botsp','Botafogo-SP','BSP','Brasil','br_b',64,'#dc2626','#111827'],
-            ['br_cea','Ceará','CEA','Brasil','br_b',72,'#111827','#ffffff'],
-            ['br_cha','Chapecoense','CHA','Brasil','br_b',66,'#15803d','#ffffff'],
-            ['br_crb','CRB','CRB','Brasil','br_b',66,'#dc2626','#ffffff'],
-            ['br_cri','Criciúma','CRI','Brasil','br_b',69,'#eab308','#111827'],
-            ['br_cui','Cuiabá','CUI','Brasil','br_b',69,'#15803d','#eab308'],
-            ['br_fer','Ferroviária','AFE','Brasil','br_b',64,'#881337','#ffffff'],
-            ['br_goi','Goiás','GOI','Brasil','br_b',69,'#15803d','#ffffff'],
-            ['br_inl','Inter de Limeira','INL','Brasil','br_b',63,'#111827','#ffffff'],
-            ['br_int','Internacional','INT','Brasil','br_b',78,'#dc2626','#ffffff'],
-            ['br_mar','Maringá','MAR','Brasil','br_b',63,'#15803d','#111827'],
-            ['br_nau','Náutico','NAU','Brasil','br_b',64,'#dc2626','#ffffff'],
-            ['br_ope','Operário-PR','OPE','Brasil','br_b',65,'#111827','#ffffff'],
-            ['br_rem','Remo','REM','Brasil','br_b',65,'#1e3a8a','#ffffff'],
-            ['br_scr','Santa Cruz','STC','Brasil','br_b',64,'#dc2626','#ffffff'],
-            ['br_sao_b','São Bernardo','SBD','Brasil','br_b',64,'#eab308','#111827'],
-            ['br_spt','Sport','SPT','Brasil','br_b',71,'#dc2626','#ffffff'],
-            // Série C (24)
-            ['br_abc','ABC','ABC','Brasil','br_c',58,'#111827','#ffffff'],
-            ['br_amz','Amazonas','AMZ','Brasil','br_c',60,'#eab308','#111827'],
-            ['br_ame','América-MG','AMG','Brasil','br_c',64,'#15803d','#111827'],
-            ['br_ana','Anápolis','ANA','Brasil','br_c',56,'#dc2626','#1d4ed8'],
-            ['br_asa','ASA','ASA','Brasil','br_c',55,'#111827','#ffffff'],
-            ['br_ava','Avaí','AVA','Brasil','br_c',62,'#1d4ed8','#ffffff'],
-            ['br_bar','Barra-SC','BAR','Brasil','br_c',55,'#1d4ed8','#ffffff'],
-            ['br_botpb','Botafogo-PB','BPB','Brasil','br_c',58,'#111827','#ffffff'],
-            ['br_bru','Brusque','BRU','Brasil','br_c',59,'#dc2626','#eab308'],
-            ['br_cax','Caxias','CAX','Brasil','br_c',58,'#881337','#1d4ed8'],
-            ['br_fig','Figueirense','FIG','Brasil','br_c',59,'#111827','#ffffff'],
-            ['br_flo','Floresta','FLO','Brasil','br_c',56,'#15803d','#ffffff'],
-            ['br_gam','Gama','GAM','Brasil','br_c',55,'#15803d','#ffffff'],
-            ['br_gtb','Goiatuba','GTB','Brasil','br_c',54,'#1d4ed8','#ffffff'],
-            ['br_gua','Guarani','GUA','Brasil','br_c',61,'#15803d','#ffffff'],
-            ['br_itu','Ituano','ITU','Brasil','br_c',59,'#dc2626','#111827'],
-            ['br_lon','Londrina','LEC','Brasil','br_c',60,'#0284c7','#ffffff'],
-            ['br_mac','Maranhão','MAC','Brasil','br_c',55,'#dc2626','#1e3a8a'],
-            ['br_nam','Nacional-AM','NAM','Brasil','br_c',54,'#1e3a8a','#ffffff'],
-            ['br_pay','Paysandu','PAY','Brasil','br_c',62,'#0369a1','#ffffff'],
-            ['br_pon','Ponte Preta','PON','Brasil','br_c',61,'#111827','#ffffff'],
-            ['br_ube','Uberlândia','UBE','Brasil','br_c',55,'#15803d','#ffffff'],
-            ['br_vol','Volta Redonda','VRE','Brasil','br_c',59,'#eab308','#111827'],
-            ['br_ypi','Ypiranga-RS','YPI','Brasil','br_c',58,'#eab308','#15803d'],
-            // Série D (96)
-            ...SERIE_D_NAMES.map((name, i) => [
-                'br_d_' + i, name, (name.replace(/[^A-Za-z]/g,'').slice(0,3) || 'CLB').toUpperCase(),
-                'Brasil', 'br_d', 43 + (i % 13),
-                ['#1d4ed8','#dc2626','#15803d','#111827','#eab308','#881337','#0284c7','#334155'][i % 8],
-                ['#ffffff','#eab308','#111827','#e2e8f0'][i % 4]
-            ]),
-            // Argentina & South America
-            ['ar_riv','River Plate','RIV','Argentina','ar_a',84,'#dc2626','#ffffff'],
-            ['ar_boc','Boca Juniors','BOC','Argentina','ar_a',82,'#1e40af','#eab308'],
-            ['ar_rac','Racing Club','RAC','Argentina','ar_a',81,'#38bdf8','#ffffff'],
-            ['ar_ind','Independiente','IND','Argentina','ar_a',76,'#dc2626','#ffffff'],
-            ['ar_est','Estudiantes','EST','Argentina','ar_a',79,'#dc2626','#ffffff'],
-            ['ar_vel','Vélez Sarsfield','VEL','Argentina','ar_a',78,'#1e40af','#ffffff'],
-            ['uy_pen','Peñarol','PEN','Uruguai','uy_a',78,'#eab308','#111827'],
-            ['uy_nac','Nacional-URU','NAC','Uruguai','uy_a',77,'#1e40af','#dc2626'],
-            ['uy_liv','Liverpool-URU','LIV','Uruguai','uy_a',70,'#1e3a8a','#111827'],
-            ['uy_def','Defensor Sporting','DEF','Uruguai','uy_a',69,'#7c3aed','#ffffff'],
-            ['co_atn','Atlético Nacional','ATN','Colômbia','co_a',76,'#15803d','#ffffff'],
-            ['co_mil','Millonarios','MIL','Colômbia','co_a',75,'#1e40af','#ffffff'],
-            ['co_jun','Junior Barranquilla','JUN','Colômbia','co_a',74,'#dc2626','#1e40af'],
-            ['co_ame','América de Cali','AMC','Colômbia','co_a',74,'#dc2626','#ffffff'],
-            ['ec_ldu','LDU Quito','LDU','Equador','ec_a',78,'#ffffff','#1e3a8a'],
-            ['ec_idv','Independiente del Valle','IDV','Equador','ec_a',79,'#1e3a8a','#ec4899'],
-            ['ec_bar','Barcelona-EQU','BSC','Equador','ec_a',75,'#eab308','#111827'],
-            ['ec_eme','Emelec','EME','Equador','ec_a',72,'#1d4ed8','#ffffff'],
-            ['cl_col','Colo-Colo','COL','Chile','cl_a',76,'#111827','#ffffff'],
-            ['cl_uch','Universidad de Chile','UCH','Chile','cl_a',75,'#1e40af','#dc2626'],
-            ['cl_uca','Universidad Católica','UCA','Chile','cl_a',73,'#1d4ed8','#ffffff'],
-            ['cl_pal','Palestino','PLS','Chile','cl_a',70,'#15803d','#dc2626'],
-            ['py_oli','Olimpia','OLI','Paraguai','py_a',75,'#111827','#ffffff'],
-            ['py_cer','Cerro Porteño','CER','Paraguai','py_a',74,'#dc2626','#1e40af'],
-            ['py_lib','Libertad','LIB','Paraguai','py_a',75,'#111827','#ffffff'],
-            ['py_gua','Guaraní-PAR','GUP','Paraguai','py_a',70,'#eab308','#111827'],
-            ['pe_uni','Universitario','UNI','Peru','pe_a',72,'#fef3c7','#881337'],
-            ['pe_ali','Alianza Lima','ALI','Peru','pe_a',71,'#1e3a8a','#ffffff'],
-            ['pe_cri','Sporting Cristal','SCR','Peru','pe_a',71,'#0ea5e9','#ffffff'],
-            ['pe_mel','Melgar','MEL','Peru','pe_a',69,'#dc2626','#111827'],
-            ['ve_tac','Deportivo Táchira','TAC','Venezuela','ve_a',68,'#eab308','#111827'],
-            ['ve_car','Caracas FC','CFC','Venezuela','ve_a',67,'#dc2626','#111827'],
-            ['ve_met','Metropolitanos','MET','Venezuela','ve_a',65,'#7c3aed','#ffffff'],
-            ['ve_cb','Carabobo','CRB','Venezuela','ve_a',65,'#881337','#ffffff'],
-            // UCL (36)
-            ...UCL_NAMES.map((u, i) => ['eu_' + i, u[0], u[1], 'Europa', 'eu_cl', u[2], u[3], u[4]])
-        ].map(row => ({
-            id: row[0], name: row[1], short: row[2], country: row[3],
-            league: row[4], str: row[5], c1: row[6], c2: row[7]
-        }));
+      const LEAGUE_META = {
+        br_a: { name: 'Brasileirão Série A', short: 'Série A', targetStr: 80 },
+        br_b: { name: 'Brasileirão Série B', short: 'Série B', targetStr: 69 },
+        br_c: { name: 'Brasileirão Série C', short: 'Série C', targetStr: 60 },
+        br_d: { name: 'Brasileirão Série D', short: 'Série D', targetStr: 50 },
+        br_cdb: { name: 'Copa do Brasil', short: 'Copa BR', targetStr: 78 },
+        br_sc: { name: 'Supercopa do Brasil', short: 'Supercopa', targetStr: 84 },
+        ar_a: { name: 'Liga Profesional', short: 'ARG', targetStr: 79 },
+        uy_a: { name: 'Campeonato Uruguayo', short: 'URU', targetStr: 73 },
+        co_a: { name: 'Primera A', short: 'COL', targetStr: 74 },
+        ec_a: { name: 'LigaPro', short: 'EQU', targetStr: 75 },
+        cl_a: { name: 'Primera División', short: 'CHI', targetStr: 73 },
+        py_a: { name: 'Primera División', short: 'PAR', targetStr: 73 },
+        pe_a: { name: 'Liga 1', short: 'PER', targetStr: 70 },
+        ve_a: { name: 'Liga FUTVE', short: 'VEN', targetStr: 66 },
+        eu_cl: { name: 'UEFA Champions League', short: 'UCL', targetStr: 85 },
+        conmebol_lib: { name: 'Libertadores', short: 'Libertadores', targetStr: 82 },
+        conmebol_sula: { name: 'Sul-Americana', short: 'Sul-Americana', targetStr: 74 },
+        conmebol_rec: { name: 'Recopa Sul-Americana', short: 'Recopa', targetStr: 84 },
+        fifa_int: { name: 'Copa Intercontinental FIFA', short: 'Intercontinental', targetStr: 90 },
+        fifa_cwc: { name: 'Super Mundial FIFA', short: 'Super Mundial', targetStr: 90 }
+      };
 
-        const LEAGUE_META = {
-            br_a: { name: 'Brasileirão Série A', short: 'Série A', country: 'Brasil', targetStr: 80 },
-            br_b: { name: 'Brasileirão Série B', short: 'Série B', country: 'Brasil', targetStr: 69 },
-            br_c: { name: 'Brasileirão Série C', short: 'Série C', country: 'Brasil', targetStr: 60 },
-            br_d: { name: 'Brasileirão Série D', short: 'Série D', country: 'Brasil', targetStr: 50 },
-            br_cdb: { name: 'Copa do Brasil', short: 'Copa BR', country: 'Brasil', targetStr: 78 },
-            br_sc: { name: 'Supercopa do Brasil', short: 'Supercopa', country: 'Brasil', targetStr: 84 },
-            ar_a: { name: 'Liga Profesional', short: 'ARG', country: 'Argentina', targetStr: 79 },
-            uy_a: { name: 'Campeonato Uruguayo', short: 'URU', country: 'Uruguai', targetStr: 73 },
-            co_a: { name: 'Primera A', short: 'COL', country: 'Colômbia', targetStr: 74 },
-            ec_a: { name: 'LigaPro', short: 'EQU', country: 'Equador', targetStr: 75 },
-            cl_a: { name: 'Primera División', short: 'CHI', country: 'Chile', targetStr: 73 },
-            py_a: { name: 'Primera División', short: 'PAR', country: 'Paraguai', targetStr: 73 },
-            pe_a: { name: 'Liga 1', short: 'PER', country: 'Peru', targetStr: 70 },
-            ve_a: { name: 'Liga FUTVE', short: 'VEN', country: 'Venezuela', targetStr: 66 },
-            eu_cl: { name: 'UEFA Champions League', short: 'UCL', country: 'Europa', targetStr: 85 },
-            conmebol_lib: { name: 'Libertadores', short: 'Libertadores', country: 'CONMEBOL', targetStr: 82 },
-            conmebol_sula: { name: 'Sul-Americana', short: 'Sul-Americana', country: 'CONMEBOL', targetStr: 74 },
-            conmebol_rec: { name: 'Recopa', short: 'Recopa', country: 'CONMEBOL', targetStr: 84 },
-            fifa_int: { name: 'Intercontinental FIFA', short: 'Intercontinental', country: 'FIFA', targetStr: 90 },
-            fifa_cwc: { name: 'Super Mundial FIFA', short: 'Super Mundial', country: 'FIFA', targetStr: 90 }
-        };
+      const BR_DIVS = ['br_a', 'br_b', 'br_c', 'br_d'];
+      const STORAGE_CAREERS = 'fs2027_careers_v4';
+      const STORAGE_STR = 'fs2027_custom_str_v4';
 
-        const BR_DIV_ORDER = ['br_a', 'br_b', 'br_c', 'br_d'];
+      const FS = {
+        state: {
+          screen: 'home',
+          tab: 'overview',
+          league: 'br_a',
+          career: null,
+          lastSaved: null,
+          matchdayMatch: null,
+          wizStep: 1,
+          wiz: { name: 'Minha Carreira 2027', country: 'Brasil', league: 'br_a', clubId: 'br_fla', upset: 'realista', customStr: {} },
+          ed: { country: 'Brasil', league: 'br_a', search: '', draftStr: {} }
+        },
 
-        // ============================================================
-        // 2. HELPERS, STORAGE & SQUAD
-        // ============================================================
-        function esc(s) {
-            return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        }
-        function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
-        function toast(msg) {
-            const w = document.getElementById('toast-wrap');
-            if (!w) return;
-            const d = document.createElement('div');
-            d.className = 'toast';
-            d.textContent = msg;
-            w.appendChild(d);
-            setTimeout(() => d.remove(), 3000);
-        }
-        function askConfirm(title, msg, cb) {
-            const m = document.getElementById('confirm-modal');
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-msg').textContent = msg;
-            m.classList.add('open');
-            const ok = document.getElementById('modal-ok');
-            const cancel = document.getElementById('modal-cancel');
-            const close = () => { m.classList.remove('open'); ok.onclick = null; cancel.onclick = null; };
-            ok.onclick = () => { close(); if (cb) cb(); };
-            cancel.onclick = close;
-        }
-        function badgeSvg(club, size) {
-            if (!club) return '';
-            const s = size || 30;
-            const c1 = club.c1 || '#1e293b', c2 = club.c2 || '#ffffff';
-            const darkBg = ['#ffffff','#eab308','#fef3c7','#7dd3fc'].includes(c1.toLowerCase());
-            return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 44" style="flex:0 0 auto;">' +
-                '<path d="M20 2 L37 8 L35 27 C34 35 20 42 20 42 C20 42 6 35 5 27 L3 8 Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="2.5"/>' +
-                '<text x="20" y="25" font-weight="900" font-size="10" fill="'+(darkBg?'#0f172a':'#ffffff')+'" text-anchor="middle">'+esc((club.short||'CLB').slice(0,3))+'</text></svg>';
-        }
-        function genSquad(str) {
-            const posList = ['GOL','GOL','DEF','DEF','DEF','DEF','DEF','DEF','MEI','MEI','MEI','MEI','MEI','MEI','MEI','ATA','ATA','ATA','ATA','ATA','ATA','ATA'];
-            return posList.map((pos, i) => {
-                const base = clamp(Math.round(str + (Math.random() * 12 - 6)), 30, 99);
-                return {
-                    num: i + 1, label: 'Atleta ' + (i + 1), pos,
-                    ataque: clamp(pos === 'ATA' ? base + 4 : base - 8, 25, 99),
-                    defesa: clamp((pos === 'DEF' || pos === 'GOL') ? base + 4 : base - 10, 25, 99),
-                    velocidade: base, tecnica: base, resistencia: base,
-                    finalizacao: clamp(pos === 'ATA' ? base + 5 : base - 6, 25, 99),
-                    gols: 0, jogos: 0, fadiga: 0
-                };
-            });
-        }
-        function loadCustomStr() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_STR) || '{}'); } catch (e) { return {}; }
-        }
-        function saveCustomStr(map) {
-            try { localStorage.setItem(STORAGE_STR, JSON.stringify(map || {})); return true; } catch (e) { return false; }
-        }
-        function loadCareers() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_CAREERS) || '[]'); } catch (e) { return []; }
-        }
-        function saveCareer(career) {
-            if (!career) return false;
-            const all = loadCareers();
-            const ts = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
-            career.lastSaved = ts;
-            const i = all.findIndex(c => c.id === career.id);
-            if (i >= 0) all[i] = career; else all.push(career);
-            try { localStorage.setItem(STORAGE_CAREERS, JSON.stringify(all)); state.lastSaved = ts; return true; }
-            catch (e) { toast('Falha ao salvar no localStorage.'); return false; }
-        }
+        esc(s) {
+          return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        },
+        clamp(n, min, max) { return Math.max(min, Math.min(max, n)); },
+        toast(msg) {
+          const w = document.getElementById('toast-wrap');
+          if (!w) return;
+          const d = document.createElement('div');
+          d.className = 'toast';
+          d.textContent = msg;
+          w.appendChild(d);
+          setTimeout(() => d.remove(), 3200);
+        },
+        confirm(title, msg, cb) {
+          const m = document.getElementById('confirm-modal');
+          document.getElementById('modal-title').textContent = title;
+          document.getElementById('modal-msg').textContent = msg;
+          m.classList.add('open');
+          const ok = document.getElementById('modal-ok');
+          const cancel = document.getElementById('modal-cancel');
+          const close = () => { m.classList.remove('open'); ok.onclick = null; cancel.onclick = null; };
+          ok.onclick = () => { close(); if (cb) cb(); };
+          cancel.onclick = close;
+        },
+        badge(club, size) {
+          if (!club) return '';
+          const s = size || 28;
+          const c1 = club.c1 || '#1e293b', c2 = club.c2 || '#ffffff';
+          const light = ['#ffffff', '#eab308', '#fef3c7', '#7dd3fc'].includes(c1.toLowerCase());
+          return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 44" style="flex:0 0 auto;">' +
+            '<path d="M20 2 L37 8 L35 27 C34 35 20 42 20 42 C20 42 6 35 5 27 L3 8 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="2.5"/>' +
+            '<text x="20" y="25" font-weight="900" font-size="10" fill="' + (light ? '#0f172a' : '#ffffff') + '" text-anchor="middle">' + this.esc((club.short || 'CLB').slice(0, 3)) + '</text></svg>';
+        },
 
-        // ============================================================
-        // 3. MATCH ENGINE (PLAY-BY-PLAY + STATS)
-        // ============================================================
-        function rrSchedule(ids, doubleRound) {
-            const arr = ids.slice();
-            if (arr.length < 2) return [];
-            if (arr.length % 2 !== 0) arr.push('BYE');
-            const n = arr.length, rounds = [];
-            for (let r = 0; r < n - 1; r++) {
-                const ms = [];
-                for (let i = 0; i < n / 2; i++) {
-                    const h = arr[i], a = arr[n - 1 - i];
-                    if (h !== 'BYE' && a !== 'BYE') ms.push({ h, a, gh: null, ga: null, played: false, round: r + 1, events: [], stats: null });
-                }
-                rounds.push(ms);
-                arr.splice(1, 0, arr.pop());
-            }
-            if (doubleRound) {
-                const back = rounds.map((ms, idx) => ms.map(m => ({ h: m.a, a: m.h, gh: null, ga: null, played: false, round: idx + n, events: [], stats: null })));
-                return rounds.concat(back);
-            }
-            return rounds;
-        }
+        loadCustomStr() {
+          try { return JSON.parse(localStorage.getItem(STORAGE_STR) || '{}'); } catch (e) { return {}; }
+        },
+        saveCustomStr(map) {
+          try { localStorage.setItem(STORAGE_STR, JSON.stringify(map || {})); return true; } catch (e) { return false; }
+        },
+        loadCareers() {
+          try { return JSON.parse(localStorage.getItem(STORAGE_CAREERS) || '[]'); } catch (e) { return []; }
+        },
+        saveCareer(c) {
+          if (!c) return false;
+          const all = this.loadCareers();
+          const ts = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          c.lastSaved = ts;
+          const idx = all.findIndex(x => x.id === c.id);
+          if (idx >= 0) all[idx] = c; else all.push(c);
+          try {
+            localStorage.setItem(STORAGE_CAREERS, JSON.stringify(all));
+            this.state.lastSaved = ts;
+            return true;
+          } catch (e) {
+            this.toast('Falha ao salvar no localStorage.');
+            return false;
+          }
+        },
 
-        function poisson(lambda) {
-            const L = Math.exp(-lambda);
-            let k = 0, p = 1;
-            do { k++; p *= Math.random(); } while (p > L && k < 8);
-            return k - 1;
-        }
-
-        function pickScorer(club) {
-            if (!club || !club.squad || !club.squad.length) return 'Atleta 9';
-            const r = Math.random();
-            const pool = r < 0.62 ? club.squad.filter(p => p.pos === 'ATA') : r < 0.9 ? club.squad.filter(p => p.pos === 'MEI') : club.squad.filter(p => p.pos === 'DEF');
-            const chosen = (pool.length ? pool : club.squad)[Math.floor(Math.random() * (pool.length ? pool.length : club.squad.length))];
-            chosen.gols = (chosen.gols || 0) + 1;
-            return chosen.label;
-        }
-
-        function simulateMatchObject(career, m, neutral) {
-            const hClub = career.clubs[m.h], aClub = career.clubs[m.a];
-            const noiseMap = { baixa: 0.48, realista: 1.0, alta: 1.8 };
-            const noise = noiseMap[career.upsetLevel] || 1.0;
-            const fatH = (hClub.fatigue || 0) * 0.25;
-            const fatA = (aClub.fatigue || 0) * 0.25;
-            const effH = (hClub.str || 65) + (neutral ? 0 : 4.2) - fatH;
-            const effA = (aClub.str || 65) - fatA;
-            const diff = (effH - effA) / 14;
-            const lamH = clamp(1.42 + diff * (1.2 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.6 * noise, 0.25, 3.8);
-            const lamA = clamp(1.12 - diff * (1.1 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.6 * noise, 0.2, 3.4);
-            const gh = poisson(lamH), ga = poisson(lamA);
-
-            const events = [];
-            for (let i = 0; i < gh; i++) events.push({ min: Math.floor(Math.random() * 90) + 1, side: 'h', type: 'GOL', player: pickScorer(hClub), club: hClub.short });
-            for (let i = 0; i < ga; i++) events.push({ min: Math.floor(Math.random() * 90) + 1, side: 'a', type: 'GOL', player: pickScorer(aClub), club: aClub.short });
-            const cards = Math.floor(Math.random() * 4) + 1;
-            for (let i = 0; i < cards; i++) {
-                const side = Math.random() < 0.5 ? 'h' : 'a';
-                const cl = side === 'h' ? hClub : aClub;
-                const p = cl.squad[Math.floor(Math.random() * cl.squad.length)];
-                events.push({ min: Math.floor(Math.random() * 90) + 1, side, type: Math.random() < 0.08 ? 'VERMELHO' : 'AMARELO', player: p ? p.label : 'Atleta 5', club: cl.short });
-            }
-            events.sort((x, y) => x.min - y.min);
-
-            const possH = clamp(Math.round(50 + (effH - effA) * 0.65 + (Math.random() * 8 - 4)), 32, 68);
-            m.gh = gh; m.ga = ga; m.played = true; m.events = events;
-            m.stats = {
-                possH, possA: 100 - possH,
-                shotsH: gh + 4 + Math.floor(Math.random() * 8),
-                shotsA: ga + 3 + Math.floor(Math.random() * 8),
-                xgH: Number((lamH * 0.92).toFixed(2)),
-                xgA: Number((lamA * 0.92).toFixed(2))
+        genSquad(str) {
+          const posList = ['GOL','GOL','DEF','DEF','DEF','DEF','DEF','DEF','MEI','MEI','MEI','MEI','MEI','MEI','MEI','ATA','ATA','ATA','ATA','ATA','ATA','ATA'];
+          return posList.map((pos, i) => {
+            const b = this.clamp(Math.round(str + (Math.random() * 10 - 5)), 30, 99);
+            return {
+              num: i + 1, label: 'Atleta ' + (i + 1), pos,
+              ataque: this.clamp(pos === 'ATA' ? b + 5 : b - 8, 25, 99),
+              defesa: this.clamp((pos === 'DEF' || pos === 'GOL') ? b + 5 : b - 10, 25, 99),
+              velocidade: b, tecnica: b, resistencia: b,
+              finalizacao: this.clamp(pos === 'ATA' ? b + 6 : b - 6, 25, 99),
+              gols: 0, jogos: 0
             };
-            hClub.fatigue = clamp((hClub.fatigue || 0) + 6, 0, 35);
-            aClub.fatigue = clamp((aClub.fatigue || 0) + 6, 0, 35);
-        }
+          });
+        },
 
-        function computeTable(teamIds, matches) {
-            const map = {};
-            teamIds.forEach(id => { map[id] = { id, j:0, v:0, e:0, d:0, gp:0, gc:0, sg:0, pts:0 }; });
-            matches.forEach(m => {
-                if (!m.played) return;
-                const h = map[m.h], a = map[m.a];
-                if (!h || !a) return;
-                h.j++; a.j++; h.gp += m.gh; h.gc += m.ga; a.gp += m.ga; a.gc += m.gh;
-                if (m.gh > m.ga) { h.v++; h.pts += 3; a.d++; }
-                else if (m.gh < m.ga) { a.v++; a.pts += 3; h.d++; }
-                else { h.e++; a.e++; h.pts++; a.pts++; }
+        rrSchedule(ids, doubleRound) {
+          const arr = ids.slice();
+          if (arr.length < 2) return [];
+          if (arr.length % 2 !== 0) arr.push('BYE');
+          const n = arr.length, rounds = [];
+          for (let r = 0; r < n - 1; r++) {
+            const ms = [];
+            for (let i = 0; i < n / 2; i++) {
+              const h = arr[i], a = arr[n - 1 - i];
+              if (h !== 'BYE' && a !== 'BYE') {
+                ms.push({ h, a, gh: null, ga: null, played: false, round: r + 1, events: [], stats: null });
+              }
+            }
+            rounds.push(ms);
+            arr.splice(1, 0, arr.pop());
+          }
+          if (doubleRound) {
+            const back = rounds.map((ms, idx) => ms.map(m => ({ h: m.a, a: m.h, gh: null, ga: null, played: false, round: idx + n, events: [], stats: null })));
+            return rounds.concat(back);
+          }
+          return rounds;
+        },
+
+        poisson(lam) {
+          const L = Math.exp(-lam);
+          let k = 0, p = 1;
+          do { k++; p *= Math.random(); } while (p > L && k < 8);
+          return k - 1;
+        },
+
+        pickScorer(club) {
+          if (!club || !Array.isArray(club.squad) || !club.squad.length) return 'Atleta 9';
+          const r = Math.random();
+          const pool = r < 0.62 ? club.squad.filter(p => p.pos === 'ATA') : r < 0.9 ? club.squad.filter(p => p.pos === 'MEI') : club.squad.filter(p => p.pos === 'DEF');
+          const list = pool.length ? pool : club.squad;
+          const p = list[Math.floor(Math.random() * list.length)];
+          p.gols = (p.gols || 0) + 1;
+          return p.label;
+        },
+
+        simMatch(career, m, neutral) {
+          if (!career || !career.clubs || !m) return;
+          const hCl = career.clubs[m.h], aCl = career.clubs[m.a];
+          if (!hCl || !aCl) {
+            m.gh = 0; m.ga = 0; m.played = true; m.events = [];
+            return;
+          }
+          const nMap = { baixa: 0.48, realista: 1.0, alta: 1.8 };
+          const noise = nMap[career.upsetLevel] || 1.0;
+          const effH = (Number(hCl.str) || 60) + (neutral ? 0 : 4.2) - (Number(hCl.fatigue) || 0) * 0.25;
+          const effA = (Number(aCl.str) || 60) - (Number(aCl.fatigue) || 0) * 0.25;
+          const diff = (effH - effA) / 14;
+          const lamH = this.clamp(1.42 + diff * (1.2 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.6 * noise, 0.25, 3.8);
+          const lamA = this.clamp(1.12 - diff * (1.1 / Math.sqrt(noise)) + (Math.random() - 0.5) * 0.6 * noise, 0.2, 3.4);
+          const gh = this.poisson(lamH), ga = this.poisson(lamA);
+
+          const events = [];
+          for (let i = 0; i < gh; i++) events.push({ min: Math.floor(Math.random() * 90) + 1, side: 'h', type: 'GOL', player: this.pickScorer(hCl), club: hCl.short });
+          for (let i = 0; i < ga; i++) events.push({ min: Math.floor(Math.random() * 90) + 1, side: 'a', type: 'GOL', player: this.pickScorer(aCl), club: aCl.short });
+          const cards = Math.floor(Math.random() * 3) + 1;
+          for (let i = 0; i < cards; i++) {
+            const side = Math.random() < 0.5 ? 'h' : 'a';
+            const cl = side === 'h' ? hCl : aCl;
+            const sq = Array.isArray(cl.squad) && cl.squad.length ? cl.squad : [{ label: 'Atleta 5' }];
+            const pl = sq[Math.floor(Math.random() * sq.length)];
+            events.push({ min: Math.floor(Math.random() * 90) + 1, side, type: Math.random() < 0.08 ? 'VERMELHO' : 'AMARELO', player: pl.label, club: cl.short });
+          }
+          events.sort((a, b) => a.min - b.min);
+
+          const possH = this.clamp(Math.round(50 + (effH - effA) * 0.65 + (Math.random() * 8 - 4)), 32, 68);
+          m.gh = gh; m.ga = ga; m.played = true; m.events = events;
+          m.stats = {
+            possH, possA: 100 - possH,
+            shotsH: gh + 4 + Math.floor(Math.random() * 8),
+            shotsA: ga + 3 + Math.floor(Math.random() * 8),
+            xgH: Number((lamH * 0.92).toFixed(2)),
+            xgA: Number((lamA * 0.92).toFixed(2))
+          };
+          hCl.fatigue = this.clamp((Number(hCl.fatigue) || 0) + 5, 0, 35);
+          aCl.fatigue = this.clamp((Number(aCl.fatigue) || 0) + 5, 0, 35);
+        },
+
+        computeTable(ids, matches) {
+          const map = {};
+          (ids || []).forEach(id => { map[id] = { id, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0, pts: 0 }; });
+          (matches || []).forEach(m => {
+            if (!m || !m.played) return;
+            const h = map[m.h], a = map[m.a];
+            if (!h || !a) return;
+            h.j++; a.j++; h.gp += m.gh; h.gc += m.ga; a.gp += m.ga; a.gc += m.gh;
+            if (m.gh > m.ga) { h.v++; h.pts += 3; a.d++; }
+            else if (m.gh < m.ga) { a.v++; a.pts += 3; h.d++; }
+            else { h.e++; a.e++; h.pts++; a.pts++; }
+          });
+          return Object.values(map)
+            .map(r => ({ ...r, sg: r.gp - r.gc }))
+            .sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp);
+        },
+
+        cdbPhaseName(n) {
+          if (n >= 64) return '1ª Fase';
+          if (n >= 32) return '2ª Fase';
+          if (n >= 16) return 'Oitavas de Final';
+          if (n >= 8) return 'Quartas de Final';
+          if (n >= 4) return 'Semifinais';
+          return 'Final';
+        },
+
+        createCopaDoBrasil(career) {
+          const byLg = (lg) => Object.values(career.clubs).filter(c => c.league === lg).map(c => c.id);
+          const pool = [...byLg('br_a'), ...byLg('br_b'), ...byLg('br_c'), ...byLg('br_d')]
+            .filter((v, i, a) => v && a.indexOf(v) === i)
+            .slice(0, 64)
+            .sort(() => Math.random() - 0.5);
+          const ties = [];
+          for (let i = 0; i < pool.length; i += 2) {
+            if (!pool[i + 1]) break;
+            ties.push({
+              h: pool[i], a: pool[i + 1], twoLeg: false,
+              m1: { h: pool[i], a: pool[i + 1], gh: null, ga: null, played: false, events: [], stats: null },
+              m2: null, aggH: null, aggA: null, pens: null, winner: null, loser: null, played: false
             });
-            return Object.values(map)
-                .map(r => ({ ...r, sg: r.gp - r.gc }))
-                .sort((a, b) => b.pts - a.pts || b.v - a.v || b.sg - a.sg || b.gp - a.gp);
-        }
+          }
+          return {
+            name: 'Copa do Brasil',
+            phases: [{ name: this.cdbPhaseName(pool.length), twoLeg: false, ties, done: false }],
+            currentPhase: 0, champion: null, runnerUp: null, done: false
+          };
+        },
 
-        function createSeason(career, year) {
-            const byLg = (lg) => Object.values(career.clubs).filter(c => c.league === lg).map(c => c.id);
-            const season = { year, leagues: {}, cups: {}, champions: {}, evoLog: [], finished: false };
+        playCdbTie(career, tie, twoLeg) {
+          if (!tie || tie.played) return;
+          if (!tie.m1.played) this.simMatch(career, tie.m1, false);
+          let aggH = tie.m1.gh, aggA = tie.m1.ga;
+          if (twoLeg) {
+            if (!tie.m2) tie.m2 = { h: tie.a, a: tie.h, gh: null, ga: null, played: false, events: [], stats: null };
+            if (!tie.m2.played) this.simMatch(career, tie.m2, false);
+            aggH += tie.m2.ga;
+            aggA += tie.m2.gh;
+          }
+          let winner = aggH > aggA ? tie.h : aggA > aggH ? tie.a : null;
+          let pens = null;
+          if (!winner) {
+            if (Math.random() < 0.5) { winner = tie.h; pens = '5x4'; }
+            else { winner = tie.a; pens = '4x5'; }
+          }
+          tie.aggH = aggH; tie.aggA = aggA; tie.pens = pens;
+          tie.winner = winner; tie.loser = winner === tie.h ? tie.a : tie.h;
+          tie.played = true;
+        },
 
-            ['br_a','br_b','ar_a','uy_a','co_a','ec_a','cl_a','py_a','pe_a','ve_a'].forEach(lg => {
-                const teams = byLg(lg);
-                const rounds = rrSchedule(teams, true);
-                season.leagues[lg] = { id: lg, teams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
+        advanceCopaDoBrasilPhase(career) {
+          const cdb = career && career.season && career.season.cups && career.season.cups.br_cdb;
+          if (!cdb || cdb.done) return false;
+          const phase = cdb.phases[cdb.currentPhase];
+          if (!phase) return false;
+          phase.ties.forEach(t => { if (!t.played) this.playCdbTie(career, t, phase.twoLeg); });
+          phase.done = true;
+          const winners = phase.ties.map(t => t.winner).filter(Boolean);
+          if (winners.length <= 1) {
+            cdb.champion = winners[0] || null;
+            cdb.runnerUp = phase.ties[0] ? phase.ties[0].loser : null;
+            cdb.done = true;
+            return true;
+          }
+          const twoLeg = winners.length <= 16;
+          const nextTies = [];
+          for (let i = 0; i < winners.length; i += 2) {
+            if (!winners[i + 1]) continue;
+            nextTies.push({
+              h: winners[i], a: winners[i + 1], twoLeg,
+              m1: { h: winners[i], a: winners[i + 1], gh: null, ga: null, played: false, events: [], stats: null },
+              m2: twoLeg ? { h: winners[i + 1], a: winners[i], gh: null, ga: null, played: false, events: [], stats: null } : null,
+              aggH: null, aggA: null, pens: null, winner: null, loser: null, played: false
             });
+          }
+          cdb.phases.push({ name: this.cdbPhaseName(winners.length), twoLeg, ties: nextTies, done: false });
+          cdb.currentPhase++;
+          return true;
+        },
 
-            // Série C: 2027 (24 single RR) -> 2028+ (28 in 2 groups of 14 double RR)
-            const cTeams = byLg('br_c');
-            if (year === 2027 && cTeams.length <= 24) {
-                const rounds = rrSchedule(cTeams, false);
-                season.leagues.br_c = { id: 'br_c', format: '2027_single', teams: cTeams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
+        createSeason(career, year) {
+          const byLg = (lg) => Object.values(career.clubs).filter(c => c.league === lg).map(c => c.id);
+          const season = { year, leagues: {}, cups: {}, champions: {}, finished: false };
+
+          ['br_a','br_b','ar_a','uy_a','co_a','ec_a','cl_a','py_a','pe_a','ve_a'].forEach(lg => {
+            const teams = byLg(lg);
+            const rounds = this.rrSchedule(teams, true);
+            season.leagues[lg] = { id: lg, teams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
+          });
+
+          // Série C: 2027 (24 single RR) -> 2028+ (28 in 2 groups of 14 double RR)
+          const cTeams = byLg('br_c');
+          if (year === 2027 && cTeams.length <= 24) {
+            const rounds = this.rrSchedule(cTeams, false);
+            season.leagues.br_c = { id: 'br_c', format: '2027_single', teams: cTeams, rounds, matches: rounds.flat(), currentRound: 1, totalRounds: rounds.length };
+          } else {
+            const half = Math.ceil(cTeams.length / 2);
+            const gA = cTeams.slice(0, half), gB = cTeams.slice(half);
+            const rA = this.rrSchedule(gA, true), rB = this.rrSchedule(gB, true);
+            const merged = [];
+            for (let i = 0; i < Math.max(rA.length, rB.length); i++) merged.push([...(rA[i] || []), ...(rB[i] || [])]);
+            season.leagues.br_c = { id: 'br_c', format: '2028_groups', teams: cTeams, groupA: gA, groupB: gB, rounds: merged, matches: merged.flat(), currentRound: 1, totalRounds: merged.length };
+          }
+
+          // Série D: 96 clubs in 16 groups of 6
+          const dTeams = byLg('br_d');
+          const groupsD = [];
+          for (let g = 0; g < 16; g++) {
+            const gt = dTeams.slice(g * 6, (g + 1) * 6);
+            if (gt.length >= 2) groupsD.push({ name: 'Grupo A' + (g + 1), teams: gt, rounds: this.rrSchedule(gt, true) });
+          }
+          const dRounds = [];
+          for (let r = 0; r < 10; r++) {
+            const rm = [];
+            groupsD.forEach(gr => { if (gr.rounds[r]) rm.push(...gr.rounds[r]); });
+            dRounds.push(rm);
+          }
+          season.leagues.br_d = { id: 'br_d', teams: dTeams, groups: groupsD, rounds: dRounds, matches: dRounds.flat(), currentRound: 1, totalRounds: dRounds.length, promoted: [] };
+
+          // UCL 36-club League Phase (8 rounds)
+          const euTeams = byLg('eu_cl');
+          const uclRounds = [];
+          for (let r = 1; r <= 8; r++) {
+            const pool = euTeams.slice().sort(() => Math.random() - 0.5);
+            const ms = [];
+            for (let i = 0; i < pool.length; i += 2) {
+              if (pool[i + 1]) ms.push({ h: pool[i], a: pool[i + 1], gh: null, ga: null, played: false, round: r, events: [], stats: null });
+            }
+            uclRounds.push(ms);
+          }
+          season.leagues.eu_cl = { id: 'eu_cl', teams: euTeams, rounds: uclRounds, matches: uclRounds.flat(), currentRound: 1, totalRounds: 8 };
+
+          season.cups.br_cdb = this.createCopaDoBrasil(career);
+          season.cups.br_b_playoffs = { name: 'Playoffs Série B', ties: [], winners: [], done: false };
+          return season;
+        },
+
+        simTie(career, a, b, twoLeg) {
+          if (!a || !b || !career.clubs[a] || !career.clubs[b]) {
+            const w = career.clubs[a] ? a : b;
+            return { h: a, a: b, gh: 0, ga: 0, winner: w, loser: w === a ? b : a };
+          }
+          const m1 = { h: a, a: b, gh: null, ga: null, played: false, events: [], stats: null };
+          this.simMatch(career, m1, !twoLeg);
+          let gh = m1.gh, ga = m1.ga;
+          if (twoLeg) {
+            const m2 = { h: b, a: a, gh: null, ga: null, played: false, events: [], stats: null };
+            this.simMatch(career, m2, false);
+            gh += m2.ga; ga += m2.gh;
+          }
+          const w = gh > ga ? a : ga > gh ? b : (Math.random() < 0.5 ? a : b);
+          return { h: a, a: b, gh, ga, winner: w, loser: w === a ? b : a };
+        },
+
+        simKO(career, ids, twoLeg) {
+          let cur = (ids || []).filter(id => id && career.clubs[id]).sort(() => Math.random() - 0.5);
+          if (!cur.length) return { rounds: [], champion: null, runnerUp: null };
+          const rounds = [];
+          while (cur.length >= 2) {
+            const next = [], ties = [];
+            for (let i = 0; i < cur.length; i += 2) {
+              if (!cur[i + 1]) { next.push(cur[i]); continue; }
+              const t = this.simTie(career, cur[i], cur[i + 1], twoLeg);
+              ties.push(t);
+              if (t.winner) next.push(t.winner);
+            }
+            rounds.push(ties);
+            cur = next;
+          }
+          const lastRound = rounds[rounds.length - 1];
+          const lastTie = lastRound && lastRound[0];
+          return { rounds, champion: cur[0] || null, runnerUp: lastTie ? lastTie.loser : null };
+        },
+
+        ensureAllPlayed(career) {
+          const s = career.season;
+          if (!s || !s.leagues) return;
+          Object.values(s.leagues).forEach(lg => {
+            if (!lg || !Array.isArray(lg.matches)) return;
+            lg.matches.forEach(m => { if (!m.played) this.simMatch(career, m, false); });
+            lg.currentRound = (lg.totalRounds || 0) + 1;
+          });
+        },
+
+        finalizeCups(career) {
+          const s = career.season;
+          this.ensureAllPlayed(career);
+          const safeTable = (id) => {
+            const lg = s.leagues[id];
+            return (lg && Array.isArray(lg.teams)) ? this.computeTable(lg.teams, lg.matches || []) : [];
+          };
+          const top = (id, n) => safeTable(id).slice(0, n).map(r => r.id).filter(Boolean);
+
+          const aSt = safeTable('br_a');
+          const brAChamp = aSt[0] ? aSt[0].id : null;
+
+          // Série B 2027 Playoffs (3rd vs 6th, 4th vs 5th)
+          const bSt = safeTable('br_b');
+          const p1 = (bSt[2] && bSt[5]) ? this.simTie(career, bSt[2].id, bSt[5].id, true) : null;
+          const p2 = (bSt[3] && bSt[4]) ? this.simTie(career, bSt[3].id, bSt[4].id, true) : null;
+          s.cups.br_b_playoffs = { name: 'Playoffs Série B', ties: [p1, p2].filter(Boolean), winners: [p1 && p1.winner, p2 && p2.winner].filter(Boolean), done: true };
+
+          // Série C
+          const cLg = s.leagues.br_c;
+          let cTop8 = [], cDown = [];
+          if (cLg.format === '2027_single') {
+            const st = safeTable('br_c');
+            cTop8 = st.slice(0, 8).map(r => r.id);
+            cDown = st.slice(-2).map(r => r.id);
+          } else {
+            const stA = this.computeTable(cLg.groupA || [], cLg.matches || []);
+            const stB = this.computeTable(cLg.groupB || [], cLg.matches || []);
+            cTop8 = [...stA.slice(0, 4).map(r => r.id), ...stB.slice(0, 4).map(r => r.id)];
+            cDown = [...stA.slice(-3).map(r => r.id), ...stB.slice(-3).map(r => r.id)];
+          }
+          const simQ = (ts) => {
+            const valid = ts.filter(id => id && career.clubs[id]);
+            if (valid.length < 2) return valid.map(id => ({ id }));
+            const ms = this.rrSchedule(valid, true).flat().map(m => { this.simMatch(career, m, false); return m; });
+            return this.computeTable(valid, ms);
+          };
+          const q1 = simQ([cTop8[0], cTop8[3], cTop8[4], cTop8[7]]);
+          const q2 = simQ([cTop8[1], cTop8[2], cTop8[5], cTop8[6]]);
+          const cFin = (q1[0] && q2[0]) ? this.simTie(career, q1[0].id, q2[0].id, true) : null;
+          cLg.promoted = [q1[0] && q1[0].id, q1[1] && q1[1].id, q2[0] && q2[0].id, q2[1] && q2[1].id].filter(Boolean);
+          cLg.relegated = cDown.filter(Boolean);
+          cLg.champion = (cFin && cFin.winner) || (q1[0] && q1[0].id) || null;
+
+          // Série D (6 promoted)
+          const dLg = s.leagues.br_d;
+          const dQual = [];
+          (dLg.groups || []).forEach(gr => {
+            const gms = (dLg.matches || []).filter(m => gr.teams.includes(m.h) && gr.teams.includes(m.a));
+            dQual.push(...this.computeTable(gr.teams, gms).slice(0, 4).map(r => r.id));
+          });
+          const dKO = this.simKO(career, dQual.slice(0, 64), true);
+          const qfLosers = (dKO.rounds[3] || []).map(t => t && t.loser).filter(Boolean);
+          const extra = [];
+          if (qfLosers.length >= 2) extra.push(this.simTie(career, qfLosers[0], qfLosers[1], true).winner);
+          if (qfLosers.length >= 4) extra.push(this.simTie(career, qfLosers[2], qfLosers[3], true).winner);
+          dLg.promoted = [...(dKO.rounds[3] || []).map(t => t && t.winner).filter(Boolean), ...extra.filter(Boolean)].slice(0, 6);
+          dLg.champion = dKO.champion || null;
+
+          // Copa do Brasil
+          const cdb = s.cups.br_cdb || this.createCopaDoBrasil(career);
+          let guard = 0;
+          while (!cdb.done && guard < 10) { this.advanceCopaDoBrasilPhase(career); guard++; }
+          s.cups.br_cdb = cdb;
+
+          // Supercopa
+          const scOpp = (cdb.champion === brAChamp ? cdb.runnerUp : cdb.champion) || (aSt[1] && aSt[1].id) || null;
+          const sc = (brAChamp && scOpp) ? this.simTie(career, brAChamp, scOpp, false) : { winner: brAChamp, loser: scOpp };
+          s.cups.br_sc = { name: 'Supercopa do Brasil', champion: sc.winner, runnerUp: sc.loser, done: true };
+
+          // UCL
+          const uclSt = safeTable('eu_cl');
+          const dir8 = uclSt.slice(0, 8).map(r => r.id);
+          const p16 = uclSt.slice(8, 24).map(r => r.id);
+          const pWin = [];
+          for (let i = 0; i < Math.floor(p16.length / 2); i++) {
+            const t = this.simTie(career, p16[i], p16[p16.length - 1 - i], true);
+            if (t.winner) pWin.push(t.winner);
+          }
+          const uclKO = this.simKO(career, [...dir8, ...pWin], true);
+          s.leagues.eu_cl.champion = uclKO.champion || null;
+
+          // Libertadores, Sul-Americana, Recopa
+          const libIds = [...top('br_a', 6), cdb.champion, ...top('ar_a', 3), ...top('uy_a', 1), ...top('co_a', 1), ...top('ec_a', 1), ...top('cl_a', 1), ...top('py_a', 1), ...top('pe_a', 1)]
+            .filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 16);
+          const lib = this.simKO(career, libIds, true);
+          s.cups.conmebol_lib = { name: 'Libertadores', ...lib, done: true };
+
+          const sulaIds = [...aSt.slice(6, 12).map(r => r.id), ...top('ar_a', 6).slice(3), ...top('co_a', 2).slice(1), ...top('ec_a', 2).slice(1), ...top('cl_a', 2).slice(1), ...top('py_a', 2).slice(1), ...top('pe_a', 2).slice(1), ...top('ve_a', 2)]
+            .filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 16);
+          const sula = this.simKO(career, sulaIds, true);
+          s.cups.conmebol_sula = { name: 'Sul-Americana', ...sula, done: true };
+
+          const rec = (lib.champion && sula.champion) ? this.simTie(career, lib.champion, sula.champion, true) : { winner: lib.champion || sula.champion, loser: null };
+          s.cups.conmebol_rec = { name: 'Recopa Sul-Americana', champion: rec.winner, runnerUp: rec.loser, done: true };
+
+          // FIFA Intercontinental & Super Mundial (every 4 years)
+          const inter = (uclKO.champion && lib.champion) ? this.simTie(career, uclKO.champion, lib.champion, false) : { winner: uclKO.champion || lib.champion, loser: null };
+          s.cups.fifa_int = { name: 'Copa Intercontinental FIFA', champion: inter.winner, runnerUp: inter.loser, done: true };
+          if ((s.year - 2025) % 4 === 0) {
+            const cwcPool = [...uclSt.slice(0, 16).map(r => r.id), ...libIds.slice(0, 10), ...sulaIds.slice(0, 6)]
+              .filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 32);
+            const cwc = this.simKO(career, cwcPool, false);
+            s.cups.fifa_cwc = { name: 'Super Mundial FIFA', ...cwc, done: true };
+          }
+
+          s.champions = {
+            br_a: brAChamp, br_b: bSt[0] && bSt[0].id, br_c: cLg.champion, br_d: dLg.champion,
+            br_cdb: cdb.champion, br_sc: sc.winner, eu_cl: uclKO.champion,
+            conmebol_lib: lib.champion, conmebol_sula: sula.champion, conmebol_rec: rec.winner, fifa_int: inter.winner
+          };
+          if (s.cups.fifa_cwc) s.champions.fifa_cwc = s.cups.fifa_cwc.champion;
+          s.finished = true;
+        },
+
+        applyStrengthEvolution(career, newLeagues) {
+          const cfg = career.autoEvo || { enabled: true, weight: 1.0 };
+          if (!cfg.enabled) return;
+          const w = this.clamp(Number(cfg.weight) || 1.0, 0.2, 2.0);
+          const s = career.season;
+          career.evoHistory = career.evoHistory || [];
+          const logs = [];
+
+          // Limites obrigatórios por divisão do Brasileirão
+          const BR_CAPS = {
+            br_a: { min: 75, max: 88, maxGain: 5 },
+            br_b: { min: 68, max: 75, maxGain: 5 },
+            br_c: { min: 60, max: 68, maxGain: 10 },
+            br_d: { min: 45, max: 60, maxGain: 10 }
+          };
+
+          // Verifica até onde cada clube chegou na Copa do Brasil
+          const cdbStage = {};
+          const cdb = s.cups && s.cups.br_cdb;
+          if (cdb && Array.isArray(cdb.phases)) {
+            cdb.phases.forEach((ph, idx) => {
+              (ph.ties || []).forEach(t => {
+                if (t.h) cdbStage[t.h] = Math.max(cdbStage[t.h] || 0, idx + 1);
+                if (t.a) cdbStage[t.a] = Math.max(cdbStage[t.a] || 0, idx + 1);
+                if (t.winner) cdbStage[t.winner] = Math.max(cdbStage[t.winner] || 0, idx + 2);
+              });
+            });
+          }
+
+          Object.values(career.clubs).forEach(club => {
+            const oldDiv = club.league;
+            const newDiv = newLeagues[club.id] || oldDiv;
+            const isBR = BR_DIVS.includes(oldDiv) || BR_DIVS.includes(newDiv);
+            const isUser = club.id === career.userClubId;
+            if (!isBR && !isUser) return;
+
+            const oldStr = this.clamp(Number(club.str) || 50, 1, 100);
+            let delta = 0;
+            const reasons = [];
+
+            const lgObj = s.leagues[oldDiv];
+            if (lgObj && Array.isArray(lgObj.teams) && lgObj.teams.length > 1) {
+              const st = this.computeTable(lgObj.teams, lgObj.matches || []);
+              const idx = st.findIndex(r => r.id === club.id);
+              if (idx >= 0) {
+                const pct = idx / Math.max(1, st.length - 1);
+                delta += (0.5 - pct) * (oldDiv === 'br_d' || oldDiv === 'br_c' ? 8.0 : 5.0);
+                if (idx === 0) {
+                  delta += oldDiv === 'br_d' ? 3.5 : 2.0;
+                  reasons.push('Campeão ' + LEAGUE_META[oldDiv].short);
+                } else if (pct <= 0.25) {
+                  reasons.push('Ótima campanha na ' + LEAGUE_META[oldDiv].short);
+                } else if (pct >= 0.8) {
+                  reasons.push('Campanha ruim na ' + LEAGUE_META[oldDiv].short);
+                }
+              }
+            }
+
+            // Bônus forte de Copa do Brasil (especialmente para Série D e C)
+            const stage = cdbStage[club.id] || 0;
+            if (stage >= 2) {
+              const cdbBonus = (oldDiv === 'br_d' || oldDiv === 'br_c')
+                ? Math.min(5.0, (stage - 1) * 1.4)
+                : Math.min(2.5, (stage - 1) * 0.7);
+              delta += cdbBonus;
+              reasons.push('Copa BR (Fase ' + stage + ')');
+            }
+            if (cdb && cdb.champion === club.id) {
+              delta += (oldDiv === 'br_d' || oldDiv === 'br_c') ? 4.0 : 2.5;
+              reasons.push('Copa BR (Campeão)');
+            } else if (cdb && cdb.runnerUp === club.id) {
+              delta += (oldDiv === 'br_d' || oldDiv === 'br_c') ? 2.5 : 1.5;
+              reasons.push('Copa BR (Vice)');
+            }
+
+            // Supercopa e torneios continentais/mundiais do clube do usuário
+            const sc = s.cups && s.cups.br_sc;
+            if (sc && sc.done && (isBR || isUser)) {
+              if (sc.champion === club.id) { delta += 1.0; reasons.push('Supercopa (Campeão)'); }
+            }
+            if (isUser) {
+              const checkCup = (k, cb, rb, lbl) => {
+                const cup = s.cups && s.cups[k];
+                if (!cup || !cup.done) return;
+                if (cup.champion === club.id) { delta += cb; reasons.push(lbl + ' (Campeão)'); }
+                else if (cup.runnerUp === club.id) { delta += rb; reasons.push(lbl + ' (Vice)'); }
+              };
+              checkCup('conmebol_lib', 3.0, 1.5, 'Libertadores');
+              checkCup('conmebol_sula', 2.0, 1.0, 'Sul-Americana');
+              checkCup('conmebol_rec', 1.0, 0.5, 'Recopa');
+              checkCup('fifa_int', 2.5, 1.0, 'Intercontinental');
+              checkCup('fifa_cwc', 3.5, 1.5, 'Super Mundial');
+            }
+
+            // Impulso de acesso / queda de rebaixamento
+            const oIdx = BR_DIVS.indexOf(oldDiv), nIdx = BR_DIVS.indexOf(newDiv);
+            if (oIdx >= 0 && nIdx >= 0 && oIdx !== nIdx) {
+              if (nIdx < oIdx) {
+                delta += (oldDiv === 'br_d' || oldDiv === 'br_c') ? 4.5 : 3.0;
+                reasons.unshift('Acesso (' + LEAGUE_META[oldDiv].short + ' → ' + LEAGUE_META[newDiv].short + ')');
+              } else {
+                delta -= (newDiv === 'br_b') ? 3.5 : 4.0;
+                reasons.unshift('Rebaixamento (' + LEAGUE_META[oldDiv].short + ' → ' + LEAGUE_META[newDiv].short + ')');
+              }
+            }
+
+            // Aplica peso e trava o limite máximo de evolução por temporada
+            const oldCap = BR_CAPS[oldDiv];
+            const maxGain = oldCap ? oldCap.maxGain : 5;
+            const maxLoss = oldCap ? oldCap.maxGain : 6;
+            let appliedDelta = Math.round(delta * w);
+            appliedDelta = this.clamp(appliedDelta, -maxLoss, maxGain);
+
+            let nextStr = oldStr + appliedDelta;
+
+            // Clamp OBRIGATÓRIO na faixa da NOVA divisão
+            const newCap = BR_CAPS[newDiv];
+            if (newCap) {
+              let minAllowed = newCap.min;
+              let maxAllowed = newCap.max;
+              // Regra especial: caiu da Série A para a Série B -> obrigatoriamente entre 70 e 75
+              if (oldDiv === 'br_a' && newDiv === 'br_b') {
+                minAllowed = 70;
+                maxAllowed = 75;
+              } else if (oldDiv === 'br_b' && newDiv === 'br_c') {
+                // Rebaixado B -> C: nunca 70 ou acima; teto rígido da Série C (68)
+                minAllowed = 60;
+                maxAllowed = 68;
+              } else if (oldDiv === 'br_c' && newDiv === 'br_d') {
+                // Rebaixado C -> D: nunca 61 ou acima; teto rígido da Série D (60)
+                minAllowed = 45;
+                maxAllowed = 60;
+              }
+              nextStr = this.clamp(nextStr, minAllowed, maxAllowed);
             } else {
-                const half = Math.ceil(cTeams.length / 2);
-                const gA = cTeams.slice(0, half), gB = cTeams.slice(half);
-                const rA = rrSchedule(gA, true), rB = rrSchedule(gB, true);
-                const merged = [];
-                for (let i = 0; i < Math.max(rA.length, rB.length); i++) merged.push([...(rA[i] || []), ...(rB[i] || [])]);
-                season.leagues.br_c = { id: 'br_c', format: '2028_groups', teams: cTeams, groupA: gA, groupB: gB, rounds: merged, matches: merged.flat(), currentRound: 1, totalRounds: merged.length };
+              nextStr = this.clamp(nextStr, 1, 100);
             }
 
-            // Série D: 96 clubs in 16 regionalized groups of 6
-            const dTeams = byLg('br_d');
-            const groupsD = [];
-            for (let g = 0; g < 16; g++) {
-                const gt = dTeams.slice(g * 6, (g + 1) * 6);
-                if (gt.length >= 2) groupsD.push({ name: 'Grupo A' + (g + 1), teams: gt, rounds: rrSchedule(gt, true) });
+            club.str = nextStr;
+            if (nextStr !== oldStr && (isUser || oIdx !== nIdx || Math.abs(nextStr - oldStr) >= 1)) {
+              logs.push({
+                clubName: club.name,
+                short: club.short,
+                oldStr,
+                newStr: nextStr,
+                diff: nextStr - oldStr,
+                reason: reasons.length ? reasons.join(' • ') : 'Ajuste da ' + (LEAGUE_META[newDiv] ? LEAGUE_META[newDiv].short : newDiv),
+                isUser
+              });
             }
-            const dRounds = [];
-            for (let r = 0; r < 10; r++) {
-                const rm = [];
-                groupsD.forEach(gr => { if (gr.rounds[r]) rm.push(...gr.rounds[r]); });
-                dRounds.push(rm);
+          });
+          logs.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || Math.abs(b.diff) - Math.abs(a.diff));
+          career.evoHistory.unshift({ year: s.year, entries: logs.slice(0, 50) });
+        },
+
+        simRound() {
+          const c = this.state.career;
+          if (!c || !c.season) return;
+          const s = c.season;
+          Object.values(s.leagues).forEach(lg => {
+            if (!lg || !Array.isArray(lg.rounds)) return;
+            if (lg.currentRound <= lg.totalRounds) {
+              (lg.rounds[lg.currentRound - 1] || []).forEach(m => { if (!m.played) this.simMatch(c, m, false); });
+              lg.currentRound++;
             }
-            season.leagues.br_d = { id: 'br_d', teams: dTeams, groups: groupsD, rounds: dRounds, matches: dRounds.flat(), currentRound: 1, totalRounds: dRounds.length, promoted: [] };
-
-            // UCL 36-club League Phase (8 rounds)
-            const euTeams = byLg('eu_cl');
-            const uclRounds = [];
-            for (let r = 1; r <= 8; r++) {
-                const pool = euTeams.slice().sort(() => Math.random() - 0.5);
-                const ms = [];
-                for (let i = 0; i < pool.length; i += 2) if (pool[i + 1]) ms.push({ h: pool[i], a: pool[i + 1], gh: null, ga: null, played: false, round: r, events: [], stats: null });
-                uclRounds.push(ms);
-            }
-            season.leagues.eu_cl = { id: 'eu_cl', teams: euTeams, rounds: uclRounds, matches: uclRounds.flat(), currentRound: 1, totalRounds: 8 };
-
-            season.cups.br_b_playoffs = { name: 'Playoffs Série B', ties: [], winners: [], done: false };
-            return season;
-        }
-
-        function simTie(career, a, b, twoLeg) {
-            const m1 = { h: a, a: b, gh: null, ga: null, played: false, events: [], stats: null };
-            simulateMatchObject(career, m1, !twoLeg);
-            let gh = m1.gh, ga = m1.ga;
-            if (twoLeg) {
-                const m2 = { h: b, a: a, gh: null, ga: null, played: false, events: [], stats: null };
-                simulateMatchObject(career, m2, false);
-                gh += m2.ga; ga += m2.gh;
-            }
-            const winner = gh > ga ? a : ga > gh ? b : (Math.random() < 0.5 ? a : b);
-            return { h: a, a: b, gh, ga, winner, loser: winner === a ? b : a };
-        }
-
-        function simKO(career, ids, twoLeg) {
-            let cur = ids.filter(Boolean).sort(() => Math.random() - 0.5);
-            const rounds = [];
-            while (cur.length >= 2) {
-                const next = [], ties = [];
-                for (let i = 0; i < cur.length; i += 2) {
-                    if (!cur[i + 1]) { next.push(cur[i]); continue; }
-                    const t = simTie(career, cur[i], cur[i + 1], twoLeg);
-                    ties.push(t); next.push(t.winner);
-                }
-                rounds.push(ties); cur = next;
-            }
-            return { rounds, champion: cur[0], runnerUp: rounds.length ? rounds[rounds.length - 1][0].loser : null };
-        }
-
-        function finalizeCups(career) {
-            const s = career.season;
-            const top = (lg, n) => computeTable(s.leagues[lg].teams, s.leagues[lg].matches).slice(0, n).map(r => r.id);
-
-            const bSt = computeTable(s.leagues.br_b.teams, s.leagues.br_b.matches);
-            const p1 = simTie(career, bSt[2].id, bSt[5].id, true);
-            const p2 = simTie(career, bSt[3].id, bSt[4].id, true);
-            s.cups.br_b_playoffs = { name: 'Playoffs Série B', ties: [p1, p2], winners: [p1.winner, p2.winner], done: true };
-
-            const cLg = s.leagues.br_c;
-            let cTop8 = [], cDown = [];
-            if (cLg.format === '2027_single') {
-                const st = computeTable(cLg.teams, cLg.matches);
-                cTop8 = st.slice(0, 8).map(r => r.id);
-                cDown = st.slice(-2).map(r => r.id);
-            } else {
-                const stA = computeTable(cLg.groupA, cLg.matches), stB = computeTable(cLg.groupB, cLg.matches);
-                cTop8 = [...stA.slice(0,4).map(r=>r.id), ...stB.slice(0,4).map(r=>r.id)];
-                cDown = [...stA.slice(-3).map(r=>r.id), ...stB.slice(-3).map(r=>r.id)];
-            }
-            const simQuad = (teams) => {
-                const ms = rrSchedule(teams, true).flat().map(m => { simulateMatchObject(career, m, false); return m; });
-                return computeTable(teams, ms);
-            };
-            const q1 = simQuad([cTop8[0],cTop8[3],cTop8[4],cTop8[7]]), q2 = simQuad([cTop8[1],cTop8[2],cTop8[5],cTop8[6]]);
-            const cFin = simTie(career, q1[0].id, q2[0].id, true);
-            cLg.promoted = [q1[0].id, q1[1].id, q2[0].id, q2[1].id];
-            cLg.relegated = cDown;
-            cLg.champion = cFin.winner;
-
-            const dLg = s.leagues.br_d;
-            const dQual = [];
-            dLg.groups.forEach(gr => {
-                const gms = dLg.matches.filter(m => gr.teams.includes(m.h) && gr.teams.includes(m.a));
-                dQual.push(...computeTable(gr.teams, gms).slice(0, 4).map(r => r.id));
-            });
-            const dKO = simKO(career, dQual.slice(0, 64), true);
-            const qfLosers = (dKO.rounds[3] || []).map(t => t.loser);
-            const extra = [];
-            if (qfLosers.length >= 4) {
-                extra.push(simTie(career, qfLosers[0], qfLosers[1], true).winner);
-                extra.push(simTie(career, qfLosers[2], qfLosers[3], true).winner);
-            }
-            dLg.promoted = [...(dKO.rounds[3] || []).map(t => t.winner), ...extra].slice(0, 6);
-            dLg.champion = dKO.champion;
-
-            const cdb = simKO(career, [...top('br_a', 20), ...top('br_b', 12)], true);
-            s.cups.br_cdb = { name: 'Copa do Brasil', ...cdb, done: true };
-
-            const brAChamp = top('br_a', 1)[0];
-            const sc = simTie(career, brAChamp, cdb.champion === brAChamp ? cdb.runnerUp : cdb.champion, false);
-            s.cups.br_sc = { name: 'Supercopa do Brasil', champion: sc.winner, runnerUp: sc.loser, done: true };
-
-            const uclSt = computeTable(s.leagues.eu_cl.teams, s.leagues.eu_cl.matches);
-            const dir8 = uclSt.slice(0, 8).map(r => r.id);
-            const p16 = uclSt.slice(8, 24).map(r => r.id);
-            const pWin = [];
-            for (let i = 0; i < 8; i++) pWin.push(simTie(career, p16[i], p16[15 - i], true).winner);
-            const uclKO = simKO(career, [...dir8, ...pWin], true);
-            s.leagues.eu_cl.champion = uclKO.champion;
-
-            const libIds = [...top('br_a',6), cdb.champion, ...top('ar_a',3), ...top('uy_a',1), ...top('co_a',1), ...top('ec_a',1), ...top('cl_a',1), ...top('py_a',1), ...top('pe_a',1)]
-                .filter((v,i,a) => v && a.indexOf(v) === i).slice(0, 16);
-            const lib = simKO(career, libIds, true);
-            s.cups.conmebol_lib = { name: 'Libertadores', ...lib, done: true };
-
-            const sulaIds = [...computeTable(s.leagues.br_a.teams, s.leagues.br_a.matches).slice(6,12).map(r=>r.id), ...top('ar_a',6).slice(3), ...top('co_a',2).slice(1), ...top('ec_a',2).slice(1), ...top('cl_a',2).slice(1), ...top('py_a',2).slice(1), ...top('pe_a',2).slice(1), ...top('ve_a',2)]
-                .filter((v,i,a) => v && a.indexOf(v) === i).slice(0, 16);
-            const sula = simKO(career, sulaIds, true);
-            s.cups.conmebol_sula = { name: 'Sul-Americana', ...sula, done: true };
-
-            const rec = simTie(career, lib.champion, sula.champion, true);
-            s.cups.conmebol_rec = { name: 'Recopa Sul-Americana', champion: rec.winner, runnerUp: rec.loser, done: true };
-
-            const inter = simTie(career, uclKO.champion, lib.champion, false);
-            s.cups.fifa_int = { name: 'Copa Intercontinental FIFA', champion: inter.winner, runnerUp: inter.loser, done: true };
-
-            if ((s.year - 2025) % 4 === 0) {
-                const cwc = simKO(career, [...uclSt.slice(0,16).map(r=>r.id), ...libIds.slice(0,10), ...sulaIds.slice(0,6)].slice(0, 32), false);
-                s.cups.fifa_cwc = { name: 'Super Mundial FIFA (32)', ...cwc, done: true };
-            }
-
-            s.champions = {
-                br_a: brAChamp, br_b: bSt[0].id, br_c: cLg.champion, br_d: dLg.champion,
-                br_cdb: cdb.champion, br_sc: sc.winner, eu_cl: uclKO.champion,
-                conmebol_lib: lib.champion, conmebol_sula: sula.champion, conmebol_rec: rec.winner, fifa_int: inter.winner
-            };
-            if (s.cups.fifa_cwc) s.champions.fifa_cwc = s.cups.fifa_cwc.champion;
-            s.finished = true;
-        }
-
-        // ============================================================
-        // 4. AUTOMATIC STRENGTH EVOLUTION (BRASIL + USER CUPS)
-        // ============================================================
-        function applyStrengthEvolution(career, newLeaguesMap) {
-            const cfg = career.autoEvo || { enabled: true, weight: 1.0 };
-            if (!cfg.enabled) return;
-            const w = clamp(Number(cfg.weight) || 1.0, 0.2, 2.0);
-            const s = career.season;
-            const logs = [];
-
-            // Compute median strength of each BR division
-            const medians = {};
-            BR_DIV_ORDER.forEach(div => {
-                const vals = Object.values(career.clubs).filter(c => c.league === div).map(c => c.str).sort((a,b) => a - b);
-                medians[div] = vals.length ? vals[Math.floor(vals.length / 2)] : LEAGUE_META[div].targetStr;
-            });
-
-            Object.values(career.clubs).forEach(club => {
-                const oldDiv = club.league;
-                const newDiv = newLeaguesMap[club.id] || oldDiv;
-                const isBR = BR_DIV_ORDER.includes(oldDiv) || BR_DIV_ORDER.includes(newDiv);
-                const isUser = club.id === career.userClubId;
-
-                if (!isBR && !isUser) return;
-
-                const oldStr = club.str;
-                let delta = 0;
-                let reason = '';
-
-                // 1) League performance delta (if in a league table)
-                const lgObj = s.leagues[oldDiv];
-                if (lgObj) {
-                    const st = computeTable(lgObj.teams, lgObj.matches);
-                    const idx = st.findIndex(r => r.id === club.id);
-                    if (idx >= 0) {
-                        const pct = idx / Math.max(1, st.length - 1); // 0 = 1st, 1 = last
-                        const perfDelta = (0.5 - pct) * 6.0; // top gets +3, bottom gets -3
-                        delta += perfDelta;
-                        if (idx === 0) delta += 2.0;
-                    }
-                }
-
-                // 2) Promotion / Relegation convergence (Brazilian divisions)
-                const oldIdx = BR_DIV_ORDER.indexOf(oldDiv);
-                const newIdx = BR_DIV_ORDER.indexOf(newDiv);
-                if (oldIdx >= 0 && newIdx >= 0 && oldIdx !== newIdx) {
-                    const target = medians[newDiv] || LEAGUE_META[newDiv].targetStr;
-                    if (newIdx < oldIdx) {
-                        // Promoted (e.g., D->C, C->B, B->A): converge strongly toward new division level + promotion boost
-                        const conv = (target - (oldStr + delta)) * 0.65;
-                        delta += conv + 2.5;
-                        reason = 'Acesso (' + LEAGUE_META[oldDiv].short + ' → ' + LEAGUE_META[newDiv].short + ')';
-                    } else {
-                        // Relegated: converge toward lower division level + drop
-                        const conv = (target - (oldStr + delta)) * 0.55;
-                        delta += conv - 2.0;
-                        reason = 'Rebaixamento (' + LEAGUE_META[oldDiv].short + ' → ' + LEAGUE_META[newDiv].short + ')';
-                    }
-                } else if (BR_DIV_ORDER.includes(oldDiv)) {
-                    // Stayed in division: subtle convergence toward division median if far + performance
-                    const med = medians[oldDiv];
-                    delta += (med - oldStr) * 0.14;
-                    reason = 'Campanha na ' + LEAGUE_META[oldDiv].short;
-                }
-
-                // 3) Cup / Continental / World bonuses (BR clubs always for Copa do Brasil/Supercopa; user club for all tournaments)
-                const checkCup = (cupKey, champBonus, runnerBonus, label) => {
-                    const cup = s.cups[cupKey];
-                    if (!cup || !cup.done) return;
-                    if (cup.champion === club.id) { delta += champBonus; reason += (reason ? ' + ' : '') + label + ' (Campeão)'; }
-                    else if (cup.runnerUp === club.id) { delta += runnerBonus; reason += (reason ? ' + ' : '') + label + ' (Vice)'; }
-                };
-                if (isBR || isUser) {
-                    checkCup('br_cdb', 4.0, 2.0, 'Copa BR');
-                    checkCup('br_sc', 1.5, 0.5, 'Supercopa');
-                }
-                if (isUser) {
-                    checkCup('conmebol_lib', 5.0, 2.5, 'Libertadores');
-                    checkCup('conmebol_sula', 3.0, 1.5, 'Sul-Americana');
-                    checkCup('conmebol_rec', 1.5, 0.5, 'Recopa');
-                    checkCup('fifa_int', 3.5, 1.5, 'Intercontinental');
-                    checkCup('fifa_cwc', 5.5, 2.5, 'Super Mundial');
-                    if (s.champions.eu_cl === club.id) { delta += 5.0; reason += (reason ? ' + ' : '') + 'UCL (Campeão)'; }
-                }
-
-                const finalDelta = Math.round(delta * w);
-                const nextStr = clamp(oldStr + finalDelta, 1, 100);
-                club.str = nextStr;
-
-                if (nextStr !== oldStr && (isUser || oldIdx !== newIdx || Math.abs(nextStr - oldStr) >= 2)) {
-                    logs.push({
-                        clubId: club.id, clubName: club.name, short: club.short,
-                        oldStr, newStr, diff: nextStr - oldStr,
-                        reason: reason || 'Evolução de temporada', isUser
-                    });
-                }
-            });
-
-            logs.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || Math.abs(b.diff) - Math.abs(a.diff));
-            career.evoHistory.unshift({ year: s.year, entries: logs.slice(0, 40) });
-        }
-
-        function simulateOneRound(career) {
-            const s = career.season;
-            Object.values(s.leagues).forEach(lg => {
-                if (lg.currentRound <= lg.totalRounds) {
-                    (lg.rounds[lg.currentRound - 1] || []).forEach(m => {
-                        if (!m.played) simulateMatchObject(career, m, false);
-                    });
-                    lg.currentRound++;
-                }
-            });
-            // Recover minor fatigue between rounds
-            Object.values(career.clubs).forEach(cl => { cl.fatigue = clamp((cl.fatigue || 0) - 2, 0, 35); });
-            if (Object.values(s.leagues).every(lg => lg.currentRound > lg.totalRounds) && !s.finished) {
-                finalizeCups(career);
-                toast('Temporada ' + s.year + ' encerrada! Avance para aplicar acessos e evolução.');
-            }
-            saveCareer(career);
-        }
-
-        function nextSeason(career) {
-            const s = career.season;
-            if (!s.finished) finalizeCups(career);
-
+          });
+          Object.values(c.clubs).forEach(cl => { cl.fatigue = this.clamp((cl.fatigue || 0) - 2, 0, 35); });
+          if (Object.values(s.leagues).every(lg => lg.currentRound > lg.totalRounds) && !s.finished) {
+            this.finalizeCups(c);
+            this.toast('Temporada ' + s.year + ' encerrada! Avance para a próxima temporada.');
+          } else {
+            this.toast('Rodada simulada em todas as competições!');
+          }
+          this.saveCareer(c);
+          this.render();
+        },
+        sim5() {
+          for (let i = 0; i < 5; i++) {
+            if (this.state.career && !this.state.career.season.finished) this.simRound();
+          }
+        },
+        simAll() {
+          const c = this.state.career;
+          if (!c) return;
+          let g = 0;
+          while (!c.season.finished && g < 65) { this.simRound(); g++; }
+          if (!c.season.finished) this.finalizeCups(c);
+          this.saveCareer(c);
+          this.render();
+        },
+        simCdbPhase() {
+          const c = this.state.career;
+          if (!c) return;
+          this.advanceCopaDoBrasilPhase(c);
+          this.saveCareer(c);
+          this.toast('Fase da Copa do Brasil simulada!');
+          this.render();
+        },
+        playCdbMatch(pIdx, tIdx) {
+          const c = this.state.career;
+          const cdb = c.season.cups.br_cdb;
+          const phase = cdb && cdb.phases[pIdx];
+          const tie = phase && phase.ties[tIdx];
+          if (!tie) return;
+          if (!tie.played) this.playCdbTie(c, tie, phase.twoLeg);
+          this.state.matchdayMatch = { ...tie.m1, lgId: 'br_cdb', round: pIdx + 1 };
+          this.state.tab = 'matchday';
+          this.saveCareer(c);
+          this.render();
+        },
+        playSingleMatch(lgId, round, h, a) {
+          const c = this.state.career;
+          if (!c || !c.season.leagues[lgId]) return;
+          const lg = c.season.leagues[lgId];
+          const target = lg.matches.find(x => x.round === round && x.h === h && x.a === a);
+          if (target && !target.played) this.simMatch(c, target, false);
+          // Always simulate ALL other pending matches in that round across all competitions
+          Object.entries(c.season.leagues).forEach(([id, other]) => {
+            const rNum = id === lgId ? round : Math.min(other.currentRound || 1, other.totalRounds || 1);
+            other.matches.forEach(m => { if (!m.played && m.round === rNum) this.simMatch(c, m, false); });
+            if (rNum >= other.currentRound && other.currentRound <= other.totalRounds) other.currentRound = rNum + 1;
+          });
+          if (target) this.state.matchdayMatch = { ...target, lgId };
+          if (Object.values(c.season.leagues).every(l => l.currentRound > l.totalRounds) && !c.season.finished) this.finalizeCups(c);
+          this.saveCareer(c);
+          this.toast('Rodada completa simulada!');
+          this.render();
+        },
+        nextSeason() {
+          const c = this.state.career;
+          if (!c || !c.season) return;
+          try {
+            const s = c.season;
+            if (!s.finished) this.finalizeCups(c);
+            c.history = c.history || [];
             const champNames = {};
-            Object.entries(s.champions).forEach(([k, id]) => {
-                champNames[k] = career.clubs[id] ? career.clubs[id].name : id;
-                if (career.clubs[id]) career.clubs[id].titles = (career.clubs[id].titles || 0) + 1;
+            Object.entries(s.champions || {}).forEach(([k, id]) => {
+              if (!id) return;
+              const cl = c.clubs[id];
+              champNames[k] = cl ? cl.name : id;
+              if (cl) cl.titles = (cl.titles || 0) + 1;
             });
-            career.history.push({ year: s.year, champions: champNames });
+            c.history.unshift({ year: s.year, champions: champNames });
 
-            // Compute BR promotions & relegations
             const newLeagues = {};
-            Object.values(career.clubs).forEach(c => { newLeagues[c.id] = c.league; });
+            Object.values(c.clubs).forEach(cl => { newLeagues[cl.id] = cl.league; });
 
-            const aSt = computeTable(s.leagues.br_a.teams, s.leagues.br_a.matches);
-            const bSt = computeTable(s.leagues.br_b.teams, s.leagues.br_b.matches);
+            const aSt = this.computeTable(s.leagues.br_a.teams, s.leagues.br_a.matches);
+            const bSt = this.computeTable(s.leagues.br_b.teams, s.leagues.br_b.matches);
             const aDown = aSt.slice(-4).map(r => r.id);
-            const bUp = [bSt[0].id, bSt[1].id, ...(s.cups.br_b_playoffs.winners || [])];
+            const bWin = (s.cups.br_b_playoffs && s.cups.br_b_playoffs.winners) || [];
+            const bUp = [bSt[0] && bSt[0].id, bSt[1] && bSt[1].id, ...bWin].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 4);
             const bDown = bSt.slice(-4).map(r => r.id);
             aDown.forEach(id => { newLeagues[id] = 'br_b'; });
             bUp.forEach(id => { newLeagues[id] = 'br_a'; });
@@ -850,434 +1107,480 @@
             cDown.forEach(id => { newLeagues[id] = 'br_d'; });
             dUp.forEach(id => { newLeagues[id] = 'br_c'; });
 
-            // Apply automatic strength evolution BEFORE reassigning leagues
-            applyStrengthEvolution(career, newLeagues);
+            this.applyStrengthEvolution(c, newLeagues);
 
-            Object.keys(newLeagues).forEach(id => { if (career.clubs[id]) career.clubs[id].league = newLeagues[id]; });
-            Object.values(career.clubs).forEach(c => {
-                c.fatigue = 0;
-                if (c.squad) c.squad.forEach(p => { p.gols = 0; p.jogos = 0; });
+            const DIV_CLAMPS = {
+              br_a: { min: 75, max: 88 },
+              br_b: { min: 68, max: 75 },
+              br_c: { min: 60, max: 68 },
+              br_d: { min: 45, max: 60 }
+            };
+
+            Object.keys(newLeagues).forEach(id => {
+              if (!c.clubs[id]) return;
+              const prevDiv = c.clubs[id].league;
+              const targetDiv = newLeagues[id];
+              c.clubs[id].league = targetDiv;
+              const cap = DIV_CLAMPS[targetDiv];
+              if (cap) {
+                let minStr = cap.min;
+                let maxStr = cap.max;
+                if (prevDiv === 'br_a' && targetDiv === 'br_b') {
+                  minStr = 70;
+                  maxStr = 75;
+                } else if (prevDiv === 'br_b' && targetDiv === 'br_c') {
+                  minStr = 60;
+                  maxStr = 68;
+                } else if (prevDiv === 'br_c' && targetDiv === 'br_d') {
+                  minStr = 45;
+                  maxStr = 60;
+                }
+                c.clubs[id].str = this.clamp(Number(c.clubs[id].str) || minStr, minStr, maxStr);
+              }
+            });
+            Object.values(c.clubs).forEach(cl => {
+              cl.fatigue = 0;
+              if (Array.isArray(cl.squad)) cl.squad.forEach(p => { p.gols = 0; p.jogos = 0; });
             });
 
-            const nextY = s.year + 1;
-            career.year = nextY;
-            career.season = createSeason(career, nextY);
-            saveCareer(career);
-            toast('Temporada ' + nextY + ' iniciada! Forças e divisões atualizadas.');
-        }
+            const ny = s.year + 1;
+            c.year = ny;
+            c.season = this.createSeason(c, ny);
+            this.state.matchdayMatch = null;
+            this.saveCareer(c);
+            this.toast('Temporada ' + ny + ' iniciada! Série C com ' + Object.values(c.clubs).filter(x => x.league === 'br_c').length + ' clubes.');
+            this.render();
+          } catch (err) {
+            showErr('Falha ao avançar temporada: ' + err.message);
+          }
+        },
+
+        // Navigation & Editor
+        goHome() { this.state.screen = 'home'; this.render(); },
+        openEditor() { this.state.ed.draftStr = this.loadCustomStr(); this.state.ed.search = ''; this.state.screen = 'editor'; this.render(); },
+        startWiz() { this.state.wiz.customStr = this.loadCustomStr(); this.state.screen = 'wizard'; this.state.wizStep = 1; this.render(); },
+        wizNext() { if (this.state.wizStep < 5) { this.state.wizStep++; this.render(); } },
+        wizPrev() { if (this.state.wizStep > 1) { this.state.wizStep--; this.render(); } },
+        wizCountry(ct) { this.state.wiz.country = ct; this.state.wiz.league = null; this.render(); },
+        wizLeague(lg) { this.state.wiz.league = lg; this.render(); },
+        wizClub(id) { this.state.wiz.clubId = id; this.render(); },
+        wizUpset(lv) { this.state.wiz.upset = lv; this.render(); },
+        wizSetStr(id, v) { this.state.wiz.customStr[id] = this.clamp(parseInt(v, 10) || 50, 1, 100); },
+        wizSaveStr() { if (this.saveCustomStr(this.state.wiz.customStr)) this.toast('Forças salvas no navegador!'); },
+        wizResetStr() { this.state.wiz.customStr = {}; this.toast('Forças restauradas.'); this.render(); },
+        launch() {
+          const w = this.state.wiz, clubs = {};
+          BASE_CLUBS.forEach(c => {
+            const s = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
+            clubs[c.id] = { ...c, str: s, titles: 0, fatigue: 0, squad: this.genSquad(s) };
+          });
+          const career = {
+            id: 'c_' + Date.now(), name: (w.name || 'Carreira 2027').trim(),
+            userClubId: w.clubId, year: 2027, upsetLevel: w.upset,
+            autoEvo: { enabled: true, weight: 1.0 },
+            clubs, history: [], evoHistory: [], season: null
+          };
+          career.season = this.createSeason(career, 2027);
+          this.saveCareer(career);
+          this.state.career = career;
+          this.state.league = clubs[w.clubId].league;
+          this.state.screen = 'game';
+          this.state.tab = 'overview';
+          this.toast('Carreira 2027 iniciada!');
+          this.render();
+        },
+        loadCareer(id) {
+          const found = this.loadCareers().find(x => x.id === id);
+          if (!found) return;
+          found.autoEvo = found.autoEvo || { enabled: true, weight: 1.0 };
+          found.evoHistory = found.evoHistory || [];
+          this.state.career = found;
+          this.state.league = (found.clubs[found.userClubId] && found.clubs[found.userClubId].league) || 'br_a';
+          this.state.screen = 'game';
+          this.state.tab = 'overview';
+          this.render();
+        },
+        delCareer(id) {
+          this.confirm('Excluir carreira', 'Remover esta carreira salva do navegador?', () => {
+            const list = this.loadCareers().filter(x => x.id !== id);
+            localStorage.setItem(STORAGE_CAREERS, JSON.stringify(list));
+            this.toast('Carreira removida.');
+            this.render();
+          });
+        },
+        setTab(t) { this.state.tab = t; this.render(); },
+        setLeague(l) { this.state.league = l; this.render(); },
+        setEdCountry(ct) { this.state.ed.country = ct; this.state.ed.search = ''; this.render(); },
+        setEdLeague(lg) { this.state.ed.league = lg; this.render(); },
+        setClubStr(id, v, isCareer) {
+          const n = this.clamp(parseInt(v, 10) || 1, 1, 100);
+          if (isCareer && this.state.career && this.state.career.clubs[id]) this.state.career.clubs[id].str = n;
+          this.state.ed.draftStr[id] = n;
+        },
+        bulkStr(isCareer, d) {
+          const ed = this.state.ed, q = (ed.search || '').trim().toLowerCase();
+          const src = (isCareer && this.state.career) ? Object.values(this.state.career.clubs) : BASE_CLUBS;
+          src.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country === ed.country && c.league === ed.league)).forEach(c => {
+            const cur = isCareer ? c.str : (ed.draftStr[c.id] !== undefined ? ed.draftStr[c.id] : c.str);
+            const nxt = this.clamp(cur + d, 1, 100);
+            if (isCareer && this.state.career) this.state.career.clubs[c.id].str = nxt;
+            ed.draftStr[c.id] = nxt;
+          });
+          if (isCareer && this.state.career) this.saveCareer(this.state.career);
+          this.toast('Forças ajustadas em ' + (d > 0 ? '+' + d : d) + '.');
+          this.render();
+        },
+        resetStr(isCareer) {
+          const ed = this.state.ed, q = (ed.search || '').trim().toLowerCase();
+          BASE_CLUBS.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country === ed.country && c.league === ed.league)).forEach(c => {
+            if (isCareer && this.state.career && this.state.career.clubs[c.id]) this.state.career.clubs[c.id].str = c.str;
+            delete ed.draftStr[c.id];
+          });
+          if (isCareer && this.state.career) this.saveCareer(this.state.career);
+          this.toast('Forças restauradas.');
+          this.render();
+        },
+        saveStr(isCareer) {
+          this.saveCustomStr(this.state.ed.draftStr);
+          if (isCareer && this.state.career) this.saveCareer(this.state.career);
+          this.toast('Salvo no navegador!');
+          this.render();
+        },
+        manualSave() {
+          if (this.state.career && this.saveCareer(this.state.career)) {
+            this.toast('Salvo às ' + this.state.lastSaved + '!');
+            this.render();
+          }
+        },
+        toggleEvo(en) { this.state.career.autoEvo.enabled = !!en; this.saveCareer(this.state.career); this.toast('Evolução automática ' + (en ? 'ativada' : 'pausada') + '.'); },
+        setEvoWeight(v) { this.state.career.autoEvo.weight = this.clamp((parseInt(v, 10) || 100) / 100, 0.2, 2.0); this.saveCareer(this.state.career); this.render(); },
+        setUpset(lv) { this.state.career.upsetLevel = lv; this.saveCareer(this.state.career); this.toast('Zebras: ' + lv); this.render(); },
+        exportJSON() {
+          if (!this.state.career) return;
+          const blob = new Blob([JSON.stringify(this.state.career, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'football-sim-2027-' + this.state.career.year + '.json';
+          a.click();
+        },
+        importJSON(e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = (ev) => {
+            try {
+              const obj = JSON.parse(ev.target.result);
+              if (!obj || !obj.clubs || !obj.season) throw new Error('inválido');
+              this.saveCareer(obj);
+              this.state.career = obj;
+              this.state.screen = 'game';
+              this.state.tab = 'overview';
+              this.toast('Backup importado!');
+              this.render();
+            } catch (err) { showErr('Arquivo JSON inválido.'); }
+          };
+          r.readAsText(f);
+        },
 
         // ============================================================
-        // 5. STATE & UI RENDERING
+        // RENDERERS
         // ============================================================
-        const state = {
-            screen: 'home', // home | editor | wizard | game
-            wizStep: 1,
-            wiz: { name: 'Carreira 2027', country: 'Brasil', league: 'br_a', clubId: 'br_int', upset: 'realista', customStr: loadCustomStr() },
-            ed: { country: 'Brasil', league: 'br_a', search: '', draftStr: loadCustomStr() },
-            career: null,
-            lastSaved: null,
-            tab: 'overview',
-            league: 'br_a',
-            matchdayMatch: null
-        };
+        renderEditor(isCareer) {
+          const ed = this.state.ed;
+          const countries = Array.from(new Set(BASE_CLUBS.map(c => c.country)));
+          const src = (isCareer && this.state.career) ? Object.values(this.state.career.clubs) : BASE_CLUBS;
+          const leagues = Array.from(new Set(src.filter(c => c.country === ed.country).map(c => c.league)));
+          if (!leagues.includes(ed.league)) ed.league = leagues[0];
+          const q = (ed.search || '').trim().toLowerCase();
+          const list = src.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country === ed.country && c.league === ed.league));
 
-        function findNextUserMatch(career) {
-            const club = career.clubs[career.userClubId];
-            const lg = career.season.leagues[club.league];
-            if (!lg) return null;
-            const m = lg.matches.find(x => !x.played && (x.h === club.id || x.a === club.id));
-            return m ? { lgId: club.league, match: m } : null;
-        }
+          return '<div class="card p-4 mb-4">' +
+            '<div class="flex wrap between items-center gap-2 mb-3">' +
+            '<div><h3 style="font-size:18px;font-weight:800;">Editor de Forças</h3><div class="muted" style="font-size:12px;">' + (isCareer ? 'Edita a carreira atual e salva no navegador.' : 'Edita os padrões para novas carreiras.') + '</div></div>' +
+            '<div class="flex wrap gap-2">' +
+            '<button class="btn btn-ghost" onclick="FS.bulkStr(' + isCareer + ',5)">+5</button>' +
+            '<button class="btn btn-ghost" onclick="FS.bulkStr(' + isCareer + ',-5)">-5</button>' +
+            '<button class="btn btn-ghost" onclick="FS.resetStr(' + isCareer + ')">Restaurar</button>' +
+            '<button class="btn btn-primary" onclick="FS.saveStr(' + isCareer + ')">Salvar no Navegador</button>' +
+            '</div></div>' +
+            '<div class="flex wrap gap-2 mb-3">' +
+            countries.map(ct => '<button class="btn ' + (ed.country === ct ? 'btn-primary' : 'btn-ghost') + '" onclick="FS.setEdCountry(\'' + ct + '\')">' + ct + '</button>').join('') +
+            '</div>' +
+            '<div class="flex wrap gap-2 mb-3">' +
+            leagues.map(lg => '<button class="btn ' + (ed.league === lg ? 'btn-cyan' : 'btn-ghost') + '" onclick="FS.setEdLeague(\'' + lg + '\')">' + (LEAGUE_META[lg] ? LEAGUE_META[lg].short : lg) + '</button>').join('') +
+            '</div>' +
+            '<input class="input mb-3" placeholder="Buscar clube..." value="' + this.esc(ed.search) + '" oninput="FS.state.ed.search=this.value;FS.render();" />' +
+            '<div class="grid g-2 scroll-y">' +
+            list.map(c => {
+              const val = isCareer ? c.str : (ed.draftStr[c.id] !== undefined ? ed.draftStr[c.id] : c.str);
+              return '<div class="card p-4 flex items-center gap-2" style="background:var(--bg-1);">' +
+                this.badge(c, 26) +
+                '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + this.esc(c.name) + '</div>' +
+                '<div class="muted" style="font-size:11px;">' + (LEAGUE_META[c.league] ? LEAGUE_META[c.league].short : c.league) + '</div></div>' +
+                '<input type="range" min="1" max="100" value="' + val + '" style="width:90px;" oninput="FS.setClubStr(\'' + c.id + '\',this.value,' + isCareer + ');this.nextElementSibling.value=this.value;" />' +
+                '<input type="number" min="1" max="100" value="' + val + '" class="input center" style="width:54px;padding:4px;" onchange="FS.setClubStr(\'' + c.id + '\',this.value,' + isCareer + ');this.previousElementSibling.value=this.value;" />' +
+                '</div>';
+            }).join('') +
+            '</div></div>';
+        },
 
-        function renderStrengthEditor(isCareer) {
-            const ed = state.ed;
-            const countries = [...new Set(BASE_CLUBS.map(c => c.country))];
-            const leagues = [...new Set(BASE_CLUBS.filter(c => c.country === ed.country).map(c => c.league))];
-            if (!leagues.includes(ed.league)) ed.league = leagues[0];
-            const q = (ed.search || '').trim().toLowerCase();
-            const source = (isCareer && state.career) ? Object.values(state.career.clubs) : BASE_CLUBS;
-            const list = source.filter(c => q ? (c.name.toLowerCase().includes(q) || c.short.toLowerCase().includes(q)) : (c.country === ed.country && c.league === ed.league))
-                .sort((a,b) => a.name.localeCompare(b.name));
-
-            return '<div class="grid gap-3">' +
-                '<div class="flex wrap between items-center gap-2">' +
-                    '<div><h2 style="font-size:20px;font-weight:900;">Editor de Forças (1–100)</h2><div class="muted" style="font-size:12px;">' + (isCareer ? 'Edite os clubes da carreira ativa.' : 'Edite o padrão para novas carreiras.') + '</div></div>' +
-                    '<div class="flex wrap gap-2">' +
-                        '<button class="btn btn-ghost" onclick="FS.bulkStr('+isCareer+',-5)">-5</button>' +
-                        '<button class="btn btn-ghost" onclick="FS.bulkStr('+isCareer+',5)">+5</button>' +
-                        '<button class="btn btn-ghost" onclick="FS.resetStr('+isCareer+')">Restaurar</button>' +
-                        '<button class="btn btn-primary" onclick="FS.saveStr('+isCareer+')">Salvar no Navegador</button>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="card p-4 grid gap-2">' +
-                    '<div class="flex wrap between gap-2">' +
-                        '<div class="flex wrap gap-2">' + countries.map(ct => '<button class="btn '+(ed.country===ct&&!q?'btn-primary':'btn-ghost')+'" onclick="FS.setEdCountry(\''+ct+'\')">'+ct+'</button>').join('') + '</div>' +
-                        '<input id="ed-search" class="input" style="max-width:240px;" value="'+esc(ed.search)+'" placeholder="Buscar clube...">' +
-                    '</div>' +
-                    (!q ? '<div class="flex wrap gap-2">' + leagues.map(lg => '<button class="btn '+(ed.league===lg?'btn-cyan':'btn-ghost')+'" onclick="FS.setEdLeague(\''+lg+'\')">'+(LEAGUE_META[lg]?LEAGUE_META[lg].short:lg)+'</button>').join('') + '</div>' : '') +
-                '</div>' +
-                '<div class="grid g-3 scroll-y">' +
-                    list.map(c => {
-                        const v = isCareer ? c.str : (ed.draftStr[c.id] !== undefined ? ed.draftStr[c.id] : c.str);
-                        return '<div class="card p-4" style="padding:12px;">' +
-                            '<div class="flex between items-center gap-2 mb-3">' +
-                                '<div class="flex items-center gap-2" style="min-width:0;">' + badgeSvg(c, 28) + '<span style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(c.name)+'</span></div>' +
-                                '<input type="number" min="1" max="100" value="'+v+'" class="input" style="width:64px;text-align:center;font-weight:800;" onchange="FS.setClubStr(\''+c.id+'\',this.value,'+isCareer+')">' +
-                            '</div>' +
-                            '<input type="range" min="1" max="100" value="'+v+'" style="width:100%;accent-color:#10b981;" oninput="FS.setClubStr(\''+c.id+'\',this.value,'+isCareer+')">' +
-                        '</div>';
-                    }).join('') +
-                '</div>' +
+        renderHome() {
+          const careers = this.loadCareers();
+          return '<div style="max-width:980px;margin:0 auto;padding:34px 16px;">' +
+            '<div class="center mb-4">' +
+            '<span class="pill" style="color:var(--emerald-2);border-color:rgba(16,185,129,0.4);">TEMPORADA 2027 • SÉRIE C → 2028 (28 CLUBES)</span>' +
+            '<h1 style="font-size:clamp(32px,6vw,54px);font-weight:900;margin:12px 0 8px;">Football Sim <span class="emerald">2027</span></h1>' +
+            '<p class="muted" style="max-width:640px;margin:0 auto 22px;font-size:14px;">Simulador realista com as 4 divisões exatas do Brasil (96 clubes na Série D), Copa do Brasil completa, Libertadores, Sul-Americana, Champions League (36), Intercontinental, Super Mundial e evolução automática de forças.</p>' +
+            '<div class="flex wrap gap-2" style="justify-content:center;">' +
+            '<button class="btn btn-primary" style="padding:12px 22px;font-size:14px;" onclick="FS.startWiz()">+ Nova Carreira 2027</button>' +
+            '<button class="btn btn-amber" style="padding:12px 22px;font-size:14px;" onclick="FS.openEditor()">Editor de Forças</button>' +
+            '</div></div>' +
+            (careers.length ? '<div class="card p-4 mt-3"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Carreiras Salvas (' + careers.length + ')</h3><div class="grid g-2">' +
+              careers.map(c => {
+                const cl = c.clubs && c.clubs[c.userClubId];
+                return '<div class="card p-4 flex between items-center gap-2" style="background:var(--bg-1);">' +
+                  '<div class="flex items-center gap-2">' + this.badge(cl, 32) +
+                  '<div><div style="font-weight:800;font-size:14px;">' + this.esc(c.name) + '</div>' +
+                  '<div class="muted" style="font-size:12px;">' + this.esc(cl ? cl.name : '') + ' • ' + c.year + '</div></div></div>' +
+                  '<div class="flex gap-2">' +
+                  '<button class="btn btn-primary" onclick="FS.loadCareer(\'' + c.id + '\')">Continuar</button>' +
+                  '<button class="btn btn-danger" onclick="FS.delCareer(\'' + c.id + '\')">X</button>' +
+                  '</div></div>';
+              }).join('') + '</div></div>' : '') +
             '</div>';
-        }
+        },
 
-        function renderTable(lgId, limit) {
-            const c = state.career;
-            const lg = c.season.leagues[lgId];
-            if (!lg) return '<div class="muted">Competição indisponível.</div>';
-            const rows = computeTable(lg.teams, lg.matches).slice(0, limit || 999);
-            return '<div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Clube</th><th class="center">J</th><th class="center">V</th><th class="center">E</th><th class="center">D</th><th class="center">SG</th><th class="center">PTS</th></tr></thead><tbody>' +
-                rows.map((r, i) => {
-                    const cl = c.clubs[r.id];
-                    let cls = '';
-                    if (lgId === 'br_a') cls = i < 4 ? 'zone-a-1' : i < 6 ? 'zone-a-2' : i >= 16 ? 'zone-a-4' : '';
-                    else if (lgId === 'br_b') cls = i < 2 ? 'zone-b-1' : i < 6 ? 'zone-b-2' : i >= 16 ? 'zone-b-4' : '';
-                    else if (lgId === 'eu_cl') cls = i < 8 ? 'zone-eu-1' : i < 24 ? 'zone-eu-2' : '';
-                    return '<tr class="'+cls+'" style="'+(r.id===c.userClubId?'background:rgba(16,185,129,0.12);':'')+'">' +
-                        '<td class="muted" style="font-weight:700;">'+(i+1)+'</td>' +
-                        '<td><div class="flex items-center gap-2">'+badgeSvg(cl,20)+'<span style="font-weight:700;">'+esc(cl?cl.name:r.id)+'</span></div></td>' +
-                        '<td class="center">'+r.j+'</td><td class="center">'+r.v+'</td><td class="center">'+r.e+'</td><td class="center">'+r.d+'</td>' +
-                        '<td class="center">'+(r.sg>0?'+'+r.sg:r.sg)+'</td>' +
-                        '<td class="center emerald" style="font-weight:900;">'+r.pts+'</td></tr>';
-                }).join('') + '</tbody></table></div>';
-        }
+        renderWizard() {
+          const w = this.state.wiz, step = this.state.wizStep;
+          const countries = Array.from(new Set(BASE_CLUBS.map(c => c.country)));
+          const leagues = Array.from(new Set(BASE_CLUBS.filter(c => c.country === w.country).map(c => c.league)));
+          if (!w.league || !leagues.includes(w.league)) w.league = leagues[0];
+          const clubsInLg = BASE_CLUBS.filter(c => c.country === w.country && c.league === w.league);
+          const selClub = BASE_CLUBS.find(c => c.id === w.clubId) || BASE_CLUBS[0];
 
-        function renderMatchdayTab() {
-            const c = state.career;
-            const next = findNextUserMatch(c);
-            const active = state.matchdayMatch || (next ? { ...next.match, lgId: next.lgId } : null);
-            if (!active) {
-                return '<div class="card p-5"><h2 style="font-size:18px;font-weight:900;">Simulação Jogo a Jogo</h2><p class="muted mt-3">Não há próximas partidas pendentes para o seu clube nesta temporada.</p></div>';
-            }
-            const h = c.clubs[active.h], a = c.clubs[active.a];
-            return '<div class="grid gap-3">' +
-                '<div class="pitch-box">' +
-                    '<div class="flex between items-center wrap gap-2 mb-3">' +
-                        '<span class="pill">'+(LEAGUE_META[active.lgId]?LEAGUE_META[active.lgId].name:'Liga')+' • Rodada '+active.round+'</span>' +
-                        '<div class="flex gap-2">' +
-                            (!active.played ? '<button class="btn btn-primary" onclick="FS.playSingleMatch(\''+active.lgId+'\','+active.round+',\''+active.h+'\',\''+active.a+'\')">▶ Simular Esta Partida</button>' : '<span class="pill emerald">Encerrada</span>') +
-                            '<button class="btn btn-ghost" onclick="FS.clearMatchday()">Próximo Jogo do Clube</button>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="flex between items-center wrap gap-3" style="padding:10px 0;">' +
-                        '<div class="flex items-center gap-3">'+badgeSvg(h,48)+'<div><div style="font-size:18px;font-weight:900;">'+esc(h.name)+'</div><div class="muted" style="font-size:12px;">Força '+h.str+' • Fadiga '+(h.fatigue||0)+'%</div></div></div>' +
-                        '<div style="font-size:34px;font-weight:900;letter-spacing:2px;" class="emerald">'+(active.played ? active.gh+' - '+active.ga : 'vs')+'</div>' +
-                        '<div class="flex items-center gap-3" style="text-align:right;"><div><div style="font-size:18px;font-weight:900;">'+esc(a.name)+'</div><div class="muted" style="font-size:12px;">Força '+a.str+' • Fadiga '+(a.fatigue||0)+'%</div></div>'+badgeSvg(a,48)+'</div>' +
-                    '</div>' +
-                    (active.stats ? '<div class="grid g-4 mt-3">' +
-                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">Posse de Bola</div><div style="font-weight:800;">'+active.stats.possH+'% - '+active.stats.possA+'%</div></div>' +
-                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">Finalizações</div><div style="font-weight:800;">'+active.stats.shotsH+' - '+active.stats.shotsA+'</div></div>' +
-                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">xG Estimado</div><div style="font-weight:800;">'+active.stats.xgH+' - '+active.stats.xgA+'</div></div>' +
-                        '<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">Zebras</div><div style="font-weight:800;text-transform:capitalize;">'+c.upsetLevel+'</div></div>' +
-                    '</div>' : '') +
-                '</div>' +
-                '<div class="card p-4"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Eventos da Partida (Minuto a Minuto)</h3>' +
-                    (active.events && active.events.length ? active.events.map(ev =>
-                        '<div class="flex between items-center" style="padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">' +
-                            '<div><strong class="'+(ev.type==='GOL'?'emerald':ev.type==='VERMELHO'?'rose':'amber')+'">'+ev.min+'\' '+ev.type+'</strong> • '+esc(ev.player)+'</div>' +
-                            '<span class="pill">'+esc(ev.club)+'</span>' +
-                        '</div>'
-                    ).join('') : '<div class="muted" style="font-size:13px;">Clique em "Simular Esta Partida" para gerar os eventos.</div>') +
-                '</div>' +
-            '</div>';
-        }
+          let body = '';
+          if (step === 1) {
+            body = '<h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">Etapa 1 — Nome da Carreira</h3>' +
+              '<input class="input" value="' + this.esc(w.name) + '" oninput="FS.state.wiz.name=this.value;" placeholder="Ex.: Rumo ao Topo 2027" />';
+          } else if (step === 2) {
+            body = '<h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">Etapa 2 — Escolher País e Clube</h3>' +
+              '<div class="flex wrap gap-2 mb-3">' + countries.map(ct => '<button class="btn ' + (w.country === ct ? 'btn-primary' : 'btn-ghost') + '" onclick="FS.wizCountry(\'' + ct + '\')">' + ct + '</button>').join('') + '</div>' +
+              '<div class="flex wrap gap-2 mb-3">' + leagues.map(lg => '<button class="btn ' + (w.league === lg ? 'btn-cyan' : 'btn-ghost') + '" onclick="FS.wizLeague(\'' + lg + '\')">' + (LEAGUE_META[lg] ? LEAGUE_META[lg].short : lg) + '</button>').join('') + '</div>' +
+              '<div class="grid g-3 scroll-y">' + clubsInLg.map(c => '<button class="card p-4 flex items-center gap-2" style="text-align:left;background:' + (w.clubId === c.id ? 'rgba(16,185,129,0.16)' : 'var(--bg-1)') + ';border-color:' + (w.clubId === c.id ? 'var(--emerald)' : 'var(--border)') + ';" onclick="FS.wizClub(\'' + c.id + '\')">' +
+                this.badge(c, 28) + '<div><div style="font-weight:700;font-size:13px;">' + this.esc(c.name) + '</div><div class="muted" style="font-size:11px;">Força ' + (w.customStr[c.id] || c.str) + '</div></div></button>').join('') + '</div>';
+          } else if (step === 3) {
+            body = '<div class="flex wrap between items-center gap-2 mb-3"><h3 style="font-size:18px;font-weight:800;">Etapa 3 — Editar Forças</h3>' +
+              '<div class="flex gap-2"><button class="btn btn-ghost" onclick="FS.wizResetStr()">Restaurar</button><button class="btn btn-primary" onclick="FS.wizSaveStr()">Salvar no Navegador</button></div></div>' +
+              '<div class="grid g-2 scroll-y">' + clubsInLg.map(c => {
+                const v = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
+                return '<div class="card p-4 flex items-center gap-2" style="background:var(--bg-1);">' + this.badge(c, 24) +
+                  '<div style="flex:1;font-size:13px;font-weight:700;">' + this.esc(c.name) + '</div>' +
+                  '<input type="range" min="1" max="100" value="' + v + '" style="width:90px;" oninput="FS.wizSetStr(\'' + c.id + '\',this.value);this.nextElementSibling.textContent=this.value;" />' +
+                  '<strong style="width:26px;text-align:right;">' + v + '</strong></div>';
+              }).join('') + '</div>';
+          } else if (step === 4) {
+            body = '<h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">Etapa 4 — Nível de Zebras</h3><div class="grid g-3">' +
+              [['baixa','Zebras Baixas','Favoritos vencem com mais frequência.'],['realista','Zebras Realistas','Equilíbrio entre força e imprevisibilidade.'],['alta','Zebras Altas','Alta imprevisibilidade e surpresas.']].map(([k, t, d]) =>
+                '<button class="card p-4" style="text-align:left;background:' + (w.upset === k ? 'rgba(16,185,129,0.16)' : 'var(--bg-1)') + ';border-color:' + (w.upset === k ? 'var(--emerald)' : 'var(--border)') + ';" onclick="FS.wizUpset(\'' + k + '\')">' +
+                '<div style="font-weight:800;font-size:15px;margin-bottom:4px;">' + t + '</div><div class="muted" style="font-size:12px;">' + d + '</div></button>').join('') + '</div>';
+          } else {
+            body = '<h3 style="font-size:18px;font-weight:800;margin-bottom:10px;">Etapa 5 — Iniciar Temporada 2027</h3>' +
+              '<div class="card p-4 flex items-center gap-3" style="background:var(--bg-1);">' + this.badge(selClub, 48) +
+              '<div><div style="font-size:18px;font-weight:900;">' + this.esc(selClub.name) + '</div>' +
+              '<div class="muted" style="font-size:13px;">Carreira: ' + this.esc(w.name) + ' • Zebras: ' + w.upset + '</div></div></div>';
+          }
 
-        function renderEvolutionTab() {
-            const c = state.career;
-            const latest = c.evoHistory[0];
-            return '<div class="grid gap-3">' +
-                '<div class="card p-4">' +
-                    '<h2 style="font-size:18px;font-weight:900;">Evolução Automática de Forças (Brasil + Torneios do Clube)</h2>' +
-                    '<p class="muted" style="font-size:12px;margin-top:4px;">Ao subir de divisão (D→C, C→B, B→A), o clube converge para a faixa da nova divisão. Permanecer melhora/piora pelo desempenho; cair reduz a força. Copas (Copa do Brasil, Libertadores, Sul-Americana, Recopa e Mundiais) também impactam.</p>' +
-                '</div>' +
-                (!latest || !latest.entries.length ? '<div class="card p-4 muted">Conclua uma temporada e avance para ver o relatório de evolução de forças.</div>' :
-                '<div class="card p-4"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Última Atualização — Temporada '+latest.year+'</h3>' +
-                    latest.entries.map(e =>
-                        '<div class="flex between items-center" style="padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">' +
-                            '<div><strong style="color:'+(e.isUser?'#34d399':'#e6edf7')+';">'+esc(e.clubName)+'</strong> <span class="muted" style="font-size:12px;">— '+esc(e.reason)+'</span></div>' +
-                            '<div style="font-weight:800;">'+e.oldStr+' → <span class="'+(e.diff>=0?'emerald':'rose')+'">'+e.newStr+' ('+(e.diff>=0?'+'+e.diff:e.diff)+')</span></div>' +
-                        '</div>'
-                    ).join('') +
-                '</div>') +
-            '</div>';
-        }
+          return '<div style="max-width:900px;margin:0 auto;padding:24px 16px;">' +
+            '<div class="flex between items-center mb-4"><button class="btn btn-ghost" onclick="FS.goHome()">← Início</button><span class="pill">Passo ' + step + ' de 5</span></div>' +
+            '<div class="card p-5">' + body +
+            '<div class="flex between mt-3">' +
+            '<button class="btn btn-ghost" onclick="FS.wizPrev()" ' + (step === 1 ? 'disabled style="opacity:.4"' : '') + '>Anterior</button>' +
+            (step < 5 ? '<button class="btn btn-primary" onclick="FS.wizNext()">Próximo →</button>' : '<button class="btn btn-primary" onclick="FS.launch()">Iniciar Carreira 2027</button>') +
+            '</div></div></div>';
+        },
 
-        function renderGameTab() {
-            const c = state.career;
-            const club = c.clubs[c.userClubId];
-            const s = c.season;
+        renderCopaPanel(c) {
+          const cdb = c.season.cups.br_cdb;
+          if (!cdb || !Array.isArray(cdb.phases)) return '<div class="card p-4 muted">Copa do Brasil não inicializada.</div>';
+          const cur = cdb.phases[cdb.currentPhase];
+          let h = '<div class="card p-4 mb-3 flex wrap between items-center gap-2">' +
+            '<div><h3 style="font-size:18px;font-weight:800;">Copa do Brasil ' + c.year + '</h3>' +
+            '<div class="muted" style="font-size:12px;">' + (cdb.done ? 'Campeão: ' + this.esc(c.clubs[cdb.champion] ? c.clubs[cdb.champion].name : '-') : 'Fase atual: ' + this.esc(cur ? cur.name : '-')) + '</div></div>' +
+            (cdb.done ? '' : '<button class="btn btn-primary" onclick="FS.simCdbPhase()">Simular Fase / Rodada da Copa do Brasil</button>') + '</div>';
+          cdb.phases.slice().reverse().forEach((ph, rIdx) => {
+            const pIdx = cdb.phases.length - 1 - rIdx;
+            h += '<div class="card p-4 mb-3"><div class="flex between items-center mb-2"><strong>' + this.esc(ph.name) + '</strong><span class="pill">' + (ph.twoLeg ? 'Ida e Volta' : 'Jogo Único') + '</span></div>' +
+              '<div class="grid g-2">' +
+              ph.ties.map((t, tIdx) => {
+                const hc = c.clubs[t.h], ac = c.clubs[t.a];
+                const sc = t.played ? (t.aggH + ' x ' + t.aggA + (t.pens ? ' (pên. ' + t.pens + ')' : '')) : 'Pendente';
+                return '<div class="card p-4" style="background:var(--bg-1);">' +
+                  '<div style="font-weight:700;font-size:13px;">' + this.esc(hc ? hc.name : t.h) + ' vs ' + this.esc(ac ? ac.name : t.a) + '</div>' +
+                  '<div class="muted" style="font-size:12px;margin:4px 0 8px;">' + sc + (t.winner ? ' • Passou: <strong class="emerald">' + this.esc(c.clubs[t.winner] ? c.clubs[t.winner].short : t.winner) + '</strong>' : '') + '</div>' +
+                  '<button class="btn btn-cyan" onclick="FS.playCdbMatch(' + pIdx + ',' + tIdx + ')">' + (t.played ? 'Ver no Jogo a Jogo' : 'Simular no Jogo a Jogo') + '</button>' +
+                  '</div>';
+              }).join('') + '</div></div>';
+          });
+          return h;
+        },
 
-            if (state.tab === 'overview') {
-                const lg = s.leagues[club.league];
-                const st = lg ? computeTable(lg.teams, lg.matches) : [];
-                const pos = st.findIndex(r => r.id === club.id) + 1;
-                const my = st.find(r => r.id === club.id) || { pts: 0, j: 0 };
-                const next = findNextUserMatch(c);
-                return '<div class="grid gap-3">' +
-                    '<div class="grid g-4">' +
-                        '<div class="card p-4 flex items-center gap-3">'+badgeSvg(club,44)+'<div><div style="font-weight:900;">'+esc(club.name)+'</div><div class="emerald" style="font-size:12px;font-weight:700;">Força '+club.str+'</div></div></div>' +
-                        '<div class="card p-4"><div class="muted" style="font-size:11px;">Posição</div><div class="emerald" style="font-size:26px;font-weight:900;">'+(pos?pos+'º':'-')+'</div><div class="muted" style="font-size:12px;">'+my.pts+' pts • '+my.j+' J</div></div>' +
-                        '<div class="card p-4"><div class="muted" style="font-size:11px;">Próximo Jogo</div><div style="font-weight:800;margin-top:4px;">'+(next ? c.clubs[next.match.h].short+' x '+c.clubs[next.match.a].short+' (R'+next.match.round+')' : 'Fim de temporada')+'</div><button class="btn btn-cyan mt-3" onclick="FS.setTab(\'matchday\')">Jogo a Jogo →</button></div>' +
-                        '<div class="card p-4"><div class="muted" style="font-size:11px;">Títulos</div><div class="amber" style="font-size:26px;font-weight:900;">'+(club.titles||0)+'</div><div class="muted" style="font-size:12px;">Evolução: '+(c.autoEvo.enabled?'Ativa':'Pausada')+'</div></div>' +
-                    '</div>' +
-                    '<div class="card p-4"><h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">Classificação — '+(LEAGUE_META[club.league]?LEAGUE_META[club.league].name:'')+'</h3>'+renderTable(club.league, 8)+'</div>' +
+        renderGame() {
+          const c = this.state.career, s = c.season, club = c.clubs[c.userClubId];
+          const tab = this.state.tab;
+          const navItems = [
+            ['overview','Visão Geral'],['matchday','Jogo a Jogo'],['standings','Classificações'],
+            ['copa','Copa do Brasil'],['squad','Elenco'],['evolution','Evolução Forças'],
+            ['editor','Editor de Forças'],['history','Histórico'],['settings','Configurações']
+          ];
+          const lgObj = s.leagues[this.state.league] || s.leagues.br_a;
+          let content = '';
+
+          if (tab === 'overview') {
+            const myLg = s.leagues[club.league];
+            const myRound = myLg && myLg.rounds && myLg.rounds[myLg.currentRound - 1];
+            const nextM = myRound ? myRound.find(m => m.h === club.id || m.a === club.id) : null;
+            content = '<div class="grid g-4 mb-4">' +
+              '<div class="card p-4"><div class="muted" style="font-size:11px;">CLUBE</div><div style="font-weight:800;font-size:16px;">' + this.esc(club.name) + '</div></div>' +
+              '<div class="card p-4"><div class="muted" style="font-size:11px;">DIVISÃO</div><div style="font-weight:800;font-size:16px;">' + (LEAGUE_META[club.league] ? LEAGUE_META[club.league].short : club.league) + '</div></div>' +
+              '<div class="card p-4"><div class="muted" style="font-size:11px;">FORÇA ATUAL</div><div class="emerald" style="font-weight:900;font-size:20px;">' + club.str + '</div></div>' +
+              '<div class="card p-4"><div class="muted" style="font-size:11px;">TÍTULOS</div><div class="amber" style="font-weight:900;font-size:20px;">' + (club.titles || 0) + '</div></div>' +
+              '</div>' +
+              '<div class="pitch-box mb-4">' +
+              '<div class="flex wrap between items-center gap-2">' +
+              '<div><div class="pill mb-2">PRÓXIMA PARTIDA • TEMPORADA ' + c.year + '</div>' +
+              (nextM ? '<div style="font-size:19px;font-weight:900;">' + this.esc(c.clubs[nextM.h].name) + ' vs ' + this.esc(c.clubs[nextM.a].name) + '</div><div class="muted" style="font-size:12px;">Rodada ' + nextM.round + ' • Ao simular, toda a rodada é simulada junto</div>' : '<div style="font-size:16px;font-weight:800;">Fase de liga concluída</div>') +
+              '</div>' +
+              (nextM ? '<button class="btn btn-primary" onclick="FS.playSingleMatch(\'' + club.league + '\',' + nextM.round + ',\'' + nextM.h + '\',\'' + nextM.a + '\')">Simular Jogo a Jogo (Rodada Completa)</button>' : '<button class="btn btn-amber" onclick="FS.nextSeason()">Avançar Temporada ' + (c.year + 1) + ' →</button>') +
+              '</div></div>' +
+              (s.finished ? '<div class="card p-4"><h3 style="font-weight:800;margin-bottom:8px;">Campeões ' + s.year + '</h3><div class="grid g-3">' +
+                Object.entries(s.champions).map(([k, id]) => '<div class="card p-4" style="background:var(--bg-1);"><div class="muted" style="font-size:11px;">' + (LEAGUE_META[k] ? LEAGUE_META[k].short : k) + '</div><div style="font-weight:800;">' + this.esc(c.clubs[id] ? c.clubs[id].name : '-') + '</div></div>').join('') +
+                '</div></div>' : '');
+          } else if (tab === 'matchday') {
+            const m = this.state.matchdayMatch;
+            if (!m) {
+              const myLg = s.leagues[club.league];
+              const myRound = myLg && myLg.rounds && myLg.rounds[myLg.currentRound - 1];
+              const nextM = myRound ? myRound.find(x => x.h === club.id || x.a === club.id) : null;
+              content = '<div class="card p-5 center"><h3 style="font-weight:800;margin-bottom:8px;">Central Jogo a Jogo</h3>' +
+                '<p class="muted mb-3">Simule a partida do seu clube com eventos minuto a minuto. Todas as outras partidas da mesma rodada também serão simuladas automaticamente.</p>' +
+                (nextM ? '<button class="btn btn-primary" onclick="FS.playSingleMatch(\'' + club.league + '\',' + nextM.round + ',\'' + nextM.h + '\',\'' + nextM.a + '\')">Simular ' + this.esc(c.clubs[nextM.h].short) + ' x ' + this.esc(c.clubs[nextM.a].short) + '</button>' : '<button class="btn btn-ghost" onclick="FS.setTab(\'copa\')">Ver Copa do Brasil</button>') +
                 '</div>';
-            }
-            if (state.tab === 'matchday') return renderMatchdayTab();
-            if (state.tab === 'squad') {
-                return '<div class="card p-4" style="overflow-x:auto;"><h2 style="font-size:18px;font-weight:900;margin-bottom:10px;">Elenco Numerado — '+esc(club.name)+'</h2><table><thead><tr><th>Atleta</th><th>Pos</th><th class="center">ATA</th><th class="center">DEF</th><th class="center">VEL</th><th class="center">TEC</th><th class="center">RES</th><th class="center">FIN</th><th class="center">Gols</th></tr></thead><tbody>' +
-                    club.squad.map(p => '<tr><td style="font-weight:700;">'+p.label+'</td><td><span class="pill">'+p.pos+'</span></td><td class="center">'+p.ataque+'</td><td class="center">'+p.defesa+'</td><td class="center">'+p.velocidade+'</td><td class="center">'+p.tecnica+'</td><td class="center">'+p.resistencia+'</td><td class="center">'+p.finalizacao+'</td><td class="center emerald" style="font-weight:800;">'+(p.gols||0)+'</td></tr>').join('') +
-                    '</tbody></table></div>';
-            }
-            if (state.tab === 'standings') {
-                return '<div class="grid gap-3"><div class="flex wrap gap-2">' + Object.keys(s.leagues).map(l => '<button class="btn '+(state.league===l?'btn-primary':'btn-ghost')+'" onclick="FS.setLeague(\''+l+'\')">'+LEAGUE_META[l].short+'</button>').join('') + '</div><div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">'+LEAGUE_META[state.league].name+'</h2>'+renderTable(state.league)+'</div></div>';
-            }
-            if (state.tab === 'competitions') {
-                return '<div class="grid g-3">' +
-                    Object.keys(s.leagues).map(l => '<div class="card p-4"><div class="cyan" style="font-size:11px;font-weight:700;">'+LEAGUE_META[l].country+'</div><div style="font-weight:800;">'+LEAGUE_META[l].name+'</div><div class="muted" style="font-size:12px;margin:6px 0;">'+s.leagues[l].teams.length+' clubes • Rodada '+Math.min(s.leagues[l].currentRound,s.leagues[l].totalRounds)+'/'+s.leagues[l].totalRounds+'</div><button class="btn btn-ghost" onclick="FS.setLeague(\''+l+'\');FS.setTab(\'standings\')">Ver Tabela</button></div>').join('') +
-                    Object.entries(s.cups).map(([k, cup]) => '<div class="card p-4"><div class="amber" style="font-size:11px;font-weight:700;">Copa / Mundial</div><div style="font-weight:800;">'+cup.name+'</div><div class="muted" style="font-size:12px;margin-top:6px;">'+(cup.done?'Campeão: <strong class="emerald">'+(c.clubs[cup.champion]?c.clubs[cup.champion].name:(cup.winners?cup.winners.map(id=>c.clubs[id].short).join(', '):'-'))+'</strong>':'Definida ao fim das ligas.')+'</div></div>').join('') +
-                '</div>';
-            }
-            if (state.tab === 'calendar' || state.tab === 'results') {
-                const isRes = state.tab === 'results';
-                const ms = s.leagues[state.league].matches.filter(m => isRes ? m.played : !m.played).slice(0, 40);
-                return '<div class="grid gap-3"><div class="flex wrap gap-2">' + Object.keys(s.leagues).map(l => '<button class="btn '+(state.league===l?'btn-primary':'btn-ghost')+'" onclick="FS.setLeague(\''+l+'\')">'+LEAGUE_META[l].short+'</button>').join('') + '</div><div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:10px;">'+(isRes?'Resultados':'Próximos Jogos')+' — '+LEAGUE_META[state.league].name+'</h2><div class="grid g-2">' +
-                    ms.map(m => '<div class="card p-4 flex between items-center" style="padding:10px;font-size:12px;cursor:pointer;" onclick="FS.openMatchday(\''+state.league+'\','+m.round+',\''+m.h+'\',\''+m.a+'\')"><span class="muted">R'+m.round+'</span><strong>'+c.clubs[m.h].short+'</strong><span class="pill emerald">'+(m.played?m.gh+' - '+m.ga:'vs')+'</span><strong>'+c.clubs[m.a].short+'</strong></div>').join('') +
-                '</div></div></div>';
-            }
-            if (state.tab === 'evolution') return renderEvolutionTab();
-            if (state.tab === 'editor') return renderStrengthEditor(true);
-            if (state.tab === 'history') {
-                return '<div class="grid gap-3">' + (c.history.length ? c.history.map(h => '<div class="card p-4"><h3 class="emerald" style="font-weight:900;margin-bottom:8px;">Temporada '+h.year+'</h3><div class="grid g-4">'+Object.entries(h.champions).map(([k,v])=>'<div class="card p-4" style="padding:10px;"><div class="muted" style="font-size:11px;">'+(LEAGUE_META[k]?LEAGUE_META[k].short:k)+'</div><div style="font-weight:800;font-size:13px;">'+esc(v)+'</div></div>').join('')+'</div></div>').join('') : '<div class="card p-4 muted">Nenhuma temporada encerrada ainda.</div>') + '</div>';
-            }
-            if (state.tab === 'settings') {
-                const wPct = Math.round((c.autoEvo.weight || 1) * 100);
-                return '<div class="grid gap-3" style="max-width:720px;">' +
-                    '<div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">Salvar no Navegador & Backup</h2><div class="flex wrap gap-2"><button class="btn btn-primary" onclick="FS.manualSave()">Salvar no Navegador</button><button class="btn btn-cyan" onclick="FS.exportJSON()">Exportar JSON</button><label class="btn btn-ghost" style="cursor:pointer;">Importar JSON<input type="file" accept=".json" style="display:none;" onchange="FS.importJSON(event)"></label></div>' + ((state.lastSaved||c.lastSaved)?'<div class="emerald mt-3" style="font-size:12px;">Último salvamento: '+(state.lastSaved||c.lastSaved)+'</div>':'') + '</div>' +
-                    '<div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">Evolução Automática de Forças</h2><label class="flex items-center gap-2 mb-3" style="font-size:13px;"><input type="checkbox" '+(c.autoEvo.enabled?'checked':'')+' onchange="FS.toggleEvo(this.checked)">Ativar atualização automática de força (Brasil + torneios do clube)</label><div class="muted" style="font-size:12px;">Peso da evolução: <strong class="emerald">'+wPct+'%</strong></div><input type="range" min="20" max="200" value="'+wPct+'" style="width:100%;accent-color:#10b981;" onchange="FS.setEvoWeight(this.value)"></div>' +
-                    '<div class="card p-4"><h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">Zebras</h2><div class="flex wrap gap-2">'+['baixa','realista','alta'].map(lv=>'<button class="btn '+(c.upsetLevel===lv?'btn-primary':'btn-ghost')+'" style="text-transform:capitalize;" onclick="FS.setUpset(\''+lv+'\')">'+lv+'</button>').join('')+'</div></div>' +
-                '</div>';
-            }
-            return '';
-        }
-
-        function render() {
-            const app = document.getElementById('app');
-            if (!app) return;
-
-            if (state.screen === 'home') {
-                const careers = loadCareers();
-                app.innerHTML = '<div style="max-width:1100px;margin:0 auto;padding:28px 20px;" class="grid gap-3">' +
-                    '<div class="flex between items-center wrap gap-2"><div class="flex items-center gap-3"><div style="width:42px;height:42px;border-radius:12px;background:var(--emerald);color:#04130d;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;">FS</div><div><h1 style="font-size:20px;font-weight:900;">FOOTBALL SIM <span class="emerald">2027</span></h1><div class="muted" style="font-size:12px;">Simulador Realista • Zero dependências externas</div></div></div><span class="pill">Temporada Inicial: 2027</span></div>' +
-                    '<div class="grid g-2 mt-3">' +
-                        '<div class="card p-5 grid gap-3"><span class="pill emerald" style="width:fit-content;">Brasil 2027 → 2028+ • Jogo a Jogo • Evolução Automática</span><h2 style="font-size:34px;font-weight:900;line-height:1.1;">Comande um clube e escreva a história.</h2><p class="muted">Inclui as 4 divisões reais do Brasil (Série C expandindo para 28 clubes em 2028 e Série D com 96 clubes), 8 ligas sul-americanas, Libertadores, Sul-Americana, Recopa, Champions League (36), Intercontinental e Super Mundial.</p><div class="flex wrap gap-2"><button class="btn btn-primary" onclick="FS.startWiz()">+ Nova Carreira</button><button class="btn btn-cyan" onclick="FS.openEditor()">Editor de Forças</button>'+(careers.length?'<button class="btn btn-ghost" onclick="FS.loadCareer(\''+careers[careers.length-1].id+'\')">Continuar ('+careers[careers.length-1].year+')</button>':'')+'</div></div>' +
-                        '<div class="card p-5"><h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Carreiras Salvas ('+careers.length+')</h3>' +
-                            (careers.length ? '<div class="scroll-y grid gap-2">' + careers.map(c => {
-                                const cl = c.clubs && c.clubs[c.userClubId];
-                                return '<div class="card p-4 flex between items-center" style="padding:10px;"><div class="flex items-center gap-3" style="cursor:pointer;flex:1;min-width:0;" onclick="FS.loadCareer(\''+c.id+'\')">'+badgeSvg(cl,34)+'<div style="min-width:0;"><div style="font-weight:800;font-size:13px;">'+esc(c.name)+'</div><div class="muted" style="font-size:11px;">'+esc(cl?cl.name:'')+' • '+c.year+'</div></div></div><button class="btn btn-danger" onclick="FS.delCareer(\''+c.id+'\')">✕</button></div>';
-                            }).join('') + '</div>' : '<div class="muted" style="font-size:13px;">Nenhuma carreira salva ainda.</div>') +
-                        '</div>' +
-                    '</div>' +
-                '</div>';
-            } else if (state.screen === 'editor') {
-                app.innerHTML = '<div style="max-width:1160px;margin:0 auto;padding:20px;" class="grid gap-3"><div class="flex between items-center"><button class="btn btn-ghost" onclick="FS.goHome()">← Voltar ao Menu</button><span class="pill">localStorage</span></div>'+renderStrengthEditor(false)+'</div>';
-            } else if (state.screen === 'wizard') {
-                const w = state.wiz;
-                const countries = [...new Set(BASE_CLUBS.map(c => c.country))];
-                const leagues = [...new Set(BASE_CLUBS.filter(c => c.country === w.country).map(c => c.league))];
-                if (!leagues.includes(w.league)) w.league = leagues[0];
-                let stepHtml = '';
-                if (state.wizStep === 1) stepHtml = '<div class="grid gap-2" style="max-width:460px;"><h2 style="font-size:22px;font-weight:900;">1. Nome da Carreira</h2><input id="wiz-name" class="input" value="'+esc(w.name)+'"></div>';
-                else if (state.wizStep === 2) {
-                    const clubs = BASE_CLUBS.filter(c => c.country === w.country && c.league === w.league);
-                    stepHtml = '<div class="grid gap-3"><h2 style="font-size:22px;font-weight:900;">2. País e Clube</h2><div class="flex wrap gap-2">'+countries.map(ct=>'<button class="btn '+(w.country===ct?'btn-primary':'btn-ghost')+'" onclick="FS.wizCountry(\''+ct+'\')">'+ct+'</button>').join('')+'</div><div class="flex wrap gap-2">'+leagues.map(lg=>'<button class="btn '+(w.league===lg?'btn-cyan':'btn-ghost')+'" onclick="FS.wizLeague(\''+lg+'\')">'+LEAGUE_META[lg].name+'</button>').join('')+'</div><div class="grid g-3 scroll-y">'+clubs.map(c=>{const s=w.customStr[c.id]!==undefined?w.customStr[c.id]:c.str;return '<button class="card p-4 flex items-center gap-2" style="padding:10px;text-align:left;'+(w.clubId===c.id?'border-color:#10b981;background:rgba(16,185,129,0.12);':'')+'" onclick="FS.wizClub(\''+c.id+'\')">'+badgeSvg(c,30)+'<div><div style="font-weight:700;font-size:13px;">'+esc(c.name)+'</div><div class="emerald" style="font-size:11px;">Força '+s+'</div></div></button>';}).join('')+'</div></div>';
-                } else if (state.wizStep === 3) {
-                    const clubs = BASE_CLUBS.filter(c => c.country === w.country);
-                    stepHtml = '<div class="grid gap-3"><div class="flex between wrap gap-2"><h2 style="font-size:22px;font-weight:900;">3. Forças (1–100)</h2><div class="flex gap-2"><button class="btn btn-ghost" onclick="FS.wizResetStr()">Restaurar</button><button class="btn btn-primary" onclick="FS.wizSaveStr()">Salvar no Navegador</button></div></div><div class="flex wrap gap-2">'+countries.map(ct=>'<button class="btn '+(w.country===ct?'btn-primary':'btn-ghost')+'" onclick="FS.wizCountry(\''+ct+'\')">'+ct+'</button>').join('')+'</div><div class="grid g-3 scroll-y">'+clubs.map(c=>{const s=w.customStr[c.id]!==undefined?w.customStr[c.id]:c.str;return '<div class="card p-4 flex between items-center" style="padding:9px;"><span style="font-size:12px;font-weight:700;">'+esc(c.name)+'</span><input type="number" min="1" max="100" class="input" style="width:66px;text-align:center;" value="'+s+'" onchange="FS.wizSetStr(\''+c.id+'\',this.value)"></div>';}).join('')+'</div></div>';
-                } else if (state.wizStep === 4) {
-                    stepHtml = '<div class="grid gap-3"><h2 style="font-size:22px;font-weight:900;">4. Nível de Zebras</h2><div class="grid g-3">'+[['baixa','Favoritos prevalecem'],['realista','Equilíbrio realista'],['alta','Alta imprevisibilidade']].map(o=>'<button class="card p-4" style="text-align:left;'+(w.upset===o[0]?'border-color:#10b981;background:rgba(16,185,129,0.12);':'')+'" onclick="FS.wizUpset(\''+o[0]+'\')"><div style="font-weight:800;text-transform:capitalize;">'+o[0]+'</div><div class="muted" style="font-size:12px;">'+o[1]+'</div></button>').join('')+'</div></div>';
-                } else {
-                    const cl = BASE_CLUBS.find(c => c.id === w.clubId) || BASE_CLUBS[0];
-                    stepHtml = '<div class="grid gap-3" style="max-width:480px;margin:0 auto;text-align:center;"><div style="margin:0 auto;">'+badgeSvg(cl,64)+'</div><h2 style="font-size:26px;font-weight:900;">'+esc(cl.name)+'</h2><div class="card p-4" style="font-size:13px;">Carreira: <strong>'+esc(w.name)+'</strong> • Início: <strong>2027</strong> • Zebras: <strong class="cyan">'+w.upset+'</strong></div></div>';
-                }
-                app.innerHTML = '<div style="max-width:960px;margin:0 auto;padding:24px 16px;"><div class="card p-5 grid gap-4"><div class="flex between items-center"><button class="btn btn-ghost" onclick="FS.goHome()">← Menu</button><div class="flex gap-2">'+[1,2,3,4,5].map(n=>'<span class="pill '+(state.wizStep===n?'emerald':'')+'">Etapa '+n+'</span>').join('')+'</div></div><div style="min-height:300px;">'+stepHtml+'</div><div class="flex between"><button class="btn btn-ghost" style="'+(state.wizStep===1?'visibility:hidden;':'')+'" onclick="FS.wizPrev()">Anterior</button>'+(state.wizStep<5?'<button class="btn btn-primary" onclick="FS.wizNext()">Próximo →</button>':'<button class="btn btn-primary" onclick="FS.launch()">Iniciar Temporada 2027</button>')+'</div></div></div>';
             } else {
-                const c = state.career, club = c.clubs[c.userClubId];
-                const nav = [
-                    ['overview','Meu Clube'],['matchday','Jogo a Jogo'],['squad','Elenco'],['competitions','Competições'],
-                    ['standings','Classificações'],['calendar','Calendário'],['results','Resultados'],['evolution','Evolução Forças'],
-                    ['editor','Editor Forças'],['history','Histórico'],['settings','Configurações']
-                ];
-                const saved = state.lastSaved || c.lastSaved;
-                app.innerHTML = '<div class="app-shell">' +
-                    '<aside class="sidebar"><div class="p-4 flex items-center gap-3" style="border-bottom:1px solid var(--border);">'+badgeSvg(club,36)+'<div style="min-width:0;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(club.name)+'</div><div class="emerald" style="font-size:11px;font-weight:700;">Temporada '+c.year+'</div></div></div>' +
-                        '<div style="flex:1;padding:10px 0;">'+nav.map(n=>'<button class="nav-btn '+(state.tab===n[0]?'active':'')+'" onclick="FS.setTab(\''+n[0]+'\')">'+n[1]+'</button>').join('')+'</div>' +
-                        '<div class="p-4" style="border-top:1px solid var(--border);"><button class="btn btn-ghost" style="width:100%;" onclick="FS.goHome()">Menu Principal</button></div></aside>' +
-                    '<div class="main-col"><header class="topbar"><div><strong>'+esc(c.name)+'</strong> <span class="muted">• '+c.year+'</span></div><div class="flex wrap gap-2">' +
-                        '<button class="btn btn-cyan" onclick="FS.manualSave()">Salvar no Navegador'+(saved?' ('+saved+')':'')+'</button>' +
-                        (!c.season.finished ? '<button class="btn btn-primary" onclick="FS.simRound()">+1 Rodada</button><button class="btn btn-ghost" onclick="FS.sim5()">+5 Rodadas</button><button class="btn btn-ghost" onclick="FS.simAll()">Simular Tudo</button>' : '<button class="btn btn-amber" onclick="FS.nextSeason()">Avançar para '+(c.year+1)+' →</button>') +
-                    '</div></header>' +
-                    '<div class="mobile-nav">'+nav.map(n=>'<button class="btn '+(state.tab===n[0]?'btn-primary':'btn-ghost')+'" style="white-space:nowrap;padding:6px 10px;font-size:12px;" onclick="FS.setTab(\''+n[0]+'\')">'+n[1]+'</button>').join('')+'</div>' +
-                    '<main style="padding:18px;max-width:1200px;width:100%;margin:0 auto;">'+renderGameTab()+'</main></div></div>';
+              const hc = c.clubs[m.h], ac = c.clubs[m.a];
+              content = '<div class="pitch-box mb-3 center">' +
+                '<div class="pill mb-2">' + (LEAGUE_META[m.lgId] ? LEAGUE_META[m.lgId].name : m.lgId) + ' • Rodada ' + (m.round || 1) + '</div>' +
+                '<div class="flex items-center gap-3" style="justify-content:center;font-size:24px;font-weight:900;">' +
+                '<span>' + this.esc(hc ? hc.name : m.h) + '</span>' +
+                '<span class="emerald" style="font-size:32px;">' + (m.played ? (m.gh + ' - ' + m.ga) : 'vs') + '</span>' +
+                '<span>' + this.esc(ac ? ac.name : m.a) + '</span></div>' +
+                (m.stats ? '<div class="muted mt-2" style="font-size:12px;">Posse: ' + m.stats.possH + '% - ' + m.stats.possA + '% • Finalizações: ' + m.stats.shotsH + ' - ' + m.stats.shotsA + ' • xG: ' + m.stats.xgH + ' - ' + m.stats.xgA + '</div>' : '') +
+                '</div>' +
+                '<div class="card p-4"><h4 style="font-weight:800;margin-bottom:8px;">Minuto a Minuto</h4>' +
+                ((m.events && m.events.length) ? m.events.map(ev => '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px;"><strong>' + ev.min + '\'</strong> <span class="' + (ev.type === 'GOL' ? 'emerald' : 'amber') + '">' + ev.type + '</span> ' + this.esc(ev.club) + ' — ' + this.esc(ev.player) + '</div>').join('') : '<div class="muted">Sem eventos registrados.</div>') +
+                '</div>';
             }
+          } else if (tab === 'standings') {
+            const st = this.computeTable(lgObj.teams || [], lgObj.matches || []);
+            content = '<div class="flex wrap gap-2 mb-3">' +
+              ['br_a','br_b','br_c','br_d','eu_cl','ar_a','uy_a','co_a','ec_a','cl_a','py_a','pe_a','ve_a'].map(id =>
+                '<button class="btn ' + (this.state.league === id ? 'btn-primary' : 'btn-ghost') + '" onclick="FS.setLeague(\'' + id + '\')">' + LEAGUE_META[id].short + '</button>').join('') +
+              '</div><div class="card p-4 scroll-x"><h3 style="font-weight:800;margin-bottom:10px;">' + LEAGUE_META[lgObj.id].name + ' (' + c.year + ')</h3>' +
+              '<table><thead><tr><th>#</th><th>Clube</th><th class="center">J</th><th class="center">V</th><th class="center">E</th><th class="center">D</th><th class="center">SG</th><th class="right">PTS</th></tr></thead><tbody>' +
+              st.map((r, i) => {
+                const cl = c.clubs[r.id];
+                let z = '';
+                if (lgObj.id === 'br_a') z = i < 4 ? 'zone-up' : i >= st.length - 4 ? 'zone-down' : '';
+                if (lgObj.id === 'br_b') z = i < 2 ? 'zone-up' : i < 6 ? 'zone-playoff' : i >= st.length - 4 ? 'zone-down' : '';
+                if (lgObj.id === 'eu_cl') z = i < 8 ? 'zone-up' : i < 24 ? 'zone-playoff' : '';
+                return '<tr class="' + z + '"><td>' + (i + 1) + '</td><td style="font-weight:700;">' + this.esc(cl ? cl.name : r.id) + '</td>' +
+                  '<td class="center">' + r.j + '</td><td class="center">' + r.v + '</td><td class="center">' + r.e + '</td><td class="center">' + r.d + '</td>' +
+                  '<td class="center">' + r.sg + '</td><td class="right" style="font-weight:900;">' + r.pts + '</td></tr>';
+              }).join('') + '</tbody></table></div>';
+          } else if (tab === 'copa') {
+            content = this.renderCopaPanel(c);
+          } else if (tab === 'squad') {
+            content = '<div class="card p-4 scroll-x"><h3 style="font-weight:800;margin-bottom:10px;">Elenco — ' + this.esc(club.name) + '</h3>' +
+              '<table><thead><tr><th>Atleta</th><th>Pos</th><th class="center">ATA</th><th class="center">DEF</th><th class="center">VEL</th><th class="center">TEC</th><th class="center">Gols</th></tr></thead><tbody>' +
+              (club.squad || []).map(p => '<tr><td style="font-weight:700;">' + p.label + '</td><td>' + p.pos + '</td><td class="center">' + p.ataque + '</td><td class="center">' + p.defesa + '</td><td class="center">' + p.velocidade + '</td><td class="center">' + p.tecnica + '</td><td class="center emerald" style="font-weight:800;">' + (p.gols || 0) + '</td></tr>').join('') +
+              '</tbody></table></div>';
+          } else if (tab === 'evolution') {
+            const hist = c.evoHistory || [];
+            content = '<div class="card p-4 mb-3"><h3 style="font-weight:800;margin-bottom:8px;">Limites Obrigatórios por Divisão (Brasileirão)</h3>' +
+              '<div class="grid g-4">' +
+              '<div class="card p-4" style="background:var(--bg-1);"><div class="muted" style="font-size:11px;">SÉRIE A</div><div class="emerald" style="font-weight:900;font-size:16px;">75 – 88</div><div class="muted" style="font-size:11px;">Teto: +5 / temporada</div></div>' +
+              '<div class="card p-4" style="background:var(--bg-1);"><div class="muted" style="font-size:11px;">SÉRIE B</div><div class="cyan" style="font-weight:900;font-size:16px;">68 – 75</div><div class="muted" style="font-size:11px;">Teto: +5 • A→B: 70–75 • B→C: ≤68</div></div>' +
+              '<div class="card p-4" style="background:var(--bg-1);"><div class="muted" style="font-size:11px;">SÉRIE C</div><div class="amber" style="font-weight:900;font-size:16px;">60 – 68</div><div class="muted" style="font-size:11px;">Teto: +10 • C→D: ≤60</div></div>' +
+              '<div class="card p-4" style="background:var(--bg-1);"><div class="muted" style="font-size:11px;">SÉRIE D</div><div style="font-weight:900;font-size:16px;">45 – 60</div><div class="muted" style="font-size:11px;">Teto: +10 • Bônus Copa BR</div></div>' +
+              '</div></div>' +
+              '<div class="card p-4"><h3 style="font-weight:800;margin-bottom:8px;">Histórico de Evolução Automática</h3>' +
+              (!hist.length ? '<div class="muted">Avance uma temporada para visualizar o relatório de evolução dos clubes brasileiros e torneios do seu clube.</div>' :
+                hist.map(yr => '<div class="mb-3"><h4 class="emerald" style="margin-bottom:6px;">Temporada ' + yr.year + '</h4>' +
+                  '<table><thead><tr><th>Clube</th><th class="center">Antes</th><th class="center">Depois</th><th class="center">Var</th><th>Motivo</th></tr></thead><tbody>' +
+                  yr.entries.map(e => '<tr><td style="font-weight:700;">' + this.esc(e.clubName) + '</td><td class="center">' + e.oldStr + '</td><td class="center">' + e.newStr + '</td><td class="center ' + (e.diff >= 0 ? 'emerald' : 'rose') + '" style="font-weight:800;">' + (e.diff >= 0 ? '+' + e.diff : e.diff) + '</td><td class="muted">' + this.esc(e.reason) + '</td></tr>').join('') +
+                  '</tbody></table></div>').join('')) + '</div>';
+          } else if (tab === 'editor') {
+            content = this.renderEditor(true);
+          } else if (tab === 'history') {
+            const hist = c.history || [];
+            content = '<div class="card p-4"><h3 style="font-weight:800;margin-bottom:10px;">Histórico de Temporadas</h3>' +
+              (!hist.length ? '<div class="muted">Nenhuma temporada encerrada ainda.</div>' :
+                hist.map(h => '<div class="card p-4 mb-2" style="background:var(--bg-1);"><strong>' + h.year + '</strong><div class="muted" style="font-size:12px;margin-top:4px;">' +
+                  Object.entries(h.champions || {}).map(([k, v]) => (LEAGUE_META[k] ? LEAGUE_META[k].short : k) + ': <b>' + this.esc(v) + '</b>').join(' • ') +
+                  '</div></div>').join('')) + '</div>';
+          } else if (tab === 'settings') {
+            content = '<div class="card p-4 grid g-2">' +
+              '<div><h4 style="font-weight:800;margin-bottom:8px;">Zebras</h4><div class="flex gap-2">' +
+              ['baixa','realista','alta'].map(lv => '<button class="btn ' + (c.upsetLevel === lv ? 'btn-primary' : 'btn-ghost') + '" onclick="FS.setUpset(\'' + lv + '\')">' + lv + '</button>').join('') +
+              '</div></div>' +
+              '<div><h4 style="font-weight:800;margin-bottom:8px;">Evolução Automática (Brasil)</h4>' +
+              '<label class="flex items-center gap-2 mb-2"><input type="checkbox" ' + (c.autoEvo.enabled ? 'checked' : '') + ' onchange="FS.toggleEvo(this.checked)" /> Ativar atualização automática</label>' +
+              '<div class="flex items-center gap-2 mb-2"><span class="muted" style="font-size:12px;">Peso:</span><input type="range" min="20" max="200" value="' + Math.round((c.autoEvo.weight || 1) * 100) + '" onchange="FS.setEvoWeight(this.value)" /><strong>' + Math.round((c.autoEvo.weight || 1) * 100) + '%</strong></div>' +
+              '<div class="muted" style="font-size:11px;">Limites: <b>A: 75–88</b> (+5) | <b>B: 68–75</b> (+5, A→B: 70–75, B→C: ≤68) | <b>C: 60–68</b> (+10, C→D: ≤60) | <b>D: 45–60</b> (+10)</div></div>' +
+              '<div><h4 style="font-weight:800;margin-bottom:8px;">Backup JSON</h4><div class="flex wrap gap-2">' +
+              '<button class="btn btn-cyan" onclick="FS.exportJSON()">Exportar JSON</button>' +
+              '<label class="btn btn-ghost">Importar JSON<input type="file" accept=".json" style="display:none;" onchange="FS.importJSON(event)" /></label>' +
+              '</div></div></div>';
+          }
 
-            const wn = document.getElementById('wiz-name');
-            if (wn) wn.oninput = (e) => { state.wiz.name = e.target.value; };
-            const esInput = document.getElementById('ed-search');
-            if (esInput) {
-                esInput.oninput = (e) => {
-                    const p = e.target.selectionStart;
-                    state.ed.search = e.target.value;
-                    render();
-                    const el = document.getElementById('ed-search');
-                    if (el) { el.focus(); el.setSelectionRange(p, p); }
-                };
-            }
+          return '<div class="app-shell">' +
+            '<aside class="sidebar">' +
+            '<div class="p-4 flex items-center gap-2" style="border-bottom:1px solid var(--border);">' + this.badge(club, 32) +
+            '<div><div style="font-weight:800;font-size:14px;">' + this.esc(club.name) + '</div><div class="muted" style="font-size:11px;">' + c.year + ' • Força ' + club.str + '</div></div></div>' +
+            '<div style="flex:1;padding:8px 0;">' + navItems.map(([k, lbl]) => '<button class="nav-btn ' + (tab === k ? 'active' : '') + '" onclick="FS.setTab(\'' + k + '\')">' + lbl + '</button>').join('') + '</div>' +
+            '<div class="p-4" style="border-top:1px solid var(--border);"><button class="btn btn-ghost" style="width:100%;" onclick="FS.goHome()">← Menu Inicial</button></div>' +
+            '</aside>' +
+            '<div class="main-col">' +
+            '<div class="topbar">' +
+            '<div class="flex items-center gap-2"><strong style="font-size:15px;">' + this.esc(c.name) + '</strong><span class="pill">' + c.year + '</span>' + (this.state.lastSaved ? '<span class="pill">Salvo ' + this.state.lastSaved + '</span>' : '') + '</div>' +
+            '<div class="flex wrap gap-2">' +
+            '<button class="btn btn-ghost" onclick="FS.manualSave()">Salvar no Navegador</button>' +
+            (!s.finished ?
+              '<button class="btn btn-primary" onclick="FS.simRound()">Simular Rodada</button>' +
+              '<button class="btn btn-cyan" onclick="FS.sim5()">+5 Rodadas</button>' +
+              '<button class="btn btn-amber" onclick="FS.simAll()">Fim da Temporada</button>' :
+              '<button class="btn btn-primary" onclick="FS.nextSeason()">Avançar para ' + (c.year + 1) + ' →</button>') +
+            '</div></div>' +
+            '<div class="mobile-nav">' + navItems.map(([k, lbl]) => '<button class="btn ' + (tab === k ? 'btn-primary' : 'btn-ghost') + '" onclick="FS.setTab(\'' + k + '\')">' + lbl + '</button>').join('') + '</div>' +
+            '<main class="p-4" style="max-width:1180px;width:100%;margin:0 auto;">' + content + '</main>' +
+            '</div></div>';
+        },
+
+        render() {
+          const root = document.getElementById('app');
+          if (!root) return;
+          if (this.state.screen === 'home') root.innerHTML = this.renderHome();
+          else if (this.state.screen === 'wizard') root.innerHTML = this.renderWizard();
+          else if (this.state.screen === 'editor') root.innerHTML = '<div style="max-width:1020px;margin:0 auto;padding:20px 16px;"><div class="mb-3"><button class="btn btn-ghost" onclick="FS.goHome()">← Voltar ao Início</button></div>' + this.renderEditor(false) + '</div>';
+          else if (this.state.screen === 'game' && this.state.career) root.innerHTML = this.renderGame();
+          else root.innerHTML = this.renderHome();
         }
+      };
 
-        // ============================================================
-        // 6. PUBLIC ACTIONS (window.FS)
-        // ============================================================
-        window.FS = {
-            goHome() { state.screen = 'home'; render(); },
-            openEditor() { state.ed.draftStr = loadCustomStr(); state.ed.search = ''; state.screen = 'editor'; render(); },
-            startWiz() { state.wiz.customStr = loadCustomStr(); state.screen = 'wizard'; state.wizStep = 1; render(); },
-            wizNext() { if (state.wizStep < 5) { state.wizStep++; render(); } },
-            wizPrev() { if (state.wizStep > 1) { state.wizStep--; render(); } },
-            wizCountry(ct) { state.wiz.country = ct; state.wiz.league = null; render(); },
-            wizLeague(lg) { state.wiz.league = lg; render(); },
-            wizClub(id) { state.wiz.clubId = id; render(); },
-            wizUpset(lv) { state.wiz.upset = lv; render(); },
-            wizSetStr(id, v) { state.wiz.customStr[id] = clamp(parseInt(v,10)||50, 1, 100); render(); },
-            wizResetStr() { state.wiz.customStr = {}; toast('Forças restauradas.'); render(); },
-            wizSaveStr() { if (saveCustomStr(state.wiz.customStr)) toast('Forças padrão salvas no navegador!'); },
-            launch() {
-                const w = state.wiz, clubs = {};
-                BASE_CLUBS.forEach(c => {
-                    const s = w.customStr[c.id] !== undefined ? w.customStr[c.id] : c.str;
-                    clubs[c.id] = { ...c, str: s, titles: 0, fatigue: 0, squad: genSquad(s) };
-                });
-                const career = {
-                    id: 'c_' + Date.now(), name: (w.name || 'Carreira 2027').trim(),
-                    userClubId: w.clubId, year: 2027, upsetLevel: w.upset,
-                    autoEvo: { enabled: true, weight: 1.0 },
-                    clubs, history: [], evoHistory: [], season: null
-                };
-                career.season = createSeason(career, 2027);
-                saveCareer(career);
-                state.career = career; state.league = clubs[w.clubId].league; state.matchdayMatch = null;
-                state.screen = 'game'; state.tab = 'overview';
-                toast('Carreira 2027 iniciada!'); render();
-            },
-            loadCareer(id) {
-                const found = loadCareers().find(c => c.id === id);
-                if (!found) return;
-                found.autoEvo = found.autoEvo || { enabled: true, weight: 1.0 };
-                found.evoHistory = found.evoHistory || [];
-                state.career = found;
-                state.league = (found.clubs[found.userClubId] && found.clubs[found.userClubId].league) || 'br_a';
-                state.matchdayMatch = null; state.screen = 'game'; state.tab = 'overview';
-                render();
-            },
-            delCareer(id) {
-                askConfirm('Excluir carreira', 'Remover esta carreira salva do navegador?', () => {
-                    const list = loadCareers().filter(c => c.id !== id);
-                    localStorage.setItem(STORAGE_CAREERS, JSON.stringify(list));
-                    toast('Carreira removida.'); render();
-                });
-            },
-            setTab(t) { state.tab = t; render(); },
-            setLeague(l) { state.league = l; render(); },
-            openMatchday(lgId, round, h, a) {
-                const m = state.career.season.leagues[lgId].matches.find(x => x.round === round && x.h === h && x.a === a);
-                if (m) { state.matchdayMatch = { ...m, lgId }; state.tab = 'matchday'; render(); }
-            },
-            clearMatchday() { state.matchdayMatch = null; render(); },
-            playSingleMatch(lgId, round, h, a) {
-                const c = state.career;
-                const m = c.season.leagues[lgId].matches.find(x => x.round === round && x.h === h && x.a === a);
-                if (!m || m.played) return;
-                simulateMatchObject(c, m, false);
-                state.matchdayMatch = { ...m, lgId };
-                saveCareer(c);
-                toast(c.clubs[h].short + ' ' + m.gh + ' x ' + m.ga + ' ' + c.clubs[a].short);
-                render();
-            },
-            simRound() { state.matchdayMatch = null; simulateOneRound(state.career); render(); },
-            sim5() { state.matchdayMatch = null; for (let i=0;i<5;i++){ if (state.career.season.finished) break; simulateOneRound(state.career); } render(); },
-            simAll() { state.matchdayMatch = null; let g=0; while(!state.career.season.finished && g<65){ simulateOneRound(state.career); g++; } if(!state.career.season.finished) finalizeCups(state.career); saveCareer(state.career); render(); },
-            nextSeason() { state.matchdayMatch = null; nextSeason(state.career); render(); },
-            setEdCountry(ct) { state.ed.country = ct; state.ed.search = ''; render(); },
-            setEdLeague(lg) { state.ed.league = lg; render(); },
-            setClubStr(id, v, isCareer) {
-                const n = clamp(parseInt(v,10)||1, 1, 100);
-                if (isCareer && state.career && state.career.clubs[id]) state.career.clubs[id].str = n;
-                state.ed.draftStr[id] = n;
-            },
-            bulkStr(isCareer, d) {
-                const ed = state.ed, q = (ed.search||'').trim().toLowerCase();
-                const src = (isCareer && state.career) ? Object.values(state.career.clubs) : BASE_CLUBS;
-                src.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country===ed.country && c.league===ed.league)).forEach(c => {
-                    const cur = isCareer ? c.str : (ed.draftStr[c.id]!==undefined?ed.draftStr[c.id]:c.str);
-                    const nxt = clamp(cur + d, 1, 100);
-                    if (isCareer && state.career) state.career.clubs[c.id].str = nxt;
-                    ed.draftStr[c.id] = nxt;
-                });
-                if (isCareer && state.career) saveCareer(state.career);
-                toast('Forças ajustadas em '+(d>0?'+'+d:d)+'.'); render();
-            },
-            resetStr(isCareer) {
-                const ed = state.ed, q = (ed.search||'').trim().toLowerCase();
-                BASE_CLUBS.filter(c => q ? c.name.toLowerCase().includes(q) : (c.country===ed.country && c.league===ed.league)).forEach(c => {
-                    if (isCareer && state.career && state.career.clubs[c.id]) state.career.clubs[c.id].str = c.str;
-                    delete ed.draftStr[c.id];
-                });
-                if (isCareer && state.career) saveCareer(state.career);
-                toast('Forças restauradas.'); render();
-            },
-            saveStr(isCareer) {
-                saveCustomStr(state.ed.draftStr);
-                if (isCareer && state.career) saveCareer(state.career);
-                toast('Salvo no navegador!'); render();
-            },
-            manualSave() { if (state.career && saveCareer(state.career)) { toast('Salvo às '+state.lastSaved+'!'); render(); } },
-            toggleEvo(en) { state.career.autoEvo.enabled = !!en; saveCareer(state.career); toast('Evolução automática '+(en?'ativada':'pausada')+'.'); },
-            setEvoWeight(v) { state.career.autoEvo.weight = clamp((parseInt(v,10)||100)/100, 0.2, 2.0); saveCareer(state.career); render(); },
-            setUpset(lv) { state.career.upsetLevel = lv; saveCareer(state.career); toast('Zebras: '+lv); render(); },
-            exportJSON() {
-                if (!state.career) return;
-                const blob = new Blob([JSON.stringify(state.career, null, 2)], { type: 'application/json' });
-                const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-                a.download = 'football-sim-2027-'+state.career.year+'.json'; a.click();
-            },
-            importJSON(e) {
-                const f = e.target.files && e.target.files[0];
-                if (!f) return;
-                const r = new FileReader();
-                r.onload = (ev) => {
-                    try {
-                        const obj = JSON.parse(ev.target.result);
-                        if (!obj || !obj.clubs || !obj.season) throw new Error('inválido');
-                        saveCareer(obj); state.career = obj; state.screen = 'game'; state.tab = 'overview';
-                        toast('Backup importado!'); render();
-                    } catch (err) { showErr('Arquivo JSON inválido.'); }
-                };
-                r.readAsText(f);
-            }
-        };
-
-        render();
+      window.FS = FS;
+      document.addEventListener('DOMContentLoaded', function () {
+        FS.render();
+      });
     })();
-    </script>
+  </script>
 </body>
 </html>
