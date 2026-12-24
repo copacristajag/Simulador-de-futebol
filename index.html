@@ -1,950 +1,1652 @@
 
-            <!DOCTYPE html>
+           <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Football Sim 2027 — Completo</title>
+  <title>Football Sim 2027</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --card-2: #0f172a;
-      --border: rgba(148, 163, 184, 0.2);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --bg-0: #090d16;
+      --bg-1: #111827;
+      --bg-2: #1f2937;
+      --bg-3: #374151;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #2a3548;
+      --emerald: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --radius: 12px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #132038 0%, var(--bg-0) 60%);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
       line-height: 1.45;
     }
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
     #err-banner {
-      display: none;
-      background: #7f1d1d;
-      color: #fecaca;
-      padding: 10px 16px;
-      font-size: 13px;
-      border-bottom: 1px solid #ef4444;
+      display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+      background: #7f1d1d; color: #fee2e2; padding: 12px 16px;
+      border-bottom: 2px solid #ef4444; font-weight: 600; font-size: 13px;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
-    .brand span { color: var(--accent); }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, select, input {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    input { cursor: text; }
-    button.primary { background: var(--accent); color: #082f49; border: 0; font-weight: 700; }
-    button.ok { background: var(--accent-2); color: #052e16; border: 0; font-weight: 700; }
-    button.warn { background: var(--warn); color: #271700; border: 0; font-weight: 700; }
-    button.active { outline: 2px solid var(--accent); background: #0c4a6e; }
-
-    .container { max-width: 1280px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card h3, .card h4 { margin: 0 0 10px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 6px 8px; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    tr.clickable:hover { background: rgba(56, 189, 248, 0.08); cursor: pointer; }
-
-    .bracket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-    .bracket-round { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .round-title { font-weight: 700; color: var(--accent); font-size: 12px; margin-bottom: 8px; }
-    .tie-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      padding: 6px 0; border-bottom: 1px solid rgba(148,163,184,0.08); font-size: 12px;
-    }
-    .tie-row:last-child { border-bottom: 0; }
-    .score { font-weight: 800; color: var(--accent-2); white-space: nowrap; }
-
-    .log-box {
-      max-height: 260px; overflow: auto; background: var(--card-2);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    #toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 9500;
+      background: #065f46; color: #ecfdf5; border: 1px solid #10b981;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none; max-width: 90vw;
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 9200;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
     }
-    .modal {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 820px; width: 100%; max-height: 85vh; overflow: auto; padding: 18px;
+    .modal-card {
+      width: 100%; max-width: 920px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-1); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .app-shell { max-width: 1320px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: rgba(17, 24, 39, 0.94); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid transparent; border-radius: 9px; padding: 9px 14px;
+      font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--emerald); color: #052e16; }
+    .btn-primary:hover { background: #34d399; }
+    .btn-blue { background: var(--blue); color: #eff6ff; }
+    .btn-amber { background: var(--amber); color: #1f1300; }
+    .btn-danger { background: var(--red); color: #fef2f2; }
+    .btn-ghost { background: var(--bg-2); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--bg-3); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .flex { display: flex; }
+    .wrap { flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .center { justify-content: center; align-items: center; }
+    .items-center { align-items: center; }
+    .gap-1 { gap: 6px; }
+    .gap-2 { gap: 10px; }
+    .gap-3 { gap: 14px; }
+    .mb-1 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 10px; }
+    .mb-3 { margin-bottom: 16px; }
+    .mt-2 { margin-top: 10px; }
+    .grid { display: grid; gap: 12px; }
+    .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 900px) { .g-3, .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr; } }
+    .muted { color: var(--muted); }
+    .emerald { color: #34d399; }
+    .amber { color: #fbbf24; }
+    .red { color: #f87171; }
+    .blue { color: #60a5fa; }
+    .right { text-align: right; }
+    .center-txt { text-align: center; }
+    .scroll-x { overflow-x: auto; }
+    .scroll-y { max-height: 540px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: rgba(31,41,55,0.9); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; position: sticky; top: 0; }
+    tr.user-row { background: rgba(16,185,129,0.14); font-weight: 700; }
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--bg-2); border: 1px solid var(--border);
+    }
+    .badge-a { background: rgba(16,185,129,0.18); color: #34d399; border-color: rgba(16,185,129,0.4); }
+    .crest {
+      width: 28px; height: 28px; border-radius: 8px; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+      flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .input {
+      width: 100%; padding: 8px 11px; border-radius: 8px;
+      background: var(--bg-0); border: 1px solid var(--border); color: var(--text);
+    }
+    .nav-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .nav-btn {
+      padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-1); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--emerald); color: #052e16; border-color: var(--emerald); }
+    .hero {
+      text-align: center; padding: 30px 16px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(59,130,246,0.10));
+      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 32px; font-weight: 900; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); max-width: 740px; margin: 8px auto 0; }
+    .stat-box {
+      background: var(--bg-0); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .stat-val { font-size: 20px; font-weight: 900; margin-top: 2px; }
+    .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .event-line {
+      padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .tie-card {
+      background: var(--bg-0); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px;
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pill-btn {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-0); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
   </style>
 </head>
 <body>
   <div id="err-banner"></div>
-
-  <header>
-    <div>
-      <div class="brand">FOOTBALL SIM <span>2027</span></div>
-      <div class="muted" id="header-meta">Carregando...</div>
-    </div>
-    <div class="actions">
-      <button class="primary" id="btn-sim-round">Simular Rodada</button>
-      <button class="ok" id="btn-next-season">Virar Temporada</button>
-      <button id="btn-save">Salvar</button>
-      <button id="btn-export">Exportar JSON</button>
-      <button id="btn-import">Importar JSON</button>
-      <button class="warn" id="btn-reset">Nova Carreira</button>
-      <input type="file" id="file-import" accept=".json" style="display:none" />
-    </div>
-  </header>
-
-  <main class="container">
-    <nav class="tabs" id="tabs"></nav>
-    <section id="view"></section>
-  </main>
-
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modal-title" style="margin:0">Detalhes</h3>
-        <button id="modal-close">Fechar</button>
-      </div>
-      <div id="modal-body"></div>
-    </div>
-  </div>
+  <div id="toast"></div>
+  <div id="modal-root"></div>
+  <div id="app" class="app-shell"></div>
 
   <script>
+  (function () {
+    "use strict";
+
     window.onerror = function (msg, src, line, col) {
-      const b = document.getElementById("err-banner");
-      b.style.display = "block";
-      b.textContent = `Erro JS: ${msg} (${src || "inline"}:${line || 0}:${col || 0})`;
+      var b = document.getElementById("err-banner");
+      if (b) {
+        b.style.display = "block";
+        b.textContent = "Erro detectado: " + msg + " (linha " + line + ":" + col + ")";
+      }
+      return false;
     };
 
-    const FS = {
-      STORAGE_KEY: "FS_2027_SAVE_V1",
-      activeTab: "brasil",
-      subLeague: "A",
-      historyComp: "BRA_A",
-      state: null,
+    // =========================================================================
+    // BRAZILIAN DIVISIONS (UNTOUCHED ROSTERS & STRUCTURE)
+    // =========================================================================
+    var BR_SERIE_A = [
+      ["br_cap","Athletico-PR","CAP",81,"#dc2626","#111827"],
+      ["br_cam","Atlético-MG","CAM",84,"#111827","#f9fafb"],
+      ["br_bah","Bahia","BAH",82,"#2563eb","#dc2626"],
+      ["br_cor","Corinthians","COR",83,"#111827","#f9fafb"],
+      ["br_cfc","Coritiba","CFC",77,"#15803d","#f9fafb"],
+      ["br_cru","Cruzeiro","CRU",84,"#1d4ed8","#f9fafb"],
+      ["br_fla","Flamengo","FLA",88,"#dc2626","#111827"],
+      ["br_flu","Fluminense","FLU",82,"#881337","#15803d"],
+      ["br_for","Fortaleza","FOR",82,"#1d4ed8","#dc2626"],
+      ["br_gre","Grêmio","GRE",82,"#0284c7","#111827"],
+      ["br_juv","Juventude","JUV",76,"#16a34a","#f9fafb"],
+      ["br_mir","Mirassol","MIR",76,"#eab308","#15803d"],
+      ["br_nov","Novorizontino","NOV",75,"#eab308","#111827"],
+      ["br_pal","Palmeiras","PAL",87,"#15803d","#f9fafb"],
+      ["br_rbb","Red Bull Bragantino","RBB",80,"#f9fafb","#dc2626"],
+      ["br_san","Santos","SAN",80,"#f9fafb","#111827"],
+      ["br_sao","São Paulo","SAO",84,"#dc2626","#111827"],
+      ["br_vas","Vasco da Gama","VAS",80,"#111827","#f9fafb"],
+      ["br_vil","Vila Nova","VIL",75,"#dc2626","#f9fafb"],
+      ["br_vit","Vitória","VIT",77,"#dc2626","#111827"]
+    ];
 
+    var BR_SERIE_B = [
+      ["br_ath","Athletic","ATH",70,"#111827","#f9fafb"],
+      ["br_ago","Atlético-GO","AGO",73,"#dc2626","#111827"],
+      ["br_bot","Botafogo","BOT",75,"#111827","#f9fafb"],
+      ["br_bsp","Botafogo-SP","BSP",70,"#dc2626","#111827"],
+      ["br_cea","Ceará","CEA",74,"#111827","#f9fafb"],
+      ["br_cha","Chapecoense","CHA",71,"#15803d","#f9fafb"],
+      ["br_crb","CRB","CRB",72,"#dc2626","#f9fafb"],
+      ["br_cri","Criciúma","CRI",73,"#eab308","#111827"],
+      ["br_cui","Cuiabá","CUI",73,"#15803d","#eab308"],
+      ["br_fer","Ferroviária","FER",69,"#881337","#f9fafb"],
+      ["br_goi","Goiás","GOI",73,"#15803d","#f9fafb"],
+      ["br_inl","Inter de Limeira","INL",68,"#111827","#f9fafb"],
+      ["br_int","Internacional","INT",75,"#dc2626","#f9fafb"],
+      ["br_mar","Maringá","MRG",69,"#111827","#15803d"],
+      ["br_nau","Náutico","NAU",70,"#dc2626","#f9fafb"],
+      ["br_ope","Operário-PR","OPR",71,"#111827","#f9fafb"],
+      ["br_rem","Remo","REM",70,"#1e3a8a","#f9fafb"],
+      ["br_scr","Santa Cruz","STC",69,"#dc2626","#f9fafb"],
+      ["br_sbe","São Bernardo","SBE",70,"#eab308","#111827"],
+      ["br_spo","Sport","SPO",74,"#dc2626","#111827"]
+    ];
+
+    var BR_SERIE_C = [
+      ["br_abc","ABC","ABC",64,"#111827","#f9fafb"],
+      ["br_ama","Amazonas","AMA",66,"#eab308","#111827"],
+      ["br_ame","América-MG","AME",68,"#15803d","#111827"],
+      ["br_ana","Anápolis","ANA",62,"#dc2626","#1d4ed8"],
+      ["br_asa","ASA","ASA",62,"#111827","#f9fafb"],
+      ["br_ava","Avaí","AVA",67,"#2563eb","#f9fafb"],
+      ["br_bar","Barra-SC","BSC",61,"#0284c7","#f9fafb"],
+      ["br_bpb","Botafogo-PB","BPB",64,"#111827","#f9fafb"],
+      ["br_bru","Brusque","BRU",65,"#eab308","#dc2626"],
+      ["br_cax","Caxias","CAX",64,"#881337","#1d4ed8"],
+      ["br_fig","Figueirense","FIG",65,"#111827","#f9fafb"],
+      ["br_flo","Floresta","FLO",61,"#15803d","#f9fafb"],
+      ["br_gam","Gama","GAM",61,"#15803d","#f9fafb"],
+      ["br_gtb","Goiatuba","GTB",60,"#1d4ed8","#f9fafb"],
+      ["br_gua","Guarani","GUA",67,"#15803d","#f9fafb"],
+      ["br_itu","Ituano","ITU",64,"#dc2626","#111827"],
+      ["br_lon","Londrina","LON",65,"#0284c7","#f9fafb"],
+      ["br_mah","Maranhão","MAC",61,"#dc2626","#1d4ed8"],
+      ["br_nam","Nacional-AM","NAM",60,"#1e3a8a","#f9fafb"],
+      ["br_pay","Paysandu","PAY",67,"#0284c7","#f9fafb"],
+      ["br_pon","Ponte Preta","PON",67,"#111827","#f9fafb"],
+      ["br_ube","Uberlândia","UBE",61,"#15803d","#f9fafb"],
+      ["br_vol","Volta Redonda","VRE",65,"#eab308","#111827"],
+      ["br_ypi","Ypiranga-RS","YPI",64,"#eab308","#15803d"]
+    ];
+
+    var BR_SERIE_D_NAMES = [
+      "Águia de Marabá","Agro","Altos","América-RN","Anapolina","Aparecidense","Atlético Piauiense","Azuriz",
+      "Bangu","Baré","Bataguassu","Betim","Boavista","Brasil de Pelotas","Brasiliense","Camboriú",
+      "Cametá","Campinense","Capital-DF","Capivariano","Castanhal","Ceilândia","Cianorte","Confiança",
+      "CRAC","CSA","Decisão","Desportiva Aracaju","FC Cascavel","Ferroviário","Fluminense-PI","Foz do Iguaçu",
+      "GAS","Gazin Porto Velho","Gramadense","Guaporé","Guarany de Bagé","Horizonte","Humaitá","IAPE",
+      "Iguatu","Imperatriz","Itabaiana","Ivinhema","Jacuipense","Jataiense","Jequié","Joinville",
+      "Juazeirense","Luverdense","Madureira","Maguary","Manauara","Manaus","Maracanã","Marcílio Dias",
+      "Mixto","Moto Club","Murici","North","Nova Iguaçu","Novo Hamburgo","Operário-MS","Piauí",
+      "Porto Vitória","Portuguesa","Portuguesa-RJ","Potiguar de Mossoró","Pouso Alegre","Primavera","Retrô","Rio Branco-AC",
+      "Rio Branco VN","Rondoniense","Sampaio Corrêa","Santa Catarina","Santa Cruz-AC","Santos-AP","São José-AP","São José-RS",
+      "São José-SP","São Joseense","São Luiz","Sergipe","Serra Branca","Sobradinho","Sousa","Tocantinópolis",
+      "Tombense","Trem","Treze","Tuna Luso","União-TO","URT","Velo Clube","XV de Piracicaba"
+    ];
+
+    var UCL_LIST = [
+      ["Real Madrid","RMA",93,"#f9fafb","#1e3a8a"],["Manchester City","MCI",92,"#38bdf8","#f9fafb"],
+      ["Arsenal","ARS",90,"#dc2626","#f9fafb"],["Bayern München","BAY",90,"#dc2626","#f9fafb"],
+      ["Barcelona","BAR",90,"#1d4ed8","#881337"],["Liverpool","LIV",90,"#dc2626","#f9fafb"],
+      ["PSG","PSG",89,"#1e3a8a","#dc2626"],["Inter de Milão","INT",89,"#1d4ed8","#111827"],
+      ["Atlético de Madrid","ATM",87,"#dc2626","#1d4ed8"],["Bayer Leverkusen","B04",86,"#dc2626","#111827"],
+      ["Borussia Dortmund","BVB",85,"#eab308","#111827"],["Juventus","JUV",85,"#111827","#f9fafb"],
+      ["AC Milan","MIL",85,"#dc2626","#111827"],["Chelsea","CHE",86,"#1d4ed8","#f9fafb"],
+      ["Tottenham","TOT",84,"#f9fafb","#1e3a8a"],["Aston Villa","AVL",83,"#881337","#38bdf8"],
+      ["Newcastle","NEW",83,"#111827","#f9fafb"],["Napoli","NAP",84,"#0284c7","#f9fafb"],
+      ["Atalanta","ATA",84,"#1d4ed8","#111827"],["Roma","ROM",82,"#881337","#eab308"],
+      ["Benfica","SLB",83,"#dc2626","#f9fafb"],["Sporting CP","SCP",83,"#15803d","#f9fafb"],
+      ["FC Porto","FCP",82,"#1d4ed8","#f9fafb"],["PSV","PSV",81,"#dc2626","#f9fafb"],
+      ["Feyenoord","FEY",80,"#dc2626","#111827"],["Ajax","AJX",80,"#dc2626","#f9fafb"],
+      ["RB Leipzig","RBL",84,"#dc2626","#f9fafb"],["Monaco","MON",80,"#dc2626","#f9fafb"],
+      ["Lille","LIL",79,"#dc2626","#1e3a8a"],["Club Brugge","CLU",78,"#1d4ed8","#111827"],
+      ["Celtic","CEL",77,"#15803d","#f9fafb"],["Galatasaray","GAL",79,"#dc2626","#eab308"],
+      ["Fenerbahçe","FEN",79,"#eab308","#1e3a8a"],["Shakhtar Donetsk","SHK",78,"#ea580c","#111827"],
+      ["RB Salzburg","RBS",78,"#dc2626","#f9fafb"],["Dinamo Zagreb","DZG",76,"#1d4ed8","#f9fafb"]
+    ];
+
+    var INTL_CLUBS = [
+      ["ar_riv","River Plate","RIV","Argentina","ar_a",84,"#f9fafb","#dc2626"],
+      ["ar_boc","Boca Juniors","BOC","Argentina","ar_a",82,"#1e3a8a","#eab308"],
+      ["ar_rac","Racing Club","RAC","Argentina","ar_a",80,"#38bdf8","#f9fafb"],
+      ["ar_est","Estudiantes","EST","Argentina","ar_a",79,"#dc2626","#f9fafb"],
+      ["ar_ind","Independiente","IND","Argentina","ar_a",78,"#dc2626","#f9fafb"],
+      ["ar_slo","San Lorenzo","SLO","Argentina","ar_a",77,"#1d4ed8","#dc2626"],
+      ["bo_bol","Bolívar","BOL","Bolívia","bo_a",75,"#0ea5e9","#f9fafb"],
+      ["bo_str","The Strongest","STR","Bolívia","bo_a",74,"#eab308","#111827"],
+      ["bo_alr","Always Ready","ALR","Bolívia","bo_a",71,"#dc2626","#f9fafb"],
+      ["bo_blo","Blooming","BLO","Bolívia","bo_a",69,"#38bdf8","#f9fafb"],
+      ["cl_col","Colo-Colo","COL","Chile","cl_a",77,"#f9fafb","#111827"],
+      ["cl_uch","Universidad de Chile","UCH","Chile","cl_a",76,"#1d4ed8","#dc2626"],
+      ["cl_uca","Universidad Católica","UCA","Chile","cl_a",75,"#0284c7","#f9fafb"],
+      ["co_atn","Atlético Nacional","ATN","Colômbia","co_a",78,"#15803d","#f9fafb"],
+      ["co_mil","Millonarios","MIL","Colômbia","co_a",77,"#1d4ed8","#f9fafb"],
+      ["co_jun","Junior","JUN","Colômbia","co_a",76,"#dc2626","#1e3a8a"],
+      ["ec_ldu","LDU Quito","LDU","Equador","ec_a",78,"#f9fafb","#1e3a8a"],
+      ["ec_idv","Independiente del Valle","IDV","Equador","ec_a",79,"#111827","#ec4899"],
+      ["ec_bsc","Barcelona SC","BSC","Equador","ec_a",76,"#eab308","#111827"],
+      ["py_oli","Olimpia","OLI","Paraguai","py_a",76,"#111827","#f9fafb"],
+      ["py_cer","Cerro Porteño","CCP","Paraguai","py_a",76,"#1d4ed8","#dc2626"],
+      ["py_lib","Libertad","LIB","Paraguai","py_a",77,"#111827","#f9fafb"],
+      ["pe_ali","Alianza Lima","ALI","Peru","pe_a",74,"#1e3a8a","#f9fafb"],
+      ["pe_uni","Universitario","UNI","Peru","pe_a",75,"#f9fafb","#881337"],
+      ["pe_spc","Sporting Cristal","SCR","Peru","pe_a",74,"#38bdf8","#f9fafb"],
+      ["uy_pen","Peñarol","PEN","Uruguai","uy_a",78,"#eab308","#111827"],
+      ["uy_nac","Nacional","NAC","Uruguai","uy_a",78,"#1d4ed8","#dc2626"],
+      ["uy_def","Defensor Sporting","DEF","Uruguai","uy_a",72,"#7c3aed","#f9fafb"],
+      ["ve_tac","Deportivo Táchira","TAC","Venezuela","ve_a",71,"#eab308","#111827"],
+      ["ve_car","Caracas FC","CFC","Venezuela","ve_a",70,"#dc2626","#111827"],
+      ["ve_met","Metropolitanos","MET","Venezuela","ve_a",67,"#7c3aed","#f9fafb"],
+      ["sa_hil","Al-Hilal","HIL","Arábia Saudita","sa_a",83,"#1d4ed8","#f9fafb"],
+      ["sa_nas","Al-Nassr","NAS","Arábia Saudita","sa_a",81,"#eab308","#1d4ed8"],
+      ["sa_itt","Al-Ittihad","ITT","Arábia Saudita","sa_a",80,"#eab308","#111827"],
+      ["sa_ahl","Al-Ahli","AHL","Arábia Saudita","sa_a",79,"#15803d","#f9fafb"],
+      ["au_mel","Melbourne City","MCY","Austrália","au_a",70,"#38bdf8","#f9fafb"],
+      ["au_syd","Sydney FC","SYD","Austrália","au_a",70,"#0ea5e9","#1e3a8a"],
+      ["qa_sad","Al-Sadd","SAD","Catar","qa_a",74,"#111827","#f9fafb"],
+      ["qa_duh","Al-Duhail","DUH","Catar","qa_a",73,"#dc2626","#f9fafb"],
+      ["cn_shp","Shanghai Port","SHP","China","cn_a",72,"#dc2626","#eab308"],
+      ["cn_shs","Shanghai Shenhua","SHS","China","cn_a",71,"#1d4ed8","#dc2626"],
+      ["kr_uls","Ulsan HD","ULS","Coreia do Sul","kr_a",75,"#1d4ed8","#eab308"],
+      ["kr_jeo","Jeonbuk Hyundai","JEO","Coreia do Sul","kr_a",73,"#15803d","#111827"],
+      ["ae_ain","Al-Ain","AIN","Emirados Árabes","ae_a",75,"#6b21a8","#f9fafb"],
+      ["ae_sha","Shabab Al-Ahli","SAH","Emirados Árabes","ae_a",72,"#dc2626","#15803d"],
+      ["ir_per","Persepolis","PER","Irã","ir_a",73,"#dc2626","#f9fafb"],
+      ["ir_est","Esteghlal","EST","Irã","ir_a",72,"#1d4ed8","#f9fafb"],
+      ["iq_sho","Al-Shorta","SHO","Iraque","iq_a",68,"#15803d","#f9fafb"],
+      ["iq_quw","Al-Quwa Al-Jawiya","QUW","Iraque","iq_a",68,"#1d4ed8","#f9fafb"],
+      ["jp_vis","Vissel Kobe","VIS","Japão","jp_a",76,"#881337","#f9fafb"],
+      ["jp_ym","Yokohama F. Marinos","YFM","Japão","jp_a",75,"#1d4ed8","#dc2626"],
+      ["jo_weh","Al-Wehdat","WEH","Jordânia","jo_a",66,"#15803d","#f9fafb"],
+      ["jo_hus","Al-Hussein","HUS","Jordânia","jo_a",65,"#eab308","#111827"],
+      ["my_jdt","Johor Darul Ta'zim","JDT","Malásia","my_a",70,"#1d4ed8","#dc2626"],
+      ["my_sel","Selangor","SEL","Malásia","my_a",65,"#dc2626","#eab308"],
+      ["th_bur","Buriram United","BUR","Tailândia","th_a",69,"#1e3a8a","#f9fafb"],
+      ["th_bgu","BG Pathum United","BGP","Tailândia","th_a",67,"#0ea5e9","#111827"],
+      ["uz_pak","Pakhtakor","PAK","Uzbequistão","uz_a",70,"#eab308","#1d4ed8"],
+      ["uz_nas","Nasaf Qarshi","NAS","Uzbequistão","uz_a",69,"#dc2626","#1e3a8a"],
+      ["vn_nam","Nam Dinh","NAM","Vietnã","vn_a",65,"#1d4ed8","#f9fafb"],
+      ["vn_han","Hanoi FC","HAN","Vietnã","vn_a",65,"#6b21a8","#f9fafb"],
+      ["za_sun","Mamelodi Sundowns","MSU","África do Sul","za_a",76,"#eab308","#15803d"],
+      ["za_pir","Orlando Pirates","PIR","África do Sul","za_a",72,"#111827","#f9fafb"],
+      ["ao_pet","Petro de Luanda","PET","Angola","ao_a",70,"#1d4ed8","#eab308"],
+      ["ao_dag","1º de Agosto","DAG","Angola","ao_a",68,"#dc2626","#111827"],
+      ["dz_mca","MC Alger","MCA","Argélia","dz_a",71,"#15803d","#dc2626"],
+      ["dz_crb","CR Belouizdad","CRB","Argélia","dz_a",71,"#dc2626","#f9fafb"],
+      ["cm_cot","Coton Sport","COT","Camarões","cm_a",67,"#15803d","#f9fafb"],
+      ["cm_can","Canon Yaoundé","CAN","Camarões","cm_a",66,"#dc2626","#15803d"],
+      ["eg_ahl","Al-Ahly SC","ALY","Egito","eg_a",77,"#dc2626","#f9fafb"],
+      ["eg_zam","Zamalek","ZAM","Egito","eg_a",74,"#f9fafb","#dc2626"],
+      ["gn_hor","Horoya AC","HOR","Guiné","gn_a",66,"#dc2626","#f9fafb"],
+      ["gn_hcf","Hafia FC","HAF","Guiné","gn_a",64,"#15803d","#f9fafb"],
+      ["ma_wyd","Wydad AC","WAC","Marrocos","ma_a",74,"#dc2626","#f9fafb"],
+      ["ma_raj","Raja CA","RCA","Marrocos","ma_a",74,"#15803d","#f9fafb"],
+      ["mr_nou","FC Nouadhibou","NDB","Mauritânia","mr_a",64,"#ea580c","#111827"],
+      ["mr_tev","Tevragh-Zeina","TEV","Mauritânia","mr_a",62,"#1d4ed8","#f9fafb"],
+      ["sd_hil","Al-Hilal Omdurman","HLO","Sudão","sd_a",68,"#1d4ed8","#f9fafb"],
+      ["sd_mer","Al-Merrikh","MER","Sudão","sd_a",67,"#dc2626","#eab308"],
+      ["tz_yan","Young Africans","YNG","Tanzânia","tz_a",69,"#15803d","#eab308"],
+      ["tz_sim","Simba SC","SIM","Tanzânia","tz_a",69,"#dc2626","#f9fafb"],
+      ["tn_esp","Espérance de Tunis","EST","Tunísia","tn_a",75,"#dc2626","#eab308"],
+      ["tn_ess","Étoile du Sahel","ESS","Tunísia","tn_a",71,"#dc2626","#f9fafb"],
+      ["ca_for","Forge FC","FOR","Canadá","ca_a",68,"#ea580c","#111827"],
+      ["ca_cav","Cavalry FC","CAV","Canadá","ca_a",67,"#dc2626","#15803d"],
+      ["cr_sap","Deportivo Saprissa","SAP","Costa Rica","cr_a",71,"#6b21a8","#f9fafb"],
+      ["cr_ala","LD Alajuelense","LDA","Costa Rica","cr_a",70,"#dc2626","#111827"],
+      ["us_mia","Inter Miami","MIA","Estados Unidos","us_a",78,"#ec4899","#111827"],
+      ["us_lag","LA Galaxy","LAG","Estados Unidos","us_a",76,"#1e3a8a","#eab308"],
+      ["us_clb","Columbus Crew","CLB","Estados Unidos","us_a",75,"#eab308","#111827"],
+      ["ht_vio","Violette AC","VIO","Haiti","ht_a",62,"#1d4ed8","#f9fafb"],
+      ["ht_rea","Real Hope FA","RHP","Haiti","ht_a",61,"#eab308","#111827"],
+      ["hn_oli","CD Olimpia","OLO","Honduras","hn_a",69,"#f9fafb","#1d4ed8"],
+      ["hn_mot","FC Motagua","MOT","Honduras","hn_a",67,"#1e3a8a","#f9fafb"],
+      ["jm_cav","Cavalier FC","CVL","Jamaica","jm_a",64,"#111827","#f9fafb"],
+      ["jm_mnt","Mount Pleasant","MPL","Jamaica","jm_a",63,"#1d4ed8","#f9fafb"],
+      ["mx_ame","Club América","AME","México","mx_a",79,"#eab308","#1e3a8a"],
+      ["mx_cru","Cruz Azul","CAZ","México","mx_a",77,"#1d4ed8","#f9fafb"],
+      ["mx_mon","Monterrey","MTY","México","mx_a",77,"#1e3a8a","#f9fafb"]
+    ];
+
+    var BASE_NAT_TEAMS = [
+      ["nt_esp","Espanha","ESP","UEFA",92,1885],["nt_arg","Argentina","ARG","CONMEBOL",91,1872],
+      ["nt_fra","França","FRA","UEFA",91,1862],["nt_eng","Inglaterra","ENG","UEFA",89,1830],
+      ["nt_bra","Brasil","BRA","CONMEBOL",88,1804],["nt_por","Portugal","POR","UEFA",87,1782],
+      ["nt_ger","Alemanha","GER","UEFA",87,1770],["nt_ned","Holanda","NED","UEFA",86,1765],
+      ["nt_bel","Bélgica","BEL","UEFA",85,1748],["nt_ita","Itália","ITA","UEFA",85,1740],
+      ["nt_col","Colômbia","COL","CONMEBOL",84,1732],["nt_uru","Uruguai","URU","CONMEBOL",84,1725],
+      ["nt_cro","Croácia","CRO","UEFA",83,1708],["nt_mar","Marrocos","MAR","CAF",82,1695],
+      ["nt_jpn","Japão","JPN","AFC",81,1678],["nt_usa","Estados Unidos","USA","CONCACAF",80,1662],
+      ["nt_mex","México","MEX","CONCACAF",79,1650],["nt_sen","Senegal","SEN","CAF",80,1648],
+      ["nt_sui","Suíça","SUI","UEFA",81,1645],["nt_irn","Irã","IRN","AFC",79,1638],
+      ["nt_den","Dinamarca","DEN","UEFA",80,1632],["nt_aut","Áustria","AUT","UEFA",80,1624],
+      ["nt_kor","Coreia do Sul","KOR","AFC",79,1618],["nt_ecu","Equador","ECU","CONMEBOL",79,1612],
+      ["nt_aus","Austrália","AUS","AFC",77,1595],["nt_can","Canadá","CAN","CONCACAF",77,1590],
+      ["nt_tur","Turquia","TUR","UEFA",79,1585],["nt_ukr","Ucrânia","UKR","UEFA",78,1578],
+      ["nt_egy","Egito","EGY","CAF",76,1568],["nt_civ","Costa do Marfim","CIV","CAF",76,1562],
+      ["nt_nga","Nigéria","NGA","CAF",77,1558],["nt_srb","Sérvia","SRB","UEFA",77,1554],
+      ["nt_nor","Noruega","NOR","UEFA",78,1549],["nt_alg","Argélia","ALG","CAF",75,1548],
+      ["nt_pol","Polônia","POL","UEFA",77,1542],["nt_tun","Tunísia","TUN","CAF",74,1536],
+      ["nt_swe","Suécia","SWE","UEFA",76,1535],["nt_cmr","Camarões","CMR","CAF",74,1528],
+      ["nt_par","Paraguai","PAR","CONMEBOL",74,1515],["nt_chi","Chile","CHI","CONMEBOL",74,1510],
+      ["nt_ven","Venezuela","VEN","CONMEBOL",73,1498],["nt_ksa","Arábia Saudita","KSA","AFC",73,1492],
+      ["nt_pan","Panamá","PAN","CONCACAF",73,1488],["nt_per","Peru","PER","CONMEBOL",72,1485],
+      ["nt_crc","Costa Rica","CRC","CONCACAF",73,1482],["nt_qat","Catar","QAT","AFC",72,1475],
+      ["nt_uzb","Uzbequistão","UZB","AFC",72,1470],["nt_irq","Iraque","IRQ","AFC",71,1468],
+      ["nt_rsa","África do Sul","RSA","CAF",72,1460],["nt_uae","Emirados Árabes","UAE","AFC",70,1445],
+      ["nt_jam","Jamaica","JAM","CONCACAF",70,1435],["nt_jor","Jordânia","JOR","AFC",69,1430],
+      ["nt_hon","Honduras","HON","CONCACAF",68,1402],["nt_ang","Angola","ANG","CAF",68,1392],
+      ["nt_gui","Guiné","GUI","CAF",68,1388],["nt_bol","Bolívia","BOL","CONMEBOL",66,1380],
+      ["nt_nzl","Nova Zelândia","NZL","OFC",67,1365],["nt_hai","Haiti","HAI","CONCACAF",65,1345],
+      ["nt_chn","China","CHN","AFC",65,1340],["nt_tha","Tailândia","THA","AFC",65,1335],
+      ["nt_vie","Vietnã","VIE","AFC",64,1310],["nt_tan","Tanzânia","TAN","CAF",62,1282],
+      ["nt_mas","Malásia","MAS","AFC",62,1275],["nt_mtn","Mauritânia","MTN","CAF",61,1265],
+      ["nt_sud","Sudão","SUD","CAF",60,1245],["nt_fij","Fiji","FIJ","OFC",55,1120]
+    ];
+
+    var LEAGUE_META = {
+      br_a: { name: "Brasileirão Série A", short: "Série A" },
+      br_b: { name: "Brasileirão Série B", short: "Série B" },
+      br_c: { name: "Brasileirão Série C", short: "Série C" },
+      br_d: { name: "Brasileirão Série D", short: "Série D" },
+      br_cdb: { name: "Copa do Brasil", short: "Copa BR" },
+      br_sc: { name: "Supercopa do Brasil", short: "Supercopa" },
+      ar_a: { name: "Liga Profesional", short: "ARG" },
+      bo_a: { name: "División Profesional", short: "BOL" },
+      cl_a: { name: "Primera División", short: "CHI" },
+      co_a: { name: "Primera A", short: "COL" },
+      ec_a: { name: "LigaPro", short: "EQU" },
+      py_a: { name: "Primera División", short: "PAR" },
+      pe_a: { name: "Liga 1", short: "PER" },
+      uy_a: { name: "Campeonato Uruguayo", short: "URU" },
+      ve_a: { name: "Liga FUTVE", short: "VEN" },
+      sa_a: { name: "Saudi Pro League", short: "KSA" },
+      au_a: { name: "A-League Men", short: "AUS" },
+      qa_a: { name: "Qatar Stars League", short: "QAT" },
+      cn_a: { name: "Chinese Super League", short: "CHN" },
+      kr_a: { name: "K League 1", short: "KOR" },
+      ae_a: { name: "UAE Pro League", short: "UAE" },
+      ir_a: { name: "Persian Gulf Pro League", short: "IRN" },
+      iq_a: { name: "Iraq Stars League", short: "IRQ" },
+      jp_a: { name: "J1 League", short: "JPN" },
+      jo_a: { name: "Jordan Pro League", short: "JOR" },
+      my_a: { name: "Malaysia Super League", short: "MAS" },
+      th_a: { name: "Thai League 1", short: "THA" },
+      uz_a: { name: "Uzbekistan Super League", short: "UZB" },
+      vn_a: { name: "V.League 1", short: "VIE" },
+      za_a: { name: "Betway Premiership", short: "RSA" },
+      ao_a: { name: "Girabola", short: "ANG" },
+      dz_a: { name: "Algerian Ligue 1", short: "ALG" },
+      cm_a: { name: "Elite One", short: "CMR" },
+      eg_a: { name: "Egyptian Premier League", short: "EGY" },
+      gn_a: { name: "Guinean Ligue 1", short: "GUI" },
+      ma_a: { name: "Botola Pro", short: "MAR" },
+      mr_a: { name: "Super D1", short: "MTN" },
+      sd_a: { name: "Sudan Premier League", short: "SUD" },
+      tz_a: { name: "Ligi Kuu Bara", short: "TAN" },
+      tn_a: { name: "Tunisian Ligue 1", short: "TUN" },
+      ca_a: { name: "Canadian Premier League", short: "CAN" },
+      cr_a: { name: "Primera División CRC", short: "CRC" },
+      us_a: { name: "MLS", short: "USA" },
+      ht_a: { name: "Ligue Haïtienne", short: "HAI" },
+      hn_a: { name: "Liga Nacional HON", short: "HON" },
+      jm_a: { name: "Jamaica Premier League", short: "JAM" },
+      mx_a: { name: "Liga MX", short: "MEX" },
+      eu_cl: { name: "UEFA Champions League", short: "UCL" },
+      conmebol_lib: { name: "Libertadores", short: "Libertadores" },
+      conmebol_sula: { name: "Sul-Americana", short: "Sul-Americana" },
+      conmebol_rec: { name: "Recopa Sul-Americana", short: "Recopa" },
+      afc_cl: { name: "AFC Champions League Elite", short: "AFC Elite" },
+      caf_cl: { name: "CAF Champions League", short: "CAF CL" },
+      concacaf_cc: { name: "Concacaf Champions Cup", short: "Concacaf CC" },
+      fifa_int: { name: "Copa Intercontinental FIFA", short: "Intercontinental" },
+      fifa_cwc: { name: "Super Mundial FIFA", short: "Super Mundial" },
+      fifa_wc: { name: "Copa do Mundo FIFA", short: "Copa do Mundo" },
+      uefa_euro: { name: "UEFA Euro", short: "Eurocopa" },
+      copa_america: { name: "Copa América", short: "Copa América" },
+      caf_afcon: { name: "Copa Africana (AFCON)", short: "AFCON" },
+      afc_asian: { name: "Copa da Ásia", short: "Copa da Ásia" },
+      concacaf_gold: { name: "Copa Ouro Concacaf", short: "Copa Ouro" },
+      uefa_nl: { name: "UEFA Nations League", short: "Nations League" }
+    };
+
+    var INTL_LEAGUES = [
+      "ar_a","bo_a","cl_a","co_a","ec_a","py_a","pe_a","uy_a","ve_a",
+      "sa_a","au_a","qa_a","cn_a","kr_a","ae_a","ir_a","iq_a","jp_a","jo_a","my_a","th_a","uz_a","vn_a",
+      "za_a","ao_a","dz_a","cm_a","eg_a","gn_a","ma_a","mr_a","sd_a","tz_a","tn_a",
+      "ca_a","cr_a","us_a","ht_a","hn_a","jm_a","mx_a"
+    ];
+
+    var STORAGE_KEY = "fs2027_careers_v2";
+    var GLOBAL_STR_KEY = "fs2027_global_str_v2";
+
+    var FS = {
       DIV_LIMITS: {
-        A: { min: 75, max: 88, relMin: 75 },
-        B: { min: 68, max: 75, relMin: 70 },
-        C: { min: 60, max: 68, relMin: 60 },
-        D: { min: 45, max: 60, relMin: 45 }
+        A: { min: 75, max: 88, maxDelta: 5 },
+        B: { min: 68, max: 75, maxDelta: 5, relMin: 70 },
+        C: { min: 60, max: 68, maxDelta: 10 },
+        D: { min: 45, max: 60, maxDelta: 10 }
+      },
+      state: {
+        screen: "home",
+        tab: "overview",
+        league: "br_a",
+        wizardStep: 1,
+        wizard: { name: "Minha Carreira 2027", manager: "Treinador", league: "br_a", clubId: "br_fla", zebras: "realistas", autoEvo: true },
+        career: null,
+        lastMatch: null,
+        editorFilter: "br_a",
+        historyComp: "fifa_wc",
+        historyModal: null
       },
 
-      FOREIGN_COUNTRIES: [
-        // CONMEBOL (1ª divisão)
-        { country: "Argentina", conf: "CONMEBOL", strength: 79 },
-        { country: "Venezuela", conf: "CONMEBOL", strength: 63 },
-        { country: "Equador", conf: "CONMEBOL", strength: 72 },
-        { country: "Chile", conf: "CONMEBOL", strength: 71 },
-        { country: "Paraguai", conf: "CONMEBOL", strength: 72 },
-        { country: "Colômbia", conf: "CONMEBOL", strength: 74 },
-        { country: "Uruguai", conf: "CONMEBOL", strength: 74 },
-        { country: "Peru", conf: "CONMEBOL", strength: 68 },
-        { country: "Bolívia", conf: "CONMEBOL", strength: 65 },
-        // AFC (1ª divisão)
-        { country: "Arábia Saudita", conf: "AFC", strength: 78 },
-        { country: "Japão", conf: "AFC", strength: 76 },
-        { country: "China", conf: "AFC", strength: 66 },
-        { country: "Coreia do Sul", conf: "AFC", strength: 74 },
-        { country: "Austrália", conf: "AFC", strength: 68 },
-        { country: "Catar", conf: "AFC", strength: 69 },
-        { country: "Emirados Árabes Unidos", conf: "AFC", strength: 68 },
-        { country: "Irã", conf: "AFC", strength: 71 },
-        { country: "Uzbequistão", conf: "AFC", strength: 66 },
-        { country: "Iraque", conf: "AFC", strength: 64 },
-        { country: "Tailândia", conf: "AFC", strength: 62 },
-        { country: "Malásia", conf: "AFC", strength: 60 },
-        { country: "Jordânia", conf: "AFC", strength: 59 },
-        { country: "Vietnã", conf: "AFC", strength: 58 },
-        // CAF (1ª divisão)
-        { country: "Angola", conf: "CAF", strength: 60 },
-        { country: "Egito", conf: "CAF", strength: 73 },
-        { country: "Marrocos", conf: "CAF", strength: 75 },
-        { country: "Tanzânia", conf: "CAF", strength: 59 },
-        { country: "Tunísia", conf: "CAF", strength: 71 },
-        { country: "África do Sul", conf: "CAF", strength: 69 },
-        { country: "Argélia", conf: "CAF", strength: 71 },
-        { country: "Camarões", conf: "CAF", strength: 65 },
-        { country: "Guiné", conf: "CAF", strength: 60 },
-        { country: "Mauritânia", conf: "CAF", strength: 56 },
-        { country: "Sudão", conf: "CAF", strength: 57 },
-        // Concacaf (1ª divisão)
-        { country: "México", conf: "CONCACAF", strength: 75 },
-        { country: "Estados Unidos", conf: "CONCACAF", strength: 74 },
-        { country: "Canadá", conf: "CONCACAF", strength: 69 },
-        { country: "Costa Rica", conf: "CONCACAF", strength: 65 },
-        { country: "Honduras", conf: "CONCACAF", strength: 61 },
-        { country: "Jamaica", conf: "CONCACAF", strength: 62 },
-        { country: "Haiti", conf: "CONCACAF", strength: 57 }
-      ],
-
-      FIFA_BASE_DEC_2026: [
-        ["Espanha", 1885, "UEFA"], ["Argentina", 1872, "CONMEBOL"], ["França", 1864, "UEFA"],
-        ["Inglaterra", 1835, "UEFA"], ["Brasil", 1821, "CONMEBOL"], ["Portugal", 1796, "UEFA"],
-        ["Holanda", 1775, "UEFA"], ["Bélgica", 1748, "UEFA"], ["Alemanha", 1732, "UEFA"],
-        ["Croácia", 1719, "UEFA"], ["Marrocos", 1712, "CAF"], ["Itália", 1705, "UEFA"],
-        ["Colômbia", 1692, "CONMEBOL"], ["Estados Unidos", 1684, "CONCACAF"], ["México", 1675, "CONCACAF"],
-        ["Uruguai", 1668, "CONMEBOL"], ["Japão", 1656, "AFC"], ["Senegal", 1644, "CAF"],
-        ["Irã", 1632, "AFC"], ["Coreia do Sul", 1618, "AFC"], ["Canadá", 1595, "CONCACAF"],
-        ["Egito", 1572, "CAF"], ["Austrália", 1560, "AFC"], ["Argélia", 1545, "CAF"],
-        ["Arábia Saudita", 1510, "AFC"], ["Catar", 1495, "AFC"], ["Tunísia", 1490, "CAF"],
-        ["África do Sul", 1465, "CAF"], ["Uzbequistão", 1455, "AFC"], ["Iraque", 1440, "AFC"],
-        ["Costa Rica", 1415, "CONCACAF"], ["Jamaica", 1405, "CONCACAF"], ["Bolívia", 1390, "CONMEBOL"],
-        ["Angola", 1350, "CAF"], ["Honduras", 1340, "CONCACAF"], ["Jordânia", 1335, "AFC"],
-        ["Tailândia", 1290, "AFC"], ["Vietnã", 1230, "AFC"], ["Malásia", 1190, "AFC"],
-        ["Haiti", 1185, "CONCACAF"], ["Sudão", 1170, "CAF"], ["Guiné", 1255, "CAF"],
-        ["Mauritânia", 1150, "CAF"], ["Tanzânia", 1165, "CAF"]
-      ],
-
-      COMP_NAMES: {
-        BRA_A: "Brasileirão Série A",
-        BRA_B: "Brasileirão Série B",
-        BRA_C: "Brasileirão Série C",
-        BRA_D: "Brasileirão Série D",
-        CDB: "Copa do Brasil",
-        LIB: "CONMEBOL Libertadores",
-        SULA: "CONMEBOL Sul-Americana",
-        UCL: "UEFA Champions League",
-        AFC_ELITE: "AFC Champions League Elite",
-        CAF_CL: "CAF Champions League",
-        CONCACAF_CC: "Concacaf Champions Cup",
-        WC: "Copa do Mundo FIFA",
-        EURO: "Eurocopa UEFA",
-        COPA_AMERICA: "Copa América",
-        AFCON: "Copa Africana de Nações",
-        ASIAN_CUP: "Copa da Ásia",
-        GOLD_CUP: "Copa Ouro Concacaf",
-        NATIONS_LEAGUE: "UEFA Nations League"
+      esc: function (s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
       },
-
-      init() {
-        this.bindEvents();
-        const saved = localStorage.getItem(this.STORAGE_KEY);
-        if (saved) {
-          try {
-            this.state = JSON.parse(saved);
-            this.clampAllBrazilClubs();
-            this.ensureStagesVisible(this.state);
-          } catch (_) {
-            this.newCareer(false);
-          }
-        } else {
-          this.newCareer(false);
-        }
-        this.render();
+      clamp: function (v, min, max) { return Math.max(min, Math.min(max, v)); },
+      toast: function (msg) {
+        var t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(this._tt);
+        this._tt = setTimeout(function () { t.style.display = "none"; }, 3200);
       },
-
-      bindEvents() {
-        document.getElementById("btn-sim-round").onclick = () => this.simulateRound();
-        document.getElementById("btn-next-season").onclick = () => this.nextSeason();
-        document.getElementById("btn-save").onclick = () => this.save(true);
-        document.getElementById("btn-export").onclick = () => this.exportJSON();
-        document.getElementById("btn-import").onclick = () => document.getElementById("file-import").click();
-        document.getElementById("file-import").onchange = (e) => this.importJSON(e);
-        document.getElementById("btn-reset").onclick = () => this.newCareer(true);
-        document.getElementById("modal-close").onclick = () => this.closeModal();
-        document.getElementById("modal-backdrop").onclick = (e) => {
-          if (e.target.id === "modal-backdrop") this.closeModal();
-        };
+      poisson: function (lambda) {
+        var L = Math.exp(-Math.max(0.05, lambda)), k = 0, p = 1;
+        do { k++; p *= Math.random(); } while (p > L && k < 12);
+        return k - 1;
       },
-
-      clampBrazilClub(club, oldDiv = null) {
+      divLetter: function (lg) {
+        if (lg === "br_a") return "A";
+        if (lg === "br_b") return "B";
+        if (lg === "br_c") return "C";
+        if (lg === "br_d") return "D";
+        return null;
+      },
+      clampBrazilClub: function (club, oldDiv) {
         if (!club || club.country !== "Brasil") return club;
-        const lim = this.DIV_LIMITS[club.division];
+        var div = this.divLetter(club.league) || club.division;
+        var lim = this.DIV_LIMITS[div];
         if (!lim) return club;
-        const min = oldDiv === "A" && club.division === "B" ? lim.relMin : lim.min;
-        const raw = Number.isFinite(Number(club.strength)) ? Number(club.strength) : min;
-        club.strength = Math.max(min, Math.min(lim.max, Math.round(raw)));
+        var min = (oldDiv === "A" && div === "B" && lim.relMin) ? lim.relMin : lim.min;
+        club.str = Math.max(min, Math.min(lim.max, Math.round(club.str)));
+        club.division = div;
         return club;
       },
-
-      clampAllBrazilClubs(oldDivById = {}) {
-        if (!this.state?.clubs) return;
-        this.state.clubs.forEach(c => this.clampBrazilClub(c, oldDivById[c.id] || null));
+      clampAllBrazilClubs: function (career) {
+        var target = career || this.state.career;
+        if (!target || !target.clubs) return;
+        var self = this;
+        Object.keys(target.clubs).forEach(function (id) {
+          self.clampBrazilClub(target.clubs[id], null);
+        });
       },
-
-      buildBrazilDivisions(year = 2027) {
-        const serieASeeds = [
-          ["Flamengo", 88], ["Palmeiras", 87], ["Botafogo", 85], ["Atlético-MG", 84],
-          ["Internacional", 84], ["São Paulo", 83], ["Cruzeiro", 82], ["Fluminense", 82],
-          ["Fortaleza", 81], ["Bahia", 81], ["Grêmio", 80], ["Corinthians", 80],
-          ["Athletico-PR", 79], ["Bragantino", 78], ["Vasco", 78], ["Vitória", 77],
-          ["Ceará", 76], ["Juventude", 76], ["Sport", 75], ["Criciúma", 75]
-        ];
-        const serieBSeeds = [
-          ["Santos", 75], ["Athletico-B", 74], ["Goiás", 73], ["Coritiba", 73],
-          ["Mirassol", 72], ["Novorizontino", 72], ["América-MG", 71], ["Operário-PR", 70],
-          ["Paysandu", 70], ["Avaí", 69], ["Chapecoense", 69], ["CRB", 69],
-          [" Vila Nova", 69], ["Guarani", 68], ["Ponte Preta", 68], ["Botafogo-SP", 68],
-          ["Ituano", 68], ["Brusque", 68], [" Amazonas", 68], ["Cuiabá", 70]
-        ];
-        const cCount = year >= 2028 ? 28 : 24;
-        const serieC = Array.from({ length: cCount }, (_, i) => ({
-          id: `BRA-C-${i + 1}`, name: `Clube C ${i + 1}`, country: "Brasil", division: "C",
-          strength: 60 + ((i * 3) % 9), pts: 0, gf: 0, ga: 0, played: 0
-        }));
-        const serieD = Array.from({ length: 96 }, (_, i) => ({
-          id: `BRA-D-${i + 1}`, name: `Clube D ${i + 1}`, country: "Brasil", division: "D",
-          strength: 45 + ((i * 5) % 16), pts: 0, gf: 0, ga: 0, played: 0
-        }));
-
-        const serieA = serieASeeds.map(([name, str], i) => ({
-          id: `BRA-A-${i + 1}`, name: name.trim(), country: "Brasil", division: "A",
-          strength: str, pts: 0, gf: 0, ga: 0, played: 0
-        }));
-        const serieB = serieBSeeds.slice(0, 20).map(([name, str], i) => ({
-          id: `BRA-B-${i + 1}`, name: name.trim(), country: "Brasil", division: "B",
-          strength: str, pts: 0, gf: 0, ga: 0, played: 0
-        }));
-
-        return { A: serieA, B: serieB, C: serieC, D: serieD };
-      },
-
-      buildForeignLeagues() {
-        const leagues = {};
-        for (const meta of this.FOREIGN_COUNTRIES) {
-          const clubs = Array.from({ length: 18 }, (_, i) => ({
-            id: `${meta.country.slice(0, 3).toUpperCase()}-${i + 1}`,
-            name: i === 0 ? `${meta.country} United` : `${meta.country} FC ${i + 1}`,
-            country: meta.country,
-            conf: meta.conf,
-            division: "1ª",
-            strength: Math.max(45, Math.min(86, meta.strength + (i < 4 ? 3 : -((i * 2) % 8)))),
-            pts: 0, gf: 0, ga: 0, played: 0
-          }));
-          leagues[meta.country] = clubs;
-        }
-        return leagues;
-      },
-
-      getActiveNationalTournaments(year) {
-        const list = [];
-        if (year >= 2030 && year % 4 === 2) list.push("WC");
-        if (year >= 2028 && year % 4 === 0) {
-          list.push("EURO", "COPA_AMERICA");
-        }
-        if (year >= 2027 && year % 2 === 0) {
-          list.push("AFCON", "ASIAN_CUP", "GOLD_CUP");
-        }
-        if (year % 2 === 1) {
-          list.push("NATIONS_LEAGUE");
-        }
-        return list;
-      },
-
-      newCareer(confirmReset = true) {
-        if (confirmReset && !confirm("Iniciar nova carreira em 2027?")) return;
-        const year = 2027;
-        const bra = this.buildBrazilDivisions(year);
-        const foreign = this.buildForeignLeagues();
-        const clubs = [
-          ...bra.A, ...bra.B, ...bra.C, ...bra.D,
-          ...Object.values(foreign).flat()
-        ];
-
-        const ranking = this.FIFA_BASE_DEC_2026.map(([team, points, conf], idx) => ({
-          rank: idx + 1, team, points, conf
-        }));
-
-        this.state = {
-          year,
-          round: 1,
-          clubs,
-          foreignLeagues: foreign,
-          tables: { A: bra.A, B: bra.B, C: bra.C, D: bra.D },
-          dGroups: this.buildSerieDGroups(bra.D),
-          bPlayoffs: { status: "pending", semis: [], final: null },
-          cStage2: { status: "pending", groups: [], matches: [] },
-          dStage2: { status: "pending", knockout: [] },
-          competitions: {
-            CDB: { name: "Copa do Brasil", groups: [], knockout: this.buildCopaDoBrasilBracket(bra.A, bra.B, bra.C, bra.D) },
-            LIB: { name: "CONMEBOL Libertadores", groups: this.buildGroups(clubs.filter(c => c.country === "Brasil" || c.conf === "CONMEBOL").slice(0, 16), "LIB"), knockout: [] },
-            SULA: { name: "CONMEBOL Sul-Americana", groups: this.buildGroups(clubs.filter(c => c.conf === "CONMEBOL").slice(4, 20), "SULA"), knockout: [] },
-            UCL: { name: "UEFA Champions League", groups: [], knockout: this.buildSimpleKO(["Real Madrid", "Man City", "Bayern", "Inter", "Arsenal", "PSG", "Liverpool", "Barcelona"], "UCL") },
-            AFC_ELITE: { name: "AFC Champions League Elite", groups: [], knockout: this.buildSimpleKO(["Al-Hilal", "Al-Nassr", "Yokohama", "Ulsan", "Al-Ain", "Persepolis"], "AFC") },
-            CAF_CL: { name: "CAF Champions League", groups: [], knockout: this.buildSimpleKO(["Al Ahly", "Wydad", "Espérance", "Mamelodi", "MC Alger", "Petro Luanda"], "CAF") },
-            CONCACAF_CC: { name: "Concacaf Champions Cup", groups: [], knockout: this.buildSimpleKO(["América", "Monterrey", "Inter Miami", "LAFC", "Tigres", "Columbus"], "CONCACAF") }
-          },
-          fifaRanking: ranking,
-          activeIntlTournaments: this.getActiveNationalTournaments(year),
-          history: {},
-          logs: [`Temporada ${year} iniciada. Brasil intacto (4 divisões) + ${this.FOREIGN_COUNTRIES.length} ligas estrangeiras.`]
-        };
-
-        this.clampAllBrazilClubs();
-        this.syncTournamentStages(this.state);
-        this.save(false);
-        this.render();
-      },
-
-      buildSerieDGroups(serieD) {
-        const groups = [];
-        for (let g = 0; g < 16; g++) {
-          groups.push({ name: `Grupo A${g + 1}`, table: serieD.slice(g * 6, g * 6 + 6) });
-        }
-        return groups;
-      },
-
-      buildGroups(pool, prefix) {
-        const out = [];
-        for (let i = 0; i < 4; i++) {
+      makeSquad: function (baseStr) {
+        var pos = ["GOL","GOL","LAT","LAT","ZAG","ZAG","ZAG","VOL","VOL","MEI","MEI","MEI","ATA","ATA","ATA","ATA"];
+        var out = [];
+        for (var i = 0; i < pos.length; i++) {
           out.push({
-            name: `${prefix} Grupo ${String.fromCharCode(65 + i)}`,
-            table: pool.slice(i * 4, i * 4 + 4)
+            num: i + 1,
+            name: "Atleta " + (i + 1),
+            pos: pos[i],
+            ovr: this.clamp(Math.round(baseStr + (Math.random() * 6 - 3)), 40, 96),
+            goals: 0
           });
         }
         return out;
       },
-
-      buildSimpleKO(teams, prefix) {
-        const ties = [];
-        for (let i = 0; i < teams.length; i += 2) {
-          ties.push({
-            id: `${prefix}-qf-${i}`,
-            homeName: teams[i],
-            awayName: teams[i + 1] || "A definir",
-            played: false
+      getGlobalStrOverrides: function () {
+        try { return JSON.parse(localStorage.getItem(GLOBAL_STR_KEY) || "{}"); } catch (e) { return {}; }
+      },
+      setGlobalStrOverride: function (id, val) {
+        var o = this.getGlobalStrOverrides();
+        o[id] = val;
+        try { localStorage.setItem(GLOBAL_STR_KEY, JSON.stringify(o)); } catch (e) {}
+      },
+      expandForeignLeagues: function (clubs, ov) {
+        var prefixes = ["Atlético","Deportivo","Sporting","Real","Unión","CD","FC","Club","Nacional","Estrella"];
+        var suffixes = ["Norte","Sur","Central","Centrales","del Valle","Real","Sol","Aurora","Porteño","Metropolitano","Unido","Olympique","City","United","Albion","Rovers"];
+        var self = this;
+        INTL_LEAGUES.forEach(function (lg) {
+          var existing = Object.keys(clubs).filter(function (k) { return clubs[k].league === lg; }).map(function (k) { return clubs[k]; });
+          var target = (lg === "ar_a" || lg === "mx_a" || lg === "us_a" || lg === "sa_a") ? 20 : 16;
+          if (!existing.length) return;
+          var sample = existing[0];
+          var avgStr = Math.round(existing.reduce(function (acc, c) { return acc + c.str; }, 0) / existing.length);
+          for (var i = existing.length; i < target; i++) {
+            var id = lg + "_fill_" + i;
+            var nm = prefixes[i % prefixes.length] + " " + suffixes[(i * 3) % suffixes.length] + " " + (i + 1);
+            var sh = (sample.short || "CLB").slice(0, 2) + (i % 9);
+            var baseStr = self.clamp(avgStr - 3 - (i % 6), 54, 82);
+            var str = ov[id] != null ? Number(ov[id]) : baseStr;
+            clubs[id] = {
+              id: id, name: nm, short: sh, country: sample.country, league: lg,
+              division: null, str: str, c1: sample.c1 || "#334155", c2: sample.c2 || "#f8fafc",
+              squad: self.makeSquad(str)
+            };
+          }
+        });
+      },
+      initClubs: function () {
+        var clubs = {};
+        var ov = this.getGlobalStrOverrides();
+        var self = this;
+        function addBr(arr, lg) {
+          arr.forEach(function (r) {
+            var s = ov[r[0]] != null ? Number(ov[r[0]]) : r[3];
+            clubs[r[0]] = {
+              id: r[0], name: r[1], short: r[2], country: "Brasil", league: lg,
+              division: self.divLetter(lg), str: s, c1: r[4], c2: r[5],
+              squad: self.makeSquad(s)
+            };
           });
         }
-        return [{ round: "Quartas / Mata-Mata", ties }];
-      },
-
-      // Série A entra apenas na 3ª Fase (padrão realista)
-      buildCopaDoBrasilBracket(serieA, serieB, serieC, serieD) {
-        const pot1 = [...serieB.slice(0, 6), ...serieC.slice(0, 4)];
-        const pot2 = [...serieC.slice(4, 10), ...serieD.slice(0, 4)];
-        const r1Ties = [];
-        for (let i = 0; i < 6; i++) {
-          r1Ties.push({
-            id: `cdb-r1-${i}`,
-            homeName: pot2[i]?.name || `Clube D ${i + 1}`,
-            awayName: pot1[i]?.name || `Clube B ${i + 1}`,
-            played: false
-          });
-        }
-
-        const r3Ties = [];
-        for (let i = 0; i < serieA.length; i += 2) {
-          r3Ties.push({
-            id: `cdb-r3-${i}`,
-            homeName: serieA[i].name,
-            awayName: serieA[i + 1].name,
-            played: false
-          });
-        }
-
-        return [
-          { round: "1ª Fase (B/C/D)", ties: r1Ties },
-          { round: "2ª Fase (B/C/D)", ties: [{ id: "cdb-r2-0", homeName: "Classificado 1ª Fase A", awayName: "Classificado 1ª Fase B", played: false }] },
-          { round: "3ª Fase (Entrada Série A)", ties: r3Ties }
-        ];
-      },
-
-      ensureStagesVisible(state) {
-        if (!state) return;
-        state.tables = state.tables || {};
-        state.competitions = state.competitions || {};
-        state.bPlayoffs = state.bPlayoffs || { status: "pending", semis: [], final: null };
-        state.cStage2 = state.cStage2 || { status: "pending", groups: [], matches: [] };
-        state.dStage2 = state.dStage2 || { status: "pending", knockout: [] };
-        state.history = state.history || {};
-        for (const comp of Object.values(state.competitions)) {
-          comp.groups = Array.isArray(comp.groups) ? comp.groups : [];
-          comp.knockout = Array.isArray(comp.knockout) ? comp.knockout : [];
-        }
-      },
-
-      syncTournamentStages(state) {
-        this.ensureStagesVisible(state);
-        this.clampAllBrazilClubs();
-
-        const bTable = state.tables.B || [];
-        if (bTable.length >= 6 && !state.bPlayoffs.semis.length) {
-          state.bPlayoffs.semis = [
-            { id: "b-sf1", round: "Semifinal A", homeName: bTable[2].name, awayName: bTable[5].name, played: false },
-            { id: "b-sf2", round: "Semifinal B", homeName: bTable[3].name, awayName: bTable[4].name, played: false }
-          ];
-          state.bPlayoffs.final = { id: "b-final", round: "Final do Acesso", homeName: "Venc. SF A", awayName: "Venc. SF B", played: false };
-        }
-
-        const cTable = state.tables.C || [];
-        if (cTable.length >= 8 && !state.cStage2.groups.length) {
-          const top8 = cTable.slice(0, 8);
-          state.cStage2.groups = [
-            { name: "Grupo Quadrangular A", table: top8.filter((_, i) => i % 2 === 0) },
-            { name: "Grupo Quadrangular B", table: top8.filter((_, i) => i % 2 === 1) }
-          ];
-        }
-
-        if (!state.dStage2.knockout.length && Array.isArray(state.dGroups) && state.dGroups.length) {
-          const q = state.dGroups.flatMap(g => (g.table || []).slice(0, 2)).slice(0, 8);
-          const ties = [];
-          for (let i = 0; i < q.length; i += 2) {
-            if (q[i] && q[i + 1]) ties.push({ id: `d-r2-${i}`, homeName: q[i].name, awayName: q[i + 1].name, played: false });
-          }
-          if (ties.length) state.dStage2.knockout = [{ round: "2ª Fase (Mata-Mata)", ties }];
-        }
-      },
-
-      simulateRound() {
-        const s = this.state;
-        this.syncTournamentStages(s);
-
-        // Pontos corridos Brasil
-        for (const div of ["A", "B", "C", "D"]) {
-          const tbl = s.tables[div] || [];
-          for (let i = 0; i < tbl.length; i += 2) {
-            const h = tbl[i], a = tbl[i + 1];
-            if (!h || !a) continue;
-            const hg = Math.floor(Math.random() * 4);
-            const ag = Math.floor(Math.random() * 3);
-            h.played += 1; a.played += 1;
-            h.gf += hg; h.ga += ag; a.gf += ag; a.ga += hg;
-            if (hg > ag) h.pts += 3;
-            else if (ag > hg) a.pts += 3;
-            else { h.pts += 1; a.pts += 1; }
-          }
-          tbl.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga));
-        }
-
-        // Simula mata-matas pendentes
-        for (const comp of Object.values(s.competitions)) {
-          for (const round of comp.knockout || []) {
-            for (const tie of round.ties || []) {
-              if (!tie.played) {
-                tie.homeGoals = Math.floor(Math.random() * 4);
-                tie.awayGoals = Math.floor(Math.random() * 3);
-                tie.played = true;
-              }
-            }
-          }
-        }
-
-        // Atualiza levemente o Ranking FIFA
-        for (const row of s.fifaRanking) {
-          const delta = Math.floor(Math.random() * 13) - 6;
-          row.points = Math.max(950, row.points + delta);
-        }
-        s.fifaRanking.sort((a, b) => b.points - a.points);
-        s.fifaRanking.forEach((r, idx) => r.rank = idx + 1);
-
-        s.round += 1;
-        s.logs.unshift(`Rodada ${s.round - 1} simulada em todas as divisões e copas.`);
-        this.save(false);
-        this.render();
-      },
-
-      nextSeason() {
-        const s = this.state;
-        const year = s.year;
-        const oldDivById = {};
-        s.clubs.forEach(c => { oldDivById[c.id] = c.division; });
-
-        // Registra histórico do ano antes de virar
-        const record = (compId, table, knockout) => {
-          s.history[compId] = s.history[compId] || {};
-          const champ = table?.[0]?.name || knockout?.[0]?.ties?.[0]?.homeName || "Campeão";
-          const runner = table?.[1]?.name || knockout?.[0]?.ties?.[0]?.awayName || "Vice";
-          s.history[compId][year] = {
-            year,
-            champion: champ,
-            runnerUp: runner,
-            standings: (table || []).slice(0, 10).map((t, i) => ({ pos: i + 1, name: t.name, pts: t.pts || 0 })),
-            knockout: JSON.parse(JSON.stringify(knockout || []))
+        addBr(BR_SERIE_A, "br_a");
+        addBr(BR_SERIE_B, "br_b");
+        addBr(BR_SERIE_C, "br_c");
+        BR_SERIE_D_NAMES.forEach(function (nm, idx) {
+          var id = "br_d_" + idx;
+          var base = 48 + (idx % 12);
+          var s = ov[id] != null ? Number(ov[id]) : base;
+          var sh = nm.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "CLB";
+          clubs[id] = {
+            id: id, name: nm, short: sh, country: "Brasil", league: "br_d",
+            division: "D", str: s, c1: "#334155", c2: "#f8fafc",
+            squad: self.makeSquad(s)
           };
+        });
+        INTL_CLUBS.forEach(function (r) {
+          var s = ov[r[0]] != null ? Number(ov[r[0]]) : r[5];
+          clubs[r[0]] = {
+            id: r[0], name: r[1], short: r[2], country: r[3], league: r[4],
+            division: null, str: s, c1: r[6], c2: r[7], squad: self.makeSquad(s)
+          };
+        });
+        this.expandForeignLeagues(clubs, ov);
+        UCL_LIST.forEach(function (u, i) {
+          var id = "eu_" + i;
+          var s = ov[id] != null ? Number(ov[id]) : u[2];
+          clubs[id] = {
+            id: id, name: u[0], short: u[1], country: "Europa", league: "eu_cl",
+            division: null, str: s, c1: u[3], c2: u[4], squad: self.makeSquad(s)
+          };
+        });
+        Object.keys(clubs).forEach(function (id) { self.clampBrazilClub(clubs[id], null); });
+        return clubs;
+      },
+      initNationalTeams: function () {
+        var map = {};
+        BASE_NAT_TEAMS.forEach(function (r) {
+          map[r[0]] = { id: r[0], name: r[1], short: r[2], conf: r[3], str: r[4], pts: r[5], titles: 0 };
+        });
+        return map;
+      },
+      rrSchedule: function (teams, doubleRound) {
+        var list = teams.slice();
+        if (list.length % 2 === 1) list.push(null);
+        var n = list.length, half = n / 2, rounds = [];
+        for (var r = 0; r < n - 1; r++) {
+          var matches = [];
+          for (var i = 0; i < half; i++) {
+            var h = list[i], a = list[n - 1 - i];
+            if (h && a) matches.push({ h: h, a: a, gh: null, ga: null, played: false, events: [], stats: null });
+          }
+          rounds.push(matches);
+          list.splice(1, 0, list.pop());
+        }
+        if (doubleRound) {
+          var ret = rounds.map(function (rd) {
+            return rd.map(function (m) { return { h: m.a, a: m.h, gh: null, ga: null, played: false, events: [], stats: null }; });
+          });
+          rounds = rounds.concat(ret);
+        }
+        return rounds;
+      },
+      buildKnockoutPreview: function (career, ids, title) {
+        var pool = (ids || []).filter(Boolean).slice(0, 8);
+        var ties = [];
+        for (var i = 0; i < pool.length; i += 2) {
+          if (pool[i + 1]) {
+            ties.push({ h: pool[i], a: pool[i + 1], aggH: "-", aggA: "-", played: false });
+          }
+        }
+        return ties.length ? [{ name: title || "Mata-Mata (Prévia)", ties: ties }] : [];
+      },
+      createSeason: function (career, year) {
+        var clubsArr = Object.keys(career.clubs).map(function (k) { return career.clubs[k]; });
+        var byLg = function (lg) { return clubsArr.filter(function (c) { return c.league === lg; }).map(function (c) { return c.id; }); };
+        var season = {
+          year: year, leagues: {}, cups: {}, champions: {}, runnersUp: {},
+          bPlayoffs: null, cSecondPhase: null, finished: false
         };
 
-        record("BRA_A", s.tables.A, []);
-        record("BRA_B", s.tables.B, [{ round: "Playoffs", ties: s.bPlayoffs.semis || [] }]);
-        record("BRA_C", s.tables.C, []);
-        record("BRA_D", s.tables.D, s.dStage2.knockout || []);
-        for (const [key, comp] of Object.entries(s.competitions)) {
-          record(key, comp.groups?.[0]?.table || [], comp.knockout || []);
-        }
-        for (const intlId of s.activeIntlTournaments || []) {
-          const top2 = s.fifaRanking.slice(0, 2);
-          s.history[intlId] = s.history[intlId] || {};
-          s.history[intlId][year] = {
-            year,
-            champion: top2[0]?.team || "Seleção A",
-            runnerUp: top2[1]?.team || "Seleção B",
-            standings: s.fifaRanking.slice(0, 8).map((r, i) => ({ pos: i + 1, name: r.team, pts: r.points })),
-            knockout: []
-          };
-        }
+        var std = ["br_a", "br_b"].concat(INTL_LEAGUES);
+        var self = this;
+        std.forEach(function (lg) {
+          var teams = byLg(lg);
+          var rounds = teams.length >= 2 ? self.rrSchedule(teams, true) : [];
+          season.leagues[lg] = { id: lg, teams: teams, rounds: rounds, matches: [].concat.apply([], rounds), currentRound: 1, totalRounds: rounds.length };
+        });
 
-        // Rebaixamento / Promoção simples respeitando limites
-        const a = s.tables.A, b = s.tables.B;
-        if (a.length >= 20 && b.length >= 20) {
-          const relA = a.splice(-4);
-          const proB = b.splice(0, 4);
-          relA.forEach(c => { c.division = "B"; this.clampBrazilClub(c, "A"); });
-          proB.forEach(c => { c.division = "A"; this.clampBrazilClub(c, "B"); });
-          a.push(...proB);
-          b.unshift(...relA);
-        }
+        var cTeams = byLg("br_c");
+        var cRounds = self.rrSchedule(cTeams, false);
+        season.leagues.br_c = { id: "br_c", teams: cTeams, rounds: cRounds, matches: [].concat.apply([], cRounds), currentRound: 1, totalRounds: cRounds.length };
 
-        // Expande Série C para 28 em 2028+
-        const nextYear = year + 1;
-        if (nextYear >= 2028 && s.tables.C.length < 28) {
-          const missing = 28 - s.tables.C.length;
-          for (let i = 0; i < missing; i++) {
-            const extra = {
-              id: `BRA-C-EXP-${nextYear}-${i + 1}`,
-              name: `Clube C Exp ${i + 1}`,
-              country: "Brasil",
-              division: "C",
-              strength: 62,
-              pts: 0, gf: 0, ga: 0, played: 0
-            };
-            s.clubs.push(extra);
-            s.tables.C.push(extra);
+        var dTeams = byLg("br_d").sort(function () { return Math.random() - 0.5; });
+        var dGroups = [];
+        for (var g = 0; g < dTeams.length; g += 6) {
+          var grp = dTeams.slice(g, g + 6);
+          if (grp.length >= 2) dGroups.push({ name: "Grupo " + (dGroups.length + 1), teams: grp, rounds: self.rrSchedule(grp, true) });
+        }
+        var dMaxR = 10, dAllRounds = [];
+        for (var r = 0; r < dMaxR; r++) {
+          var rm = [];
+          dGroups.forEach(function (gr) { if (gr.rounds[r]) rm = rm.concat(gr.rounds[r]); });
+          dAllRounds.push(rm);
+        }
+        season.leagues.br_d = {
+          id: "br_d", teams: dTeams, groups: dGroups, rounds: dAllRounds,
+          matches: [].concat.apply([], dAllRounds), currentRound: 1, totalRounds: dAllRounds.length,
+          knockoutPreview: this.buildKnockoutPreview(career, dTeams.slice(0, 8), "Mata-Mata Série D (Prévia)")
+        };
+
+        var uTeams = byLg("eu_cl");
+        var uRounds = self.rrSchedule(uTeams, false).slice(0, 8);
+        season.leagues.eu_cl = {
+          id: "eu_cl", teams: uTeams, rounds: uRounds, matches: [].concat.apply([], uRounds),
+          currentRound: 1, totalRounds: uRounds.length,
+          knockout: this.buildKnockoutPreview(career, uTeams.slice(0, 8), "Oitavas UCL (Prévia)")
+        };
+
+        season.cups.br_cdb = this.createCopaDoBrasil(career);
+        var conmPool = clubsArr.filter(function (c) { return c.country === "Brasil" || c.league === "ar_a" || c.league === "co_a" || c.league === "uy_a"; }).map(function (c) { return c.id; });
+        season.cups.conmebol_lib = { name: "Libertadores", phases: this.buildKnockoutPreview(career, conmPool.slice(0, 8), "Oitavas Libertadores (Prévia)"), champion: null, runnerUp: null };
+        season.cups.conmebol_sula = { name: "Sul-Americana", phases: this.buildKnockoutPreview(career, conmPool.slice(8, 16), "Oitavas Sul-Americana (Prévia)"), champion: null, runnerUp: null };
+        return season;
+      },
+      createCopaDoBrasil: function (career) {
+        var clubsArr = Object.keys(career.clubs).map(function (k) { return career.clubs[k]; });
+        var byLg = function (lg) { return clubsArr.filter(function (c) { return c.league === lg; }).map(function (c) { return c.id; }); };
+        var sh = function (arr) { return arr.slice().sort(function () { return Math.random() - 0.5; }); };
+        var pot1 = sh(byLg("br_b").concat(byLg("br_c").slice(0, 12))).slice(0, 24);
+        var pot2 = sh(byLg("br_d")).slice(0, 24);
+        var ties = [];
+        for (var i = 0; i < Math.min(pot1.length, pot2.length); i++) {
+          ties.push({
+            h: pot2[i], a: pot1[i], twoLeg: false,
+            m1: { h: pot2[i], a: pot1[i], gh: null, ga: null, played: false, events: [], stats: null },
+            m2: null, aggH: null, aggA: null, pens: null, winner: null, loser: null, played: false
+          });
+        }
+        return {
+          name: "Copa do Brasil",
+          phases: [{ name: "1ª Fase (B/C/D — Pote 1 vs Pote 2)", twoLeg: false, ties: ties, done: false }],
+          currentPhase: 0, serieAEntered: false, champion: null, runnerUp: null, done: false
+        };
+      },
+      playMatch: function (career, m, neutral) {
+        if (!m || m.played) return m;
+        var hc = career.clubs[m.h], ac = career.clubs[m.a];
+        if (!hc || !ac) { m.gh = 0; m.ga = 0; m.played = true; return m; }
+        var z = career.zebras === "altas" ? 1.4 : career.zebras === "baixas" ? 0.55 : 1.0;
+        var effH = hc.str + (neutral ? 0 : 3.2) + (Math.random() - 0.5) * 4 * z;
+        var effA = ac.str + (Math.random() - 0.5) * 4 * z;
+        var diff = (effH - effA) / 14;
+        var gh = this.poisson(this.clamp(1.38 + diff, 0.25, 3.8));
+        var ga = this.poisson(this.clamp(1.12 - diff, 0.2, 3.4));
+        m.gh = gh; m.ga = ga; m.played = true;
+        var ev = [];
+        var pickScorer = function (club) {
+          var sq = club.squad || [];
+          var p = sq.length ? sq[Math.floor(Math.random() * sq.length)] : null;
+          if (p) { p.goals = (p.goals || 0) + 1; return p.name; }
+          return "Atleta " + (1 + Math.floor(Math.random() * 11));
+        };
+        for (var i = 0; i < gh; i++) ev.push({ min: 1 + Math.floor(Math.random() * 89), team: hc.short, type: "GOL", player: pickScorer(hc) });
+        for (var j = 0; j < ga; j++) ev.push({ min: 1 + Math.floor(Math.random() * 89), team: ac.short, type: "GOL", player: pickScorer(ac) });
+        ev.sort(function (a, b) { return a.min - b.min; });
+        m.events = ev;
+        var possH = this.clamp(Math.round(50 + (effH - effA) * 1.1), 30, 70);
+        m.stats = { possH: possH, possA: 100 - possH, shotsH: Math.max(gh + 2, 4 + Math.floor(Math.random() * 12)), shotsA: Math.max(ga + 2, 3 + Math.floor(Math.random() * 10)) };
+        return m;
+      },
+      playCdbTie: function (career, tie, twoLeg) {
+        if (!tie || tie.played) return tie;
+        this.playMatch(career, tie.m1, false);
+        if (twoLeg && tie.m2) {
+          this.playMatch(career, tie.m2, false);
+          tie.aggH = tie.m1.gh + tie.m2.ga;
+          tie.aggA = tie.m1.ga + tie.m2.gh;
+        } else {
+          tie.aggH = tie.m1.gh;
+          tie.aggA = tie.m1.ga;
+        }
+        if (tie.aggH > tie.aggA) { tie.winner = tie.h; tie.loser = tie.a; }
+        else if (tie.aggA > tie.aggH) { tie.winner = tie.a; tie.loser = tie.h; }
+        else {
+          var pH = 4 + Math.floor(Math.random() * 2), pA = pH - 1;
+          if (Math.random() < 0.5) { tie.pens = pH + "x" + pA; tie.winner = tie.h; tie.loser = tie.a; }
+          else { tie.pens = pA + "x" + pH; tie.winner = tie.a; tie.loser = tie.h; }
+        }
+        tie.played = true;
+        return tie;
+      },
+      cdbPhaseName: function (n) {
+        if (n <= 2) return "Final";
+        if (n <= 4) return "Semifinais";
+        if (n <= 8) return "Quartas de Final";
+        if (n <= 16) return "Oitavas de Final";
+        if (n <= 32) return "3ª Fase";
+        return "2ª Fase";
+      },
+      advanceCopaDoBrasilPhase: function (career) {
+        var cdb = career && career.season && career.season.cups && career.season.cups.br_cdb;
+        if (!cdb || cdb.done) return false;
+        var phase = cdb.phases[cdb.currentPhase];
+        if (!phase) return false;
+        var self = this;
+        phase.ties.forEach(function (t) { if (!t.played) self.playCdbTie(career, t, phase.twoLeg); });
+        phase.done = true;
+        var winners = phase.ties.map(function (t) { return t.winner; }).filter(Boolean);
+        if (winners.length <= 1) {
+          cdb.champion = winners[0] || null;
+          cdb.runnerUp = phase.ties[0] ? phase.ties[0].loser : null;
+          cdb.done = true;
+          return true;
+        }
+        var nextTies = [], phaseName = this.cdbPhaseName(winners.length), twoLeg = winners.length <= 16;
+        if (!cdb.serieAEntered && cdb.currentPhase === 1) {
+          cdb.serieAEntered = true;
+          var sA = Object.keys(career.clubs).filter(function (k) { return career.clubs[k].league === "br_a"; }).sort(function () { return Math.random() - 0.5; });
+          var surv = winners.slice().sort(function () { return Math.random() - 0.5; });
+          var pairs = Math.min(sA.length, surv.length);
+          phaseName = "3ª Fase (Entrada da Série A)";
+          twoLeg = true;
+          for (var i = 0; i < pairs; i++) {
+            nextTies.push({
+              h: sA[i], a: surv[i], twoLeg: true,
+              m1: { h: sA[i], a: surv[i], gh: null, ga: null, played: false, events: [], stats: null },
+              m2: { h: surv[i], a: sA[i], gh: null, ga: null, played: false, events: [], stats: null },
+              aggH: null, aggA: null, pens: null, winner: null, loser: null, played: false
+            });
+          }
+        } else {
+          for (var k = 0; k < winners.length; k += 2) {
+            if (!winners[k + 1]) continue;
+            nextTies.push({
+              h: winners[k], a: winners[k + 1], twoLeg: twoLeg,
+              m1: { h: winners[k], a: winners[k + 1], gh: null, ga: null, played: false, events: [], stats: null },
+              m2: twoLeg ? { h: winners[k + 1], a: winners[k], gh: null, ga: null, played: false, events: [], stats: null } : null,
+              aggH: null, aggA: null, pens: null, winner: null, loser: null, played: false
+            });
           }
         }
-
-        s.clubs.forEach(c => { c.pts = 0; c.gf = 0; c.ga = 0; c.played = 0; });
-        s.bPlayoffs = { status: "pending", semis: [], final: null };
-        s.cStage2 = { status: "pending", groups: [], matches: [] };
-        s.dStage2 = { status: "pending", knockout: [] };
-        s.year = nextYear;
-        s.round = 1;
-        s.activeIntlTournaments = this.getActiveNationalTournaments(nextYear);
-        this.clampAllBrazilClubs(oldDivById);
-        this.syncTournamentStages(s);
-        s.logs.unshift(`Temporada ${nextYear} iniciada. Histórico de ${year} arquivado.`);
-        this.save(false);
+        cdb.phases.push({ name: phaseName, twoLeg: twoLeg, ties: nextTies, done: false });
+        cdb.currentPhase++;
+        return true;
+      },
+      computeTable: function (teamIds, matches) {
+        var map = {};
+        (teamIds || []).forEach(function (id) {
+          map[id] = { id: id, p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0 };
+        });
+        (matches || []).forEach(function (m) {
+          if (!m || !m.played) return;
+          var h = map[m.h], a = map[m.a];
+          if (!h || !a) return;
+          h.j++; a.j++; h.gp += m.gh; h.gc += m.ga; a.gp += m.ga; a.gc += m.gh;
+          if (m.gh > m.ga) { h.v++; h.p += 3; a.d++; }
+          else if (m.gh < m.ga) { a.v++; a.p += 3; h.d++; }
+          else { h.e++; a.e++; h.p++; a.p++; }
+        });
+        var rows = Object.keys(map).map(function (k) { map[k].sg = map[k].gp - map[k].gc; return map[k]; });
+        rows.sort(function (a, b) { return b.p - a.p || b.v - a.v || b.sg - a.sg || b.gp - a.gp; });
+        return rows;
+      },
+      simTie: function (career, idA, idB, twoLeg) {
+        var m1 = { h: idA, a: idB, gh: null, ga: null, played: false };
+        this.playMatch(career, m1, !twoLeg);
+        var gA = m1.gh, gB = m1.ga, m2 = null;
+        if (twoLeg) {
+          m2 = { h: idB, a: idA, gh: null, ga: null, played: false };
+          this.playMatch(career, m2, false);
+          gA += m2.ga; gB += m2.gh;
+        }
+        var w = gA > gB ? idA : gB > gA ? idB : (Math.random() < 0.5 ? idA : idB);
+        var l = w === idA ? idB : idA;
+        return { h: idA, a: idB, m1: m1, m2: m2, aggH: gA, aggA: gB, winner: w, loser: l };
+      },
+      simKO: function (career, ids, twoLeg) {
+        var cur = ids.filter(Boolean).slice();
+        if (cur.length < 2) return { champion: cur[0] || null, runnerUp: null, phases: [] };
+        var phases = [], last = null;
+        while (cur.length >= 2) {
+          var next = [], ties = [];
+          var pName = cur.length <= 2 ? "Final" : cur.length <= 4 ? "Semifinais" : cur.length <= 8 ? "Quartas" : "Oitavas";
+          for (var i = 0; i < cur.length; i += 2) {
+            if (!cur[i + 1]) { next.push(cur[i]); continue; }
+            var r = this.simTie(career, cur[i], cur[i + 1], twoLeg && cur.length > 2);
+            ties.push(r);
+            last = r;
+            next.push(r.winner);
+          }
+          phases.push({ name: pName, ties: ties });
+          cur = next;
+        }
+        return { champion: cur[0] || null, runnerUp: last ? last.loser : null, phases: phases };
+      },
+      buildSerieBPlayoffs: function (career, bSt) {
+        if (bSt.length < 6) return null;
+        var sf1 = this.simTie(career, bSt[2].id, bSt[5].id, true);
+        var sf2 = this.simTie(career, bSt[3].id, bSt[4].id, true);
+        var fin = this.simTie(career, sf1.winner, sf2.winner, false);
+        return { sf1: sf1, sf2: sf2, final: fin, winner: fin.winner };
+      },
+      buildSerieCSecondPhase: function (career, cSt) {
+        var top8 = cSt.slice(0, 8).map(function (r) { return r.id; });
+        if (top8.length < 8) return null;
+        var gA = [top8[0], top8[2], top8[5], top8[7]];
+        var gB = [top8[1], top8[3], top8[4], top8[6]];
+        var mA = [].concat.apply([], this.rrSchedule(gA, true));
+        var mB = [].concat.apply([], this.rrSchedule(gB, true));
+        var self = this;
+        mA.forEach(function (m) { self.playMatch(career, m, false); });
+        mB.forEach(function (m) { self.playMatch(career, m, false); });
+        var tA = this.computeTable(gA, mA), tB = this.computeTable(gB, mB);
+        var fin = this.simTie(career, tA[0].id, tB[0].id, false);
+        return {
+          groupA: { name: "Grupo A (2ª Fase)", table: tA, matches: mA },
+          groupB: { name: "Grupo B (2ª Fase)", table: tB, matches: mB },
+          final: fin,
+          promoted: [tA[0].id, tA[1].id, tB[0].id, tB[1].id],
+          champion: fin.winner,
+          runnerUp: fin.loser
+        };
+      },
+      simulateOneRound: function () {
+        var c = this.state.career;
+        if (!c || !c.season) return;
+        var s = c.season, self = this, playedAny = false;
+        Object.keys(s.leagues).forEach(function (lgId) {
+          var lg = s.leagues[lgId];
+          if (lg.currentRound <= lg.totalRounds) {
+            var rd = lg.rounds[lg.currentRound - 1] || [];
+            rd.forEach(function (m) { if (!m.played) { self.playMatch(c, m, false); playedAny = true; } });
+            lg.currentRound++;
+          }
+        });
+        if (!playedAny) this.toast("Todas as rodadas desta temporada já foram jogadas! Avance a temporada.");
+        else this.toast("Rodada completa simulada em todas as ligas!");
+        this.saveCareer(c);
         this.render();
       },
-
-      save(notify = true) {
-        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
-        if (notify) alert("Carreira salva no navegador!");
+      playUserMatchAndRound: function () {
+        var c = this.state.career;
+        if (!c || !c.season) return;
+        var uClub = c.clubs[c.userClubId];
+        var lg = c.season.leagues[uClub.league];
+        var featured = null;
+        if (lg && lg.currentRound <= lg.totalRounds) {
+          var rd = lg.rounds[lg.currentRound - 1] || [];
+          featured = rd.find(function (m) { return !m.played && (m.h === uClub.id || m.a === uClub.id); }) || rd[0];
+        }
+        this.simulateOneRound();
+        if (featured) this.state.lastMatch = featured;
+        this.state.tab = "matchday";
+        this.render();
       },
+      finalizeCups: function (career) {
+        var s = career.season, self = this;
+        while (s.cups.br_cdb && !s.cups.br_cdb.done) this.advanceCopaDoBrasilPhase(career);
+        var safeTable = function (lgId) {
+          var l = s.leagues[lgId];
+          return l ? self.computeTable(l.teams, l.matches) : [];
+        };
+        var top = function (lgId, n) { return safeTable(lgId).slice(0, n).map(function (r) { return r.id; }); };
 
-      exportJSON() {
-        const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `football-sim-${this.state.year}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        var aSt = safeTable("br_a"), bSt = safeTable("br_b"), cSt = safeTable("br_c"), dSt = safeTable("br_d"), uclSt = safeTable("eu_cl");
+        s.bPlayoffs = this.buildSerieBPlayoffs(career, bSt);
+        s.cSecondPhase = this.buildSerieCSecondPhase(career, cSt);
+
+        var libIds = [].concat(top("br_a", 4), top("ar_a", 3), top("co_a", 2), top("ec_a", 2), top("uy_a", 1), top("cl_a", 1), top("py_a", 1), top("pe_a", 1), top("bo_a", 1)).slice(0, 16);
+        var sulaIds = [].concat(aSt.slice(4, 10).map(function (r) { return r.id; }), top("ar_a", 2), top("ve_a", 2), top("uy_a", 2), top("cl_a", 2), top("py_a", 2)).slice(0, 16);
+
+        var lib = this.simKO(career, libIds, true);
+        var sula = this.simKO(career, sulaIds, true);
+        var rec = (lib.champion && sula.champion) ? this.simTie(career, lib.champion, sula.champion, true) : { winner: lib.champion || sula.champion, loser: null };
+        var ucl = this.simKO(career, uclSt.slice(0, 16).map(function (r) { return r.id; }), true);
+        s.leagues.eu_cl.knockout = ucl.phases;
+        s.cups.conmebol_lib = { name: "Libertadores", phases: lib.phases, champion: lib.champion, runnerUp: lib.runnerUp };
+        s.cups.conmebol_sula = { name: "Sul-Americana", phases: sula.phases, champion: sula.champion, runnerUp: sula.runnerUp };
+
+        var sc = (aSt[0] && s.cups.br_cdb.champion) ? this.simTie(career, aSt[0].id, s.cups.br_cdb.champion, false) : { winner: aSt[0] ? aSt[0].id : null, loser: null };
+
+        var afcPool = [].concat(top("sa_a",2),top("jp_a",2),top("kr_a",2),top("cn_a",1),top("au_a",1),top("qa_a",1),top("ae_a",1),top("ir_a",1),top("uz_a",1),top("iq_a",1),top("th_a",1),top("my_a",1),top("jo_a",1)).slice(0, 16);
+        var cafPool = [].concat(top("eg_a",2),top("ma_a",2),top("za_a",2),top("tn_a",2),top("dz_a",2),top("ao_a",2),top("tz_a",1),top("cm_a",1),top("gn_a",1),top("sd_a",1)).slice(0, 16);
+        var concPool = [].concat(top("mx_a",3),top("us_a",3),top("ca_a",2),top("cr_a",2),top("hn_a",2),top("jm_a",2),top("ht_a",2)).slice(0, 16);
+
+        var afc = this.simKO(career, afcPool, true);
+        var caf = this.simKO(career, cafPool, true);
+        var conc = this.simKO(career, concPool, true);
+        s.cups.afc_cl = { name: "AFC Champions League Elite", phases: afc.phases, champion: afc.champion, runnerUp: afc.runnerUp };
+        s.cups.caf_cl = { name: "CAF Champions League", phases: caf.phases, champion: caf.champion, runnerUp: caf.runnerUp };
+        s.cups.concacaf_cc = { name: "Concacaf Champions Cup", phases: conc.phases, champion: conc.champion, runnerUp: conc.runnerUp };
+
+        var inter = (ucl.champion && lib.champion) ? this.simTie(career, ucl.champion, lib.champion, false) : { winner: ucl.champion || lib.champion, loser: null };
+
+        var cChamp = s.cSecondPhase ? s.cSecondPhase.champion : (cSt[0] ? cSt[0].id : null);
+        var cRunner = s.cSecondPhase ? s.cSecondPhase.runnerUp : (cSt[1] ? cSt[1].id : null);
+
+        s.champions = {
+          br_a: aSt[0] ? aSt[0].id : null,
+          br_b: bSt[0] ? bSt[0].id : null,
+          br_c: cChamp,
+          br_d: dSt[0] ? dSt[0].id : null,
+          br_cdb: s.cups.br_cdb.champion,
+          br_sc: sc.winner,
+          eu_cl: ucl.champion,
+          conmebol_lib: lib.champion,
+          conmebol_sula: sula.champion,
+          conmebol_rec: rec.winner,
+          afc_cl: afc.champion,
+          caf_cl: caf.champion,
+          concacaf_cc: conc.champion,
+          fifa_int: inter.winner
+        };
+        s.runnersUp = {
+          br_a: aSt[1] ? aSt[1].id : null,
+          br_b: bSt[1] ? bSt[1].id : null,
+          br_c: cRunner,
+          br_d: dSt[1] ? dSt[1].id : null,
+          br_cdb: s.cups.br_cdb.runnerUp,
+          br_sc: sc.loser,
+          eu_cl: ucl.runnerUp,
+          conmebol_lib: lib.runnerUp,
+          conmebol_sula: sula.runnerUp,
+          conmebol_rec: rec.loser,
+          afc_cl: afc.runnerUp,
+          caf_cl: caf.runnerUp,
+          concacaf_cc: conc.runnerUp,
+          fifa_int: inter.loser
+        };
+        if ((s.year - 2025) % 4 === 0) {
+          var cwcPool = [].concat(uclSt.slice(0,12).map(function(r){return r.id;}), libIds.slice(0,6), afcPool.slice(0,4), cafPool.slice(0,4), concPool.slice(0,4), sulaIds.slice(0,2)).slice(0,32);
+          var cwc = this.simKO(career, cwcPool, false);
+          s.cups.fifa_cwc = { name: "Super Mundial FIFA", phases: cwc.phases, champion: cwc.champion, runnerUp: cwc.runnerUp };
+          s.champions.fifa_cwc = cwc.champion;
+          s.runnersUp.fifa_cwc = cwc.runnerUp;
+        }
+        return { aSt: aSt, bSt: bSt, cSt: cSt, dSt: dSt };
       },
+      serializeBracket: function (career, phases) {
+        if (!phases) return [];
+        return phases.map(function (ph) {
+          return {
+            name: ph.name,
+            ties: (ph.ties || []).map(function (t) {
+              var hc = career.clubs[t.h], ac = career.clubs[t.a];
+              return {
+                h: hc ? hc.name : t.h,
+                a: ac ? ac.name : t.a,
+                score: t.aggH != null ? (t.aggH + "x" + t.aggA + (t.pens ? " (" + t.pens + " pen)" : "")) : (t.m1 ? t.m1.gh + "x" + t.m1.ga : "-"),
+                winner: career.clubs[t.winner] ? career.clubs[t.winner].name : (t.winner || "-")
+              };
+            })
+          };
+        });
+      },
+      recordCompHistory: function (career, compId, year, entry) {
+        career.historyByComp = career.historyByComp || {};
+        career.historyByComp[compId] = career.historyByComp[compId] || {};
+        career.historyByComp[compId][year] = entry;
+      },
+      nextSeason: function () {
+        try {
+          var c = this.state.career;
+          if (!c || !c.season) return;
+          var s = c.season, self = this;
+          Object.keys(s.leagues).forEach(function (lgId) {
+            var lg = s.leagues[lgId];
+            (lg.matches || []).forEach(function (m) { if (!m.played) self.playMatch(c, m, false); });
+            lg.currentRound = lg.totalRounds + 1;
+          });
+          var res = this.finalizeCups(c);
 
-      importJSON(e) {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            this.state = JSON.parse(reader.result);
-            this.clampAllBrazilClubs();
-            this.syncTournamentStages(this.state);
-            this.save(false);
-            this.render();
-            alert("Backup importado com sucesso!");
-          } catch {
-            alert("JSON inválido.");
+          c.history = c.history || [];
+          var rec = { year: c.year, champions: {}, runnersUp: {} };
+          Object.keys(s.champions).forEach(function (k) {
+            var cid = s.champions[k], rid = s.runnersUp[k];
+            if (cid && c.clubs[cid]) rec.champions[k] = c.clubs[cid].name;
+            if (rid && c.clubs[rid]) rec.runnersUp[k] = c.clubs[rid].name;
+            var tableSnap = null;
+            if (s.leagues[k]) {
+              tableSnap = self.computeTable(s.leagues[k].teams, s.leagues[k].matches).slice(0, 20).map(function (r, idx) {
+                return { pos: idx + 1, name: c.clubs[r.id] ? c.clubs[r.id].name : r.id, p: r.p, v: r.v, sg: r.sg };
+              });
+            }
+            var bracketSnap = null;
+            if (s.cups[k] && s.cups[k].phases) bracketSnap = self.serializeBracket(c, s.cups[k].phases);
+            else if (k === "eu_cl" && s.leagues.eu_cl.knockout) bracketSnap = self.serializeBracket(c, s.leagues.eu_cl.knockout);
+
+            self.recordCompHistory(c, k, c.year, {
+              year: c.year,
+              champion: cid && c.clubs[cid] ? c.clubs[cid].name : "-",
+              runnerUp: rid && c.clubs[rid] ? c.clubs[rid].name : "-",
+              standings: tableSnap,
+              bracket: bracketSnap
+            });
+          });
+          c.history.unshift(rec);
+
+          this.runInternationalSeason(true);
+
+          var oldDivMap = {};
+          Object.keys(c.clubs).forEach(function (id) { oldDivMap[id] = self.divLetter(c.clubs[id].league); });
+
+          var aDown = res.aSt.slice(-4).map(function (r) { return r.id; });
+          var bUp = res.bSt.slice(0, 4).map(function (r) { return r.id; });
+          var bDown = res.bSt.slice(-4).map(function (r) { return r.id; });
+          var cUp = s.cSecondPhase ? s.cSecondPhase.promoted : res.cSt.slice(0, 4).map(function (r) { return r.id; });
+          var cDownCount = (c.year === 2027) ? 2 : 4;
+          var cDown = res.cSt.slice(-cDownCount).map(function (r) { return r.id; });
+          var dUpCount = (c.year === 2027) ? 6 : 4;
+          var dUp = res.dSt.slice(0, dUpCount).map(function (r) { return r.id; });
+
+          aDown.forEach(function (id) { if (c.clubs[id]) c.clubs[id].league = "br_b"; });
+          bUp.forEach(function (id) { if (c.clubs[id]) c.clubs[id].league = "br_a"; });
+          bDown.forEach(function (id) { if (c.clubs[id]) c.clubs[id].league = "br_c"; });
+          cUp.forEach(function (id) { if (c.clubs[id]) c.clubs[id].league = "br_b"; });
+          cDown.forEach(function (id) { if (c.clubs[id]) c.clubs[id].league = "br_d"; });
+          dUp.forEach(function (id) { if (c.clubs[id]) c.clubs[id].league = "br_c"; });
+
+          c.evoLog = c.evoLog || [];
+          var logThisYear = [];
+          Object.keys(c.clubs).forEach(function (id) {
+            var cl = c.clubs[id];
+            if (cl.country !== "Brasil") return;
+            var oldDiv = oldDivMap[id], newDiv = self.divLetter(cl.league), oldStr = cl.str;
+            if (c.autoEvo) {
+              var lim = self.DIV_LIMITS[newDiv] || { min: 45, max: 88, maxDelta: 5 };
+              var delta = 0;
+              if (oldDiv && newDiv && oldDiv !== newDiv) {
+                if (newDiv < oldDiv) delta = Math.min(lim.maxDelta, 4);
+                else delta = -Math.min(lim.maxDelta, 3);
+              } else {
+                delta = Math.round((Math.random() * 2 - 0.5));
+              }
+              if (s.champions.br_cdb === id) delta += 2;
+              cl.str = cl.str + self.clamp(delta, -lim.maxDelta, lim.maxDelta);
+            }
+            self.clampBrazilClub(cl, oldDiv);
+            if (cl.str !== oldStr) {
+              logThisYear.push({ year: c.year, name: cl.name, fromDiv: oldDiv, toDiv: newDiv, fromStr: oldStr, toStr: cl.str });
+            }
+          });
+          c.evoLog = logThisYear.slice(0, 40).concat(c.evoLog).slice(0, 120);
+
+          c.year++;
+          c.season = this.createSeason(c, c.year);
+          this.state.league = c.clubs[c.userClubId].league;
+          this.state.lastMatch = null;
+          this.saveCareer(c);
+          this.toast("Temporada " + c.year + " iniciada!");
+          this.render();
+        } catch (e) {
+          this.toast("Erro ao avançar temporada: " + e.message);
+        }
+      },
+      updateFifaRanking: function (ntA, ntB, gA, gB, importance) {
+        if (!ntA || !ntB) return;
+        var dr = (ntA.pts || 1500) - (ntB.pts || 1500);
+        var weA = 1 / (Math.pow(10, -dr / 600) + 1);
+        var wA = gA > gB ? 1 : gA === gB ? 0.5 : 0;
+        ntA.pts = Math.max(800, Math.round((ntA.pts || 1500) + importance * (wA - weA)));
+        ntB.pts = Math.max(800, Math.round((ntB.pts || 1500) + importance * ((1 - wA) - (1 - weA))));
+      },
+      simNatTournament: function (career, compId, label, confFilter, size, importance) {
+        if (!career.nationalTeams) career.nationalTeams = this.initNationalTeams();
+        var pool = Object.keys(career.nationalTeams).map(function (k) { return career.nationalTeams[k]; })
+          .filter(function (t) { return !confFilter || confFilter.indexOf(t.conf) >= 0; })
+          .sort(function (a, b) { return b.pts - a.pts; })
+          .slice(0, size);
+        if (pool.length < 2) return null;
+        var cur = pool.map(function (t) { return t.id; }), last = null, bracket = [];
+        while (cur.length >= 2) {
+          var next = [], ties = [];
+          var pName = cur.length <= 2 ? "Final" : cur.length <= 4 ? "Semifinais" : cur.length <= 8 ? "Quartas" : "Oitavas";
+          for (var i = 0; i < Math.floor(cur.length / 2); i++) {
+            var a = career.nationalTeams[cur[i]], b = career.nationalTeams[cur[cur.length - 1 - i]];
+            var diff = (a.str - b.str) / 14;
+            var gA = this.poisson(this.clamp(1.38 + diff, 0.25, 3.8));
+            var gB = this.poisson(this.clamp(1.12 - diff, 0.2, 3.4));
+            this.updateFifaRanking(a, b, gA, gB, importance);
+            var w = gA > gB ? a.id : gB > gA ? b.id : (Math.random() < 0.5 ? a.id : b.id);
+            var l = w === a.id ? b.id : a.id;
+            last = { w: w, l: l };
+            ties.push({ h: a.name, a: b.name, score: gA + "x" + gB, winner: career.nationalTeams[w].name });
+            next.push(w);
           }
+          bracket.push({ name: pName, ties: ties });
+          cur = next;
+        }
+        var ch = career.nationalTeams[cur[0]];
+        var ru = last ? career.nationalTeams[last.l] : null;
+        if (ch) ch.titles = (ch.titles || 0) + 1;
+        var res = { name: label, champion: ch ? ch.name : "-", runner: ru ? ru.name : "-" };
+        this.recordCompHistory(career, compId, career.year, {
+          year: career.year,
+          champion: res.champion,
+          runnerUp: res.runner,
+          standings: pool.slice(0, 12).map(function (t, idx) { return { pos: idx + 1, name: t.name, p: t.pts, v: "-", sg: t.conf }; }),
+          bracket: bracket
+        });
+        return res;
+      },
+      runInternationalSeason: function (silent) {
+        var c = this.state.career;
+        if (!c) return;
+        c.natHistory = c.natHistory || [];
+        var y = c.year, list = [];
+        if (y >= 2030 && (y - 2030) % 4 === 0) list.push(this.simNatTournament(c, "fifa_wc", "Copa do Mundo FIFA " + y, null, 48, 50));
+        if (y >= 2028 && (y - 2028) % 4 === 0) {
+          list.push(this.simNatTournament(c, "uefa_euro", "UEFA Euro " + y, ["UEFA"], 24, 35));
+          list.push(this.simNatTournament(c, "copa_america", "Copa América " + y, ["CONMEBOL", "CONCACAF"], 16, 35));
+        }
+        if ((y - 2027) % 2 === 0 && y >= 2027) {
+          list.push(this.simNatTournament(c, "caf_afcon", "Copa Africana (AFCON) " + y, ["CAF"], 16, 35));
+          list.push(this.simNatTournament(c, "afc_asian", "Copa da Ásia " + y, ["AFC"], 16, 35));
+          list.push(this.simNatTournament(c, "concacaf_gold", "Copa Ouro Concacaf " + y, ["CONCACAF"], 16, 30));
+        }
+        if ((y - 2027) % 2 === 1) {
+          list.push(this.simNatTournament(c, "uefa_nl", "UEFA Nations League " + y, ["UEFA"], 8, 25));
+        }
+        list.filter(Boolean).forEach(function (r) { c.natHistory.unshift(r); });
+        this.saveCareer(c);
+        if (!silent) {
+          this.toast(list.length ? ("Torneios de Seleções " + y + " simulados!") : ("Sem torneio oficial de seleções em " + y + "."));
+          this.render();
+        }
+      },
+      listSavedCareers: function () {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { return []; }
+      },
+      saveCareer: function (career) {
+        if (!career) return;
+        career.savedAt = new Date().toLocaleString("pt-BR");
+        var list = this.listSavedCareers();
+        var idx = -1;
+        for (var i = 0; i < list.length; i++) if (list[i].id === career.id) { idx = i; break; }
+        if (idx >= 0) list[idx] = career; else list.unshift(career);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); return true; }
+        catch (e) { this.toast("Limite do navegador atingido. Exporte backup JSON."); return false; }
+      },
+      loadCareer: function (id) {
+        var list = this.listSavedCareers(), found = null;
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) { found = list[i]; break; }
+        if (!found) return;
+        this.clampAllBrazilClubs(found);
+        this.state.career = found;
+        this.state.league = found.clubs[found.userClubId] ? found.clubs[found.userClubId].league : "br_a";
+        this.state.screen = "game";
+        this.state.tab = "overview";
+        this.render();
+      },
+      startCareer: function () {
+        var w = this.state.wizard, clubs = this.initClubs();
+        var career = {
+          id: "c_" + Date.now(),
+          name: w.name || "Minha Carreira 2027",
+          manager: w.manager || "Treinador",
+          userClubId: clubs[w.clubId] ? w.clubId : "br_fla",
+          zebras: w.zebras || "realistas",
+          autoEvo: w.autoEvo !== false,
+          year: 2027,
+          clubs: clubs,
+          nationalTeams: this.initNationalTeams(),
+          history: [],
+          historyByComp: {},
+          natHistory: [],
+          evoLog: []
+        };
+        this.clampAllBrazilClubs(career);
+        career.season = this.createSeason(career, 2027);
+        this.state.career = career;
+        this.state.league = career.clubs[career.userClubId].league;
+        this.state.screen = "game";
+        this.state.tab = "overview";
+        this.saveCareer(career);
+        this.toast("Carreira iniciada com " + career.clubs[career.userClubId].name + "!");
+        this.render();
+      },
+      exportJSON: function () {
+        var c = this.state.career;
+        if (!c) return;
+        var blob = new Blob([JSON.stringify(c)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "football-sim-2027-" + c.year + ".json";
+        a.click();
+      },
+      importJSON: function (file) {
+        if (!file) return;
+        var self = this, reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var data = JSON.parse(e.target.result);
+            if (!data || !data.clubs || !data.season) throw new Error("JSON inválido");
+            self.clampAllBrazilClubs(data);
+            self.state.career = data;
+            self.state.screen = "game";
+            self.saveCareer(data);
+            self.toast("Carreira importada com sucesso!");
+            self.render();
+          } catch (err) { self.toast("Falha ao importar: " + err.message); }
         };
         reader.readAsText(file);
       },
-
-      openModal(title, html) {
-        document.getElementById("modal-title").textContent = title;
-        document.getElementById("modal-body").innerHTML = html;
-        document.getElementById("modal-backdrop").style.display = "flex";
+      crestHtml: function (cl) {
+        if (!cl) return "";
+        return '<span class="crest" style="background:' + cl.c1 + ';color:' + cl.c2 + ';">' + this.esc(cl.short) + '</span>';
       },
-
-      closeModal() {
-        document.getElementById("modal-backdrop").style.display = "none";
+      openHistoryModal: function (compId, year) {
+        var c = this.state.career;
+        var entry = c && c.historyByComp && c.historyByComp[compId] && c.historyByComp[compId][year];
+        if (!entry) return;
+        this.state.historyModal = { compId: compId, entry: entry };
+        this.renderModal();
       },
-
-      renderStandingsTable(rows = []) {
-        return `
-          <table>
-            <thead><tr><th>#</th><th>Clube</th><th>J</th><th>PTS</th><th>SG</th><th>FOR</th></tr></thead>
-            <tbody>
-              ${rows.slice(0, 20).map((r, i) => `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td>${r.name}</td>
-                  <td>${r.played || 0}</td>
-                  <td><strong>${r.pts || 0}</strong></td>
-                  <td>${(r.gf || 0) - (r.ga || 0)}</td>
-                  <td>${r.strength}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        `;
+      closeModal: function () {
+        this.state.historyModal = null;
+        this.renderModal();
       },
+      renderModal: function () {
+        var root = document.getElementById("modal-root");
+        var m = this.state.historyModal;
+        if (!root) return;
+        if (!m) { root.innerHTML = ""; return; }
+        var e = m.entry, self = this;
+        var meta = LEAGUE_META[m.compId] ? LEAGUE_META[m.compId].name : m.compId;
+        var standingsHtml = e.standings && e.standings.length ?
+          '<h4 style="font-weight:800;margin:12px 0 6px;">Tabela Final</h4><div class="scroll-x"><table><thead><tr><th>#</th><th>Equipe</th><th class="right">Pts / Conf</th><th class="right">V</th><th class="right">SG</th></tr></thead><tbody>' +
+          e.standings.map(function (r) {
+            return '<tr><td>' + r.pos + '</td><td style="font-weight:700;">' + self.esc(r.name) + '</td><td class="right emerald">' + r.p + '</td><td class="right">' + r.v + '</td><td class="right">' + r.sg + '</td></tr>';
+          }).join("") + '</tbody></table></div>' : "";
+        var bracketHtml = e.bracket && e.bracket.length ?
+          '<h4 style="font-weight:800;margin:12px 0 6px;">Mata-Mata</h4>' +
+          e.bracket.map(function (ph) {
+            return '<div class="mb-2"><div class="muted" style="font-size:12px;font-weight:700;margin-bottom:4px;">' + self.esc(ph.name) + '</div><div class="grid g-2">' +
+              (ph.ties || []).map(function (t) {
+                return '<div class="tie-card"><span>' + self.esc(t.h) + ' x ' + self.esc(t.a) + '</span><span class="badge">' + self.esc(t.score) + '</span></div>';
+              }).join("") + '</div></div>';
+          }).join("") : "";
+        root.innerHTML = '<div class="modal-backdrop" onclick="if(event.target===this)FS.closeModal();"><div class="modal-card">' +
+          '<div class="flex between items-center mb-2"><h3 style="font-weight:900;">' + this.esc(meta) + ' — ' + e.year + '</h3>' +
+          '<button class="btn btn-ghost btn-sm" onclick="FS.closeModal();">Fechar</button></div>' +
+          '<div class="stat-box"><div style="font-size:13px;">Campeão: <strong class="emerald">' + this.esc(e.champion) + '</strong> • Vice: <strong>' + this.esc(e.runnerUp) + '</strong></div></div>' +
+          standingsHtml + bracketHtml + '</div></div>';
+      },
+      renderHome: function () {
+        var saved = this.listSavedCareers(), self = this;
+        var savedHtml = saved.length ? saved.map(function (c) {
+          var uc = c.clubs && c.clubs[c.userClubId];
+          return '<div class="card flex between items-center gap-2 mb-2" style="background:var(--bg-0);">' +
+            '<div><div style="font-weight:800;">' + self.esc(c.name) + '</div>' +
+            '<div class="muted" style="font-size:12px;">' + self.esc(uc ? uc.name : "Clube") + ' • ' + c.year + ' • Salvo: ' + self.esc(c.savedAt || "-") + '</div></div>' +
+            '<button class="btn btn-primary btn-sm" onclick="FS.loadCareer(\'' + c.id + '\')">Continuar</button></div>';
+        }).join("") : '<div class="muted">Nenhuma carreira salva ainda.</div>';
 
-      renderKnockoutBracket(rounds = [], title = "Mata-Mata") {
-        if (!rounds.length) {
-          return `<div class="card"><h4>${title}</h4><p class="muted">Chaveamento será montado ao fim da fase classificatória.</p></div>`;
+        return '<div class="hero"><h1>⚽ Football Sim 2027</h1>' +
+          '<p>Brasileirão 2027 intocado (Série C expande para 28 em 2028, Série D com 96 clubes), ligas estrangeiras completas (16–20 clubes), Playoffs da Série B, 2ª Fase da Série C, Copa do Brasil realista, Seleções no calendário oficial e Histórico por Competição.</p>' +
+          '<div class="flex wrap center gap-2 mt-2">' +
+          '<button class="btn btn-primary" onclick="FS.state.screen=\'wizard\';FS.state.wizardStep=1;FS.render();">Nova Carreira (5 Etapas)</button>' +
+          (saved.length ? '<button class="btn btn-blue" onclick="FS.loadCareer(\'' + saved[0].id + '\')">Continuar Última</button>' : '') +
+          '<label class="btn btn-ghost">Importar JSON<input type="file" accept=".json" style="display:none" onchange="FS.importJSON(this.files[0])"></label>' +
+          '<button class="btn btn-ghost" onclick="FS.state.screen=\'global_editor\';FS.render();">Editor de Forças Global</button>' +
+          '</div></div>' +
+          '<div class="card"><h3 style="font-weight:800;margin-bottom:10px;">Carreiras Salvas (localStorage)</h3>' + savedHtml + '</div>';
+      },
+      renderWizard: function () {
+        var st = this.state.wizardStep, w = this.state.wizard, clubs = this.initClubs();
+        var filtered = Object.keys(clubs).map(function (k) { return clubs[k]; }).filter(function (c) { return c.league === w.league; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+        if (!clubs[w.clubId] || clubs[w.clubId].league !== w.league) w.clubId = filtered[0] ? filtered[0].id : "br_fla";
+        var body = "";
+        if (st === 1) {
+          body = '<div class="grid g-2"><div><label class="muted">Nome da Carreira</label><input class="input mt-2" value="' + this.esc(w.name) + '" onchange="FS.state.wizard.name=this.value"></div>' +
+            '<div><label class="muted">Nome do Treinador</label><input class="input mt-2" value="' + this.esc(w.manager) + '" onchange="FS.state.wizard.manager=this.value"></div></div>';
+        } else if (st === 2) {
+          body = '<label class="muted">Escolha a Liga Inicial</label><select class="input mt-2" onchange="FS.state.wizard.league=this.value;FS.render();">' +
+            ["br_a","br_b","br_c","br_d"].concat(INTL_LEAGUES).map(function (id) {
+              return '<option value="' + id + '"' + (w.league === id ? ' selected' : '') + '>' + (LEAGUE_META[id] ? LEAGUE_META[id].name : id) + '</option>';
+            }).join("") + '</select>';
+        } else if (st === 3) {
+          body = '<label class="muted">Escolha seu Clube (' + filtered.length + ' clubes)</label><select class="input mt-2" onchange="FS.state.wizard.clubId=this.value;">' +
+            filtered.map(function (c) { return '<option value="' + c.id + '"' + (w.clubId === c.id ? ' selected' : '') + '>' + c.name + ' (Força ' + c.str + ')</option>'; }).join("") + '</select>';
+        } else if (st === 4) {
+          body = '<div class="grid g-2"><div><label class="muted">Nível de Zebras</label><select class="input mt-2" onchange="FS.state.wizard.zebras=this.value;">' +
+            '<option value="baixas"' + (w.zebras==="baixas"?" selected":"") + '>Baixas</option><option value="realistas"' + (w.zebras==="realistas"?" selected":"") + '>Realistas</option><option value="altas"' + (w.zebras==="altas"?" selected":"") + '>Altas</option></select></div>' +
+            '<div><label class="muted">Evolução Automática (Brasil)</label><select class="input mt-2" onchange="FS.state.wizard.autoEvo=this.value===\'1\';">' +
+            '<option value="1"' + (w.autoEvo?" selected":"") + '>Ativada (limites rígidos)</option><option value="0"' + (!w.autoEvo?" selected":"") + '>Desativada</option></select></div></div>';
+        } else {
+          var chosen = clubs[w.clubId];
+          body = '<div class="stat-box"><div><strong>Carreira:</strong> ' + this.esc(w.name) + '</div><div><strong>Treinador:</strong> ' + this.esc(w.manager) + '</div><div><strong>Clube:</strong> ' + this.esc(chosen ? chosen.name : "-") + ' (Força ' + (chosen ? chosen.str : "-") + ')</div></div>';
         }
-        return `
-          <div class="card">
-            <h4>${title}</h4>
-            <div class="bracket-grid">
-              ${rounds.map(r => `
-                <div class="bracket-round">
-                  <div class="round-title">${r.round || "Fase"}</div>
-                  ${(r.ties || []).map(t => `
-                    <div class="tie-row">
-                      <span>${t.homeName}</span>
-                      <span class="score">${t.played ? `${t.homeGoals} x ${t.awayGoals}` : "vs"}</span>
-                      <span>${t.awayName}</span>
-                    </div>
-                  `).join("")}
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
+        return '<div class="card"><div class="flex between items-center mb-3"><h2 style="font-weight:900;">Nova Carreira — Etapa ' + st + ' de 5</h2><button class="btn btn-ghost btn-sm" onclick="FS.state.screen=\'home\';FS.render();">Voltar</button></div>' + body +
+          '<div class="flex between mt-2"><button class="btn btn-ghost" onclick="if(FS.state.wizardStep>1){FS.state.wizardStep--;FS.render();}">Anterior</button>' +
+          (st < 5 ? '<button class="btn btn-primary" onclick="FS.state.wizardStep++;FS.render();">Próximo</button>' : '<button class="btn btn-primary" onclick="FS.startCareer();">Iniciar Temporada 2027</button>') + '</div></div>';
       },
+      renderGlobalEditor: function () {
+        var clubs = this.initClubs(), flt = this.state.editorFilter, self = this;
+        var list = Object.keys(clubs).map(function (k) { return clubs[k]; }).filter(function (c) { return c.league === flt; }).sort(function (a, b) { return b.str - a.str; });
+        return '<div class="card"><div class="flex between items-center mb-2"><h2 style="font-weight:900;">Editor de Forças Global</h2><button class="btn btn-ghost btn-sm" onclick="FS.state.screen=\'home\';FS.render();">Voltar</button></div>' +
+          '<select class="input mb-3" onchange="FS.state.editorFilter=this.value;FS.render();">' +
+          ["br_a","br_b","br_c","br_d","eu_cl"].concat(INTL_LEAGUES).map(function (id) {
+            return '<option value="' + id + '"' + (flt === id ? ' selected' : '') + '>' + (LEAGUE_META[id] ? LEAGUE_META[id].name : id) + '</option>';
+          }).join("") + '</select>' +
+          '<div class="scroll-y"><table><thead><tr><th>Clube</th><th>Liga</th><th class="right">Força</th></tr></thead><tbody>' +
+          list.map(function (c) {
+            return '<tr><td style="font-weight:700;">' + self.esc(c.name) + '</td><td class="muted">' + (LEAGUE_META[c.league] ? LEAGUE_META[c.league].short : c.league) + '</td>' +
+              '<td class="right"><input type="number" class="input" style="width:74px;display:inline-block;padding:4px 6px;" value="' + c.str + '" min="40" max="99" onchange="FS.setGlobalStrOverride(\'' + c.id + '\', Number(this.value));FS.toast(\'Força salva!\');"></td></tr>';
+          }).join("") + '</tbody></table></div></div>';
+      },
+      renderCopa: function (c) {
+        var cdb = c.season.cups.br_cdb, self = this;
+        if (!cdb) return '<div class="card">Copa do Brasil indisponível.</div>';
+        var extraCups = ["conmebol_lib","conmebol_sula","afc_cl","caf_cl","concacaf_cc","fifa_cwc"].map(function (k) {
+          var cp = c.season.cups[k];
+          if (!cp || !cp.phases || !cp.phases.length) return "";
+          return '<div class="card mb-2"><h4 style="font-weight:800;margin-bottom:6px;">' + self.esc(cp.name) + (cp.champion ? ' <span class="badge badge-a">Campeão: ' + self.esc(c.clubs[cp.champion] ? c.clubs[cp.champion].name : "-") + '</span>' : '') + '</h4>' +
+            cp.phases.map(function (ph) {
+              return '<div class="muted" style="font-size:11px;font-weight:700;margin:6px 0 4px;">' + self.esc(ph.name) + '</div><div class="grid g-2">' +
+                ph.ties.map(function (t) {
+                  var score = t.played ? (t.aggH + 'x' + t.aggA) : 'Prévia';
+                  return '<div class="tie-card"><span>' + self.esc(c.clubs[t.h] ? c.clubs[t.h].name : t.h) + ' x ' + self.esc(c.clubs[t.a] ? c.clubs[t.a].name : t.a) + '</span><span class="badge">' + score + '</span></div>';
+                }).join("") + '</div>';
+            }).join("") + '</div>';
+        }).join("");
 
-      renderTabs() {
-        const defs = [
-          ["brasil", "Brasil (A-D)"],
-          ["copas", "Copas & Internacionais"],
-          ["ligas", "Ligas Estrangeiras"],
-          ["selecoes", "Seleções & FIFA"],
-          ["historico", "Histórico de Títulos"],
-          ["editor", "Editor de Forças"]
+        return '<div class="card mb-2 flex wrap between items-center gap-2">' +
+          '<div><h3 style="font-weight:900;">Copa do Brasil ' + c.year + '</h3><div class="muted" style="font-size:12px;">1ª e 2ª fases apenas B/C/D. Série A entra na 3ª Fase.</div></div>' +
+          (!cdb.done ? '<button class="btn btn-primary" onclick="FS.advanceCopaDoBrasilPhase(FS.state.career);FS.saveCareer(FS.state.career);FS.render();">Simular Fase Atual</button>' :
+            '<span class="badge badge-a">Campeão: ' + self.esc(c.clubs[cdb.champion] ? c.clubs[cdb.champion].name : "-") + '</span>') + '</div>' +
+          cdb.phases.map(function (ph) {
+            return '<div class="card mb-2"><h4 style="font-weight:800;margin-bottom:8px;">' + self.esc(ph.name) + '</h4><div class="grid g-2">' +
+              ph.ties.map(function (t) {
+                var hc = c.clubs[t.h], ac = c.clubs[t.a];
+                return '<div class="tie-card"><span style="font-weight:700;">' + self.esc(hc ? hc.name : t.h) + ' x ' + self.esc(ac ? ac.name : t.a) + '</span>' +
+                  '<span class="badge">' + (t.played ? (t.aggH + 'x' + t.aggA + (t.pens ? ' (' + t.pens + ' pen)' : '')) : 'Pendente') + '</span></div>';
+              }).join("") + '</div></div>';
+          }).join("") + extraCups;
+      },
+      renderNational: function (c) {
+        if (!c.nationalTeams) c.nationalTeams = this.initNationalTeams();
+        var ranking = Object.keys(c.nationalTeams).map(function (k) { return c.nationalTeams[k]; }).sort(function (a, b) { return b.pts - a.pts; });
+        var nh = c.natHistory || [], self = this;
+        var calInfo = [];
+        if (c.year >= 2030 && (c.year - 2030) % 4 === 0) calInfo.push("Copa do Mundo FIFA");
+        if (c.year >= 2028 && (c.year - 2028) % 4 === 0) calInfo.push("UEFA Euro", "Copa América");
+        if (c.year >= 2027 && (c.year - 2027) % 2 === 0) calInfo.push("AFCON", "Copa da Ásia", "Copa Ouro");
+        if ((c.year - 2027) % 2 === 1) calInfo.push("UEFA Nations League");
+        return '<div class="card mb-2 flex wrap between items-center gap-2">' +
+          '<div><h3 style="font-weight:900;">Seleções • Ranking FIFA (base Dez/2026)</h3><div class="muted" style="font-size:12px;">Calendário ' + c.year + ': ' + (calInfo.length ? calInfo.join(", ") : "Sem torneio oficial") + '</div></div>' +
+          '<button class="btn btn-primary" onclick="FS.runInternationalSeason(false);">Simular Torneios de Seleções ' + c.year + '</button></div>' +
+          '<div class="grid g-2"><div class="card scroll-y"><h4 style="font-weight:800;margin-bottom:8px;">Ranking FIFA Atual</h4>' +
+          '<table><thead><tr><th>#</th><th>Seleção</th><th>Conf</th><th class="right">Pts</th><th class="right">Tít</th></tr></thead><tbody>' +
+          ranking.map(function (t, i) { return '<tr><td>' + (i + 1) + '</td><td style="font-weight:700;">' + self.esc(t.name) + '</td><td class="muted">' + t.conf + '</td><td class="right emerald" style="font-weight:800;">' + t.pts + '</td><td class="right amber">' + (t.titles || 0) + '</td></tr>'; }).join("") +
+          '</tbody></table></div><div class="card scroll-y"><h4 style="font-weight:800;margin-bottom:8px;">Torneios Disputados</h4>' +
+          (nh.length ? nh.map(function (r) { return '<div class="stat-box mb-2"><div style="font-weight:800;">' + self.esc(r.name) + '</div><div class="muted" style="font-size:12px;">Campeão: <strong class="emerald">' + self.esc(r.champion) + '</strong> • Vice: ' + self.esc(r.runner) + '</div></div>'; }).join("") : '<div class="muted">Os torneios ocorrem automaticamente no ano correspondente ou ao clicar em Simular.</div>') +
+          '</div></div>';
+      },
+      renderHistory: function (c) {
+        var comps = ["fifa_wc","br_a","br_b","br_c","br_d","br_cdb","br_sc","conmebol_lib","conmebol_sula","conmebol_rec","eu_cl","afc_cl","caf_cl","concacaf_cc","fifa_int","fifa_cwc","uefa_euro","copa_america","caf_afcon","afc_asian","concacaf_gold","uefa_nl"];
+        var curComp = this.state.historyComp || "fifa_wc";
+        var byYear = (c.historyByComp && c.historyByComp[curComp]) || {};
+        var years = Object.keys(byYear).sort(function (a, b) { return Number(b) - Number(a); });
+        var self = this;
+        return '<div class="card"><h3 style="font-weight:900;margin-bottom:8px;">Histórico de Campeões por Competição</h3>' +
+          '<div class="pill-list">' + comps.map(function (id) {
+            return '<button class="pill-btn ' + (curComp === id ? 'active' : '') + '" onclick="FS.state.historyComp=\'' + id + '\';FS.render();">' + (LEAGUE_META[id] ? LEAGUE_META[id].short : id) + '</button>';
+          }).join("") + '</div>' +
+          '<div class="muted mb-2" style="font-size:12px;">Clique em qualquer temporada para abrir a tabela final e o mata-mata.</div>' +
+          (years.length ? '<div class="grid g-3">' + years.map(function (y) {
+            var e = byYear[y];
+            return '<div class="stat-box" style="cursor:pointer;" onclick="FS.openHistoryModal(\'' + curComp + '\',' + y + ')">' +
+              '<div class="flex between items-center"><strong class="amber">' + y + '</strong><span class="badge">Detalhes</span></div>' +
+              '<div style="font-weight:800;margin-top:4px;" class="emerald">' + self.esc(e.champion) + '</div>' +
+              '<div class="muted" style="font-size:12px;">Vice: ' + self.esc(e.runnerUp) + '</div></div>';
+          }).join("") : '<div class="muted">Ainda não há edições registradas para esta competição. Avance a temporada para registrar.</div>') + '</div>';
+      },
+      renderGame: function () {
+        var c = this.state.career, s = c.season, uClub = c.clubs[c.userClubId], tab = this.state.tab, self = this;
+        var nav = [
+          ["overview","Visão Geral"],["matchday","Jogo a Jogo"],["standings","Classificações"],
+          ["copa","Copa do Brasil"],["national","Seleções"],["squad","Elenco"],
+          ["evolution","Evolução Forças"],["history","Histórico"],["settings","Configurações"]
         ];
-        document.getElementById("tabs").innerHTML = defs.map(([id, label]) =>
-          `<button class="${this.activeTab === id ? "active" : ""}" onclick="FS.setTab('${id}')">${label}</button>`
-        ).join("");
-      },
+        var lgObj = s.leagues[this.state.league] || s.leagues.br_a;
+        var content = "";
 
-      setTab(tab) {
-        this.activeTab = tab;
-        this.render();
-      },
-
-      render() {
-        const s = this.state;
-        this.syncTournamentStages(s);
-        document.getElementById("header-meta").textContent =
-          `Temporada ${s.year} · Rodada ${s.round} · Série C: ${s.tables.C.length} clubes · Série D: ${s.tables.D.length} clubes`;
-        this.renderTabs();
-
-        const view = document.getElementById("view");
-        if (this.activeTab === "brasil") view.innerHTML = this.renderBrasilTab();
-        else if (this.activeTab === "copas") view.innerHTML = this.renderCopasTab();
-        else if (this.activeTab === "ligas") view.innerHTML = this.renderLigasTab();
-        else if (this.activeTab === "selecoes") view.innerHTML = this.renderSelecoesTab();
-        else if (this.activeTab === "historico") view.innerHTML = this.renderHistoricoTab();
-        else if (this.activeTab === "editor") view.innerHTML = this.renderEditorTab();
-      },
-
-      renderBrasilTab() {
-        const s = this.state;
-        const divButtons = ["A", "B", "C", "D"].map(d =>
-          `<button class="${this.subLeague === d ? "active" : ""}" onclick="FS.subLeague='${d}';FS.render()">Série ${d}</button>`
-        ).join("");
-
-        let extra = "";
-        if (this.subLeague === "B") {
-          const ties = [...(s.bPlayoffs.semis || []), ...(s.bPlayoffs.final ? [s.bPlayoffs.final] : [])];
-          extra = this.renderKnockoutBracket([{ round: "Playoffs (3ºx6º e 4ºx5º)", ties }], "Playoffs da Série B");
-        } else if (this.subLeague === "C") {
-          extra = `<div class="grid-2">${(s.cStage2.groups || []).map(g =>
-            `<div class="card"><h4>${g.name}</h4>${this.renderStandingsTable(g.table || [])}</div>`
-          ).join("")}</div>`;
-        } else if (this.subLeague === "D") {
-          extra = `
-            ${this.renderKnockoutBracket(s.dStage2.knockout || [], "Mata-Mata da Série D")}
-            <div class="card"><h4>Grupos da Série D (16 grupos)</h4>
-              <div class="grid-3">${(s.dGroups || []).slice(0, 6).map(g =>
-                `<div class="card"><h4>${g.name}</h4>${this.renderStandingsTable(g.table || [])}</div>`
-              ).join("")}</div>
-            </div>
-          `;
+        if (tab === "overview") {
+          var uLg = s.leagues[uClub.league], uSt = this.computeTable(uLg.teams, uLg.matches), pos = 1;
+          for (var i = 0; i < uSt.length; i++) if (uSt[i].id === uClub.id) { pos = i + 1; break; }
+          content = '<div class="grid g-4 mb-3">' +
+            '<div class="stat-box"><div class="stat-lbl">Temporada</div><div class="stat-val emerald">' + c.year + '</div></div>' +
+            '<div class="stat-box"><div class="stat-lbl">Posição na Liga</div><div class="stat-val">' + pos + 'º</div></div>' +
+            '<div class="stat-box"><div class="stat-lbl">Força do Clube</div><div class="stat-val blue">' + uClub.str + '</div></div>' +
+            '<div class="stat-box"><div class="stat-lbl">Rodada</div><div class="stat-val amber">' + Math.min(uLg.currentRound, uLg.totalRounds) + '/' + uLg.totalRounds + '</div></div></div>' +
+            '<div class="card flex wrap gap-2">' +
+            '<button class="btn btn-primary" onclick="FS.playUserMatchAndRound();">Jogar Partida + Rodada Completa</button>' +
+            '<button class="btn btn-blue" onclick="FS.simulateOneRound();">Simular Rodada</button>' +
+            '<button class="btn btn-amber" onclick="FS.nextSeason();">Avançar Temporada</button></div>';
+        } else if (tab === "matchday") {
+          var m = this.state.lastMatch;
+          if (!m) {
+            content = '<div class="card"><div class="muted mb-2">Clique abaixo para simular seu jogo e toda a rodada em todas as ligas.</div><button class="btn btn-primary" onclick="FS.playUserMatchAndRound();">Simular Meu Jogo + Rodada</button></div>';
+          } else {
+            var hc = c.clubs[m.h], ac = c.clubs[m.a];
+            content = '<div class="card mb-2 center-txt"><div class="muted mb-1" style="font-size:12px;">PLACAR FINAL (Rodada inteira simulada)</div>' +
+              '<div class="flex center gap-3" style="font-size:24px;font-weight:900;"><span>' + self.esc(hc ? hc.name : m.h) + '</span><span class="emerald">' + m.gh + ' x ' + m.ga + '</span><span>' + self.esc(ac ? ac.name : m.a) + '</span></div>' +
+              (m.stats ? '<div class="muted mt-2" style="font-size:12px;">Posse: ' + m.stats.possH + '% - ' + m.stats.possA + '% • Finalizações: ' + m.stats.shotsH + ' - ' + m.stats.shotsA + '</div>' : '') +
+              '</div><div class="card"><h4 style="font-weight:800;margin-bottom:6px;">Minuto a Minuto</h4>' +
+              (m.events && m.events.length ? m.events.map(function (ev) { return '<div class="event-line"><span class="badge">' + ev.min + '\'</span><strong>' + self.esc(ev.team) + '</strong><span>⚽ ' + self.esc(ev.player) + '</span></div>'; }).join("") : '<div class="muted">Sem gols nesta partida.</div>') +
+              '<div class="mt-2"><button class="btn btn-primary" onclick="FS.playUserMatchAndRound();">Próxima Rodada</button></div></div>';
+          }
+        } else if (tab === "standings") {
+          var st = this.computeTable(lgObj.teams, lgObj.matches);
+          var extraStageHtml = "";
+          if (lgObj.id === "br_b") {
+            var bp = s.bPlayoffs || (st.length >= 6 ? {
+              sf1: { h: st[2].id, a: st[5].id, aggH: "-", aggA: "-", preview: true },
+              sf2: { h: st[3].id, a: st[4].id, aggH: "-", aggA: "-", preview: true },
+              final: { h: "Venc. SF1", a: "Venc. SF2", aggH: "-", aggA: "-", preview: true }
+            } : null);
+            if (bp) {
+              extraStageHtml = '<div class="card mt-2"><h4 style="font-weight:800;margin-bottom:6px;">Playoffs de Acesso — Série B ' + (bp.final.preview ? '(Prévia)' : '') + '</h4><div class="grid g-3">' +
+                '<div class="tie-card"><span>' + self.esc(c.clubs[bp.sf1.h] ? c.clubs[bp.sf1.h].name : bp.sf1.h) + ' x ' + self.esc(c.clubs[bp.sf1.a] ? c.clubs[bp.sf1.a].name : bp.sf1.a) + '</span><span class="badge">' + bp.sf1.aggH + 'x' + bp.sf1.aggA + '</span></div>' +
+                '<div class="tie-card"><span>' + self.esc(c.clubs[bp.sf2.h] ? c.clubs[bp.sf2.h].name : bp.sf2.h) + ' x ' + self.esc(c.clubs[bp.sf2.a] ? c.clubs[bp.sf2.a].name : bp.sf2.a) + '</span><span class="badge">' + bp.sf2.aggH + 'x' + bp.sf2.aggA + '</span></div>' +
+                '<div class="tie-card"><span>Final: ' + self.esc(c.clubs[bp.final.h] ? c.clubs[bp.final.h].name : bp.final.h) + ' x ' + self.esc(c.clubs[bp.final.a] ? c.clubs[bp.final.a].name : bp.final.a) + '</span><span class="badge badge-a">' + bp.final.aggH + 'x' + bp.final.aggA + '</span></div></div></div>';
+            }
+          }
+          if (lgObj.id === "br_c") {
+            var sp = s.cSecondPhase;
+            if (sp) {
+              extraStageHtml = '<div class="card mt-2"><h4 style="font-weight:800;margin-bottom:6px;">2ª Fase — Série C (' + lgObj.teams.length + ' clubes na fase regular)</h4><div class="grid g-2">' +
+                [sp.groupA, sp.groupB].map(function (gr) {
+                  return '<div class="stat-box"><div style="font-weight:800;margin-bottom:4px;">' + gr.name + '</div>' +
+                    gr.table.map(function (r, idx) { return '<div style="font-size:12px;">' + (idx + 1) + '. ' + self.esc(c.clubs[r.id].name) + ' — <strong>' + r.p + ' pts</strong></div>'; }).join("") + '</div>';
+                }).join("") + '</div></div>';
+            } else if (st.length >= 8) {
+              var top8 = st.slice(0, 8);
+              extraStageHtml = '<div class="card mt-2"><h4 style="font-weight:800;margin-bottom:6px;">2ª Fase — Série C (Prévia dos Grupos)</h4><div class="grid g-2">' +
+                '<div class="stat-box"><div style="font-weight:800;margin-bottom:4px;">Grupo A (Prévia)</div>' + [0,2,5,7].map(function (i) { return '<div style="font-size:12px;">' + self.esc(c.clubs[top8[i].id].name) + '</div>'; }).join("") + '</div>' +
+                '<div class="stat-box"><div style="font-weight:800;margin-bottom:4px;">Grupo B (Prévia)</div>' + [1,3,4,6].map(function (i) { return '<div style="font-size:12px;">' + self.esc(c.clubs[top8[i].id].name) + '</div>'; }).join("") + '</div></div></div>';
+            }
+          }
+          if (lgObj.id === "br_d") {
+            var koD = lgObj.knockoutPreview || [];
+            if (koD.length) {
+              extraStageHtml += '<div class="card mt-2"><h4 style="font-weight:800;margin-bottom:6px;">Mata-Mata — Série D (Prévia)</h4><div class="grid g-2">' +
+                koD[0].ties.map(function (t) {
+                  return '<div class="tie-card"><span>' + self.esc(c.clubs[t.h] ? c.clubs[t.h].name : t.h) + ' x ' + self.esc(c.clubs[t.a] ? c.clubs[t.a].name : t.a) + '</span><span class="badge">Prévia</span></div>';
+                }).join("") + '</div></div>';
+            }
+            if (lgObj.groups && lgObj.groups.length) {
+              extraStageHtml += '<div class="card mt-2"><h4 style="font-weight:800;margin-bottom:6px;">Grupos da Série D (16 grupos)</h4><div class="grid g-4">' +
+                lgObj.groups.map(function (gr) {
+                  var gSt = self.computeTable(gr.teams, [].concat.apply([], gr.rounds));
+                  return '<div class="stat-box"><div style="font-weight:800;margin-bottom:4px;">' + gr.name + '</div>' +
+                    gSt.map(function (r, idx) { return '<div style="font-size:11.5px;">' + (idx + 1) + '. ' + self.esc(c.clubs[r.id] ? c.clubs[r.id].name : r.id) + ' (' + r.p + ')</div>'; }).join("") + '</div>';
+                }).join("") + '</div></div>';
+            }
+          }
+          if (lgObj.id === "eu_cl" && lgObj.knockout && lgObj.knockout.length) {
+            extraStageHtml = '<div class="card mt-2"><h4 style="font-weight:800;margin-bottom:6px;">Mata-Mata — Champions League</h4><div class="grid g-2">' +
+              lgObj.knockout[0].ties.map(function (t) {
+                return '<div class="tie-card"><span>' + self.esc(c.clubs[t.h] ? c.clubs[t.h].name : t.h) + ' x ' + self.esc(c.clubs[t.a] ? c.clubs[t.a].name : t.a) + '</span><span class="badge">' + (t.played ? (t.aggH + 'x' + t.aggA) : 'Prévia') + '</span></div>';
+              }).join("") + '</div></div>';
+          }
+          content = '<div class="flex wrap gap-1 mb-2">' +
+            ["br_a","br_b","br_c","br_d","eu_cl"].concat(INTL_LEAGUES).map(function (id) {
+              return '<button class="btn btn-sm ' + (self.state.league === id ? 'btn-primary' : 'btn-ghost') + '" onclick="FS.state.league=\'' + id + '\';FS.render();">' + (LEAGUE_META[id] ? LEAGUE_META[id].short : id) + '</button>';
+            }).join("") + '</div>' +
+            '<div class="card scroll-x"><h3 style="font-weight:800;margin-bottom:8px;">' + (LEAGUE_META[lgObj.id] ? LEAGUE_META[lgObj.id].name : lgObj.id) + ' (' + c.year + ' • ' + lgObj.teams.length + ' clubes)</h3>' +
+            '<table><thead><tr><th>#</th><th>Clube</th><th class="right">Força</th><th class="right">P</th><th class="right">J</th><th class="right">V</th><th class="right">E</th><th class="right">D</th><th class="right">SG</th></tr></thead><tbody>' +
+            st.map(function (r, idx) {
+              var cl = c.clubs[r.id];
+              return '<tr class="' + (r.id === c.userClubId ? 'user-row' : '') + '"><td>' + (idx + 1) + '</td><td>' + self.esc(cl ? cl.name : r.id) + '</td><td class="right muted">' + (cl ? cl.str : "-") + '</td><td class="right emerald" style="font-weight:800;">' + r.p + '</td><td class="right">' + r.j + '</td><td class="right">' + r.v + '</td><td class="right">' + r.e + '</td><td class="right">' + r.d + '</td><td class="right">' + r.sg + '</td></tr>';
+            }).join("") + '</tbody></table></div>' + extraStageHtml;
+        } else if (tab === "copa") {
+          content = this.renderCopa(c);
+        } else if (tab === "national") {
+          content = this.renderNational(c);
+        } else if (tab === "squad") {
+          content = '<div class="card scroll-y"><h3 style="font-weight:800;margin-bottom:8px;">Elenco — ' + self.esc(uClub.name) + '</h3>' +
+            '<table><thead><tr><th>#</th><th>Atleta</th><th>Pos</th><th class="right">OVR</th><th class="right">Gols</th></tr></thead><tbody>' +
+            (uClub.squad || []).map(function (p) { return '<tr><td>' + p.num + '</td><td style="font-weight:700;">' + self.esc(p.name) + '</td><td class="muted">' + p.pos + '</td><td class="right emerald">' + p.ovr + '</td><td class="right amber">' + (p.goals || 0) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+        } else if (tab === "evolution") {
+          content = '<div class="card mb-2"><h3 style="font-weight:800;margin-bottom:6px;">Limites Rígidos do Brasileirão</h3>' +
+            '<div class="grid g-4"><div class="stat-box"><div class="stat-lbl">Série A</div><div class="emerald" style="font-weight:800;">75 – 88 (máx +5/ano)</div></div>' +
+            '<div class="stat-box"><div class="stat-lbl">Série B</div><div class="blue" style="font-weight:800;">68 – 75 (caiu A→B: mín 70)</div></div>' +
+            '<div class="stat-box"><div class="stat-lbl">Série C</div><div class="amber" style="font-weight:800;">60 – 68 (máx +10/ano)</div></div>' +
+            '<div class="stat-box"><div class="stat-lbl">Série D</div><div style="color:#c4b5fd;font-weight:800;">45 – 60 (máx +10/ano)</div></div></div></div>' +
+            '<div class="card scroll-y"><h4 style="font-weight:800;margin-bottom:8px;">Log de Evolução</h4>' +
+            ((c.evoLog && c.evoLog.length) ? '<table><thead><tr><th>Ano</th><th>Clube</th><th>Div</th><th class="right">Força</th></tr></thead><tbody>' +
+              c.evoLog.map(function (l) { return '<tr><td>' + l.year + '</td><td style="font-weight:700;">' + self.esc(l.name) + '</td><td class="muted">' + l.fromDiv + ' → ' + l.toDiv + '</td><td class="right">' + l.fromStr + ' → <strong class="emerald">' + l.toStr + '</strong></td></tr>'; }).join("") + '</tbody></table>' : '<div class="muted">Avance a temporada para ver as evoluções aplicadas.</div>') + '</div>';
+        } else if (tab === "history") {
+          content = this.renderHistory(c);
+        } else if (tab === "settings") {
+          content = '<div class="card flex wrap gap-2">' +
+            '<button class="btn btn-primary" onclick="FS.saveCareer(FS.state.career);FS.toast(\'Salvo no navegador!\');">Salvar no Navegador</button>' +
+            '<button class="btn btn-blue" onclick="FS.exportJSON();">Exportar Backup JSON</button>' +
+            '<label class="btn btn-ghost">Importar JSON<input type="file" accept=".json" style="display:none" onchange="FS.importJSON(this.files[0])"></label>' +
+            '<button class="btn btn-ghost" onclick="FS.state.screen=\'home\';FS.render();">Menu Inicial</button></div>';
         }
 
-        return `
-          <div class="card">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${divButtons}</div>
-            ${this.renderStandingsTable(s.tables[this.subLeague] || [])}
-          </div>
-          ${extra}
-          <div class="card"><h4>Log da Carreira</h4><div class="log-box">${s.logs.map(l => `<div>• ${l}</div>`).join("")}</div></div>
-        `;
+        return '<div class="card mb-2 flex wrap between items-center gap-2">' +
+          '<div class="flex items-center gap-2">' + this.crestHtml(uClub) +
+          '<div><div style="font-weight:900;">' + self.esc(uClub.name) + ' <span class="badge">' + c.year + '</span></div>' +
+          '<div class="muted" style="font-size:12px;">' + self.esc(c.name) + ' • ' + (LEAGUE_META[uClub.league] ? LEAGUE_META[uClub.league].name : uClub.league) + '</div></div></div>' +
+          '<div class="flex gap-1"><button class="btn btn-ghost btn-sm" onclick="FS.saveCareer(FS.state.career);FS.toast(\'Progresso salvo!\');">Salvar</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="FS.state.screen=\'home\';FS.render();">Menu</button></div></div>' +
+          '<div class="nav-bar">' + nav.map(function (n) { return '<button class="nav-btn ' + (tab === n[0] ? 'active' : '') + '" onclick="FS.state.tab=\'' + n[0] + '\';FS.render();">' + n[1] + '</button>'; }).join("") + '</div>' + content;
       },
-
-      renderCopasTab() {
-        const comps = Object.entries(this.state.competitions);
-        return `<div class="grid-2">${comps.map(([id, c]) => `
-          <div class="card">
-            <h3>${c.name} <span class="pill">${id}</span></h3>
-            ${(c.groups || []).map(g => `<div class="card"><h4>${g.name}</h4>${this.renderStandingsTable(g.table || [])}</div>`).join("")}
-            ${this.renderKnockoutBracket(c.knockout || [], "Mata-Mata")}
-          </div>
-        `).join("")}</div>`;
-      },
-
-      renderLigasTab() {
-        const entries = Object.entries(this.state.foreignLeagues);
-        return `<div class="grid-3">${entries.map(([country, clubs]) => `
-          <div class="card">
-            <h4>${country} <span class="pill">${clubs[0]?.conf || ""}</span></h4>
-            ${this.renderStandingsTable(clubs)}
-          </div>
-        `).join("")}</div>`;
-      },
-
-      renderSelecoesTab() {
-        const s = this.state;
-        const active = s.activeIntlTournaments || [];
-        return `
-          <div class="card">
-            <h3>Torneios de Seleções em ${s.year}</h3>
-            <p class="muted">${active.length ? active.map(id => `<span class="pill">${this.COMP_NAMES[id] || id}</span>`).join(" ") : "Apenas amistosos/preparação neste ano."}</p>
-          </div>
-          <div class="card">
-            <h3>Ranking FIFA Dinâmico (Base Dez/2026)</h3>
-            <table>
-              <thead><tr><th>#</th><th>Seleção</th><th>Conf.</th><th>Pontos</th></tr></thead>
-              <tbody>
-                ${s.fifaRanking.map(r => `<tr><td>${r.rank}</td><td>${r.team}</td><td>${r.conf}</td><td><strong>${r.points}</strong></td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      },
-
-      renderHistoricoTab() {
-        const s = this.state;
-        const compIds = Object.keys(this.COMP_NAMES);
-        const selected = compIds.includes(this.historyComp) ? this.historyComp : compIds[0];
-        const byYear = s.history[selected] || {};
-        const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
-
-        return `
-          <div class="card">
-            <h3>Histórico de Títulos por Competição</h3>
-            <div class="tabs" style="margin-bottom:12px">
-              ${compIds.map(id => `<button class="${selected === id ? "active" : ""}" onclick="FS.historyComp='${id}';FS.render()">${this.COMP_NAMES[id]}</button>`).join("")}
-            </div>
-            ${years.length ? `
-              <table>
-                <thead><tr><th>Ano</th><th>Campeão</th><th>Vice-Campeão</th><th>Detalhes</th></tr></thead>
-                <tbody>
-                  ${years.map(y => {
-                    const item = byYear[y];
-                    return `
-                      <tr class="clickable" onclick="FS.openHistoryDetail('${selected}','${y}')">
-                        <td><strong>${y}</strong></td>
-                        <td>${item.champion}</td>
-                        <td>${item.runnerUp}</td>
-                        <td><span class="pill">Ver tabela & mata-mata</span></td>
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            ` : `<p class="muted">Ainda não há edições encerradas para ${this.COMP_NAMES[selected]}. Clique em <strong>Virar Temporada</strong> para registrar.</p>`}
-          </div>
-        `;
-      },
-
-      openHistoryDetail(compId, year) {
-        const item = this.state.history?.[compId]?.[year];
-        if (!item) return;
-        const tableHtml = (item.standings || []).length
-          ? `<h4>Classificação / Ranking</h4><table><thead><tr><th>#</th><th>Equipe</th><th>Pts</th></tr></thead><tbody>${item.standings.map(r => `<tr><td>${r.pos}</td><td>${r.name}</td><td>${r.pts}</td></tr>`).join("")}</tbody></table>`
-          : "";
-        const koHtml = (item.knockout || []).length
-          ? this.renderKnockoutBracket(item.knockout, "Mata-Mata da Edição")
-          : "";
-        this.openModal(`${this.COMP_NAMES[compId] || compId} — ${year}`, `
-          <p><strong>Campeão:</strong> ${item.champion} · <strong>Vice:</strong> ${item.runnerUp}</p>
-          ${tableHtml}
-          <div style="margin-top:12px">${koHtml}</div>
-        `);
-      },
-
-      renderEditorTab() {
-        const brazilClubs = this.state.clubs.filter(c => c.country === "Brasil").slice(0, 60);
-        return `
-          <div class="card">
-            <h3>Editor de Forças (Brasil — com clamp automático)</h3>
-            <table>
-              <thead><tr><th>Clube</th><th>Série</th><th>Força</th><th>Ação</th></tr></thead>
-              <tbody>
-                ${brazilClubs.map(c => `
-                  <tr>
-                    <td>${c.name}</td>
-                    <td>${c.division}</td>
-                    <td><input type="number" id="str-${c.id}" value="${c.strength}" style="width:72px" /></td>
-                    <td><button onclick="FS.updateStrength('${c.id}')">Aplicar</button></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      },
-
-      updateStrength(id) {
-        const club = this.state.clubs.find(c => c.id === id);
-        const inp = document.getElementById(`str-${id}`);
-        if (!club || !inp) return;
-        club.strength = Number(inp.value);
-        this.clampBrazilClub(club);
-        this.save(false);
-        this.render();
+      render: function () {
+        var root = document.getElementById("app");
+        if (!root) return;
+        try {
+          if (this.state.screen === "home") root.innerHTML = this.renderHome();
+          else if (this.state.screen === "wizard") root.innerHTML = this.renderWizard();
+          else if (this.state.screen === "global_editor") root.innerHTML = this.renderGlobalEditor();
+          else root.innerHTML = this.renderGame();
+          this.renderModal();
+        } catch (e) {
+          root.innerHTML = '<div class="card"><h2 class="red">Erro ao renderizar</h2><p class="muted mt-2">' + this.esc(e.message) + '</p><button class="btn btn-primary mt-2" onclick="FS.state.screen=\'home\';FS.render();">Voltar ao Início</button></div>';
+        }
       }
     };
 
-    document.addEventListener("DOMContentLoaded", () => FS.init());
+    window.FS = FS;
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { FS.render(); });
+    else FS.render();
+  })();
   </script>
 </body>
 </html>
